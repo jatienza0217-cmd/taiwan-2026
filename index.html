@@ -1,0 +1,3077 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Taiwan 2026 Trip Command Center · Dec 15–24</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-app-compat.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-firestore-compat.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --apple-bg: #F5F5F7;
+      --apple-ink: #1D1D1F;
+      --apple-muted: #AAAAAA;
+      --apple-blue: #007AFF;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Segoe UI', Roboto, sans-serif;
+      background-color: #F5F5F7;
+      background-image:
+        radial-gradient(at 12% 8%, rgba(0, 122, 255, 0.09) 0px, transparent 48%),
+        radial-gradient(at 88% 14%, rgba(170, 170, 170, 0.16) 0px, transparent 45%),
+        radial-gradient(at 50% 92%, rgba(0, 122, 255, 0.06) 0px, transparent 52%);
+      background-attachment: fixed;
+      color: #1D1D1F;
+      -webkit-font-smoothing: antialiased;
+    }
+    .liquid-glass {
+      background: rgba(255, 255, 255, 0.68);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      box-shadow:
+        0 8px 32px rgba(29, 29, 31, 0.06),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+    .liquid-glass-subtle {
+      background: rgba(255, 255, 255, 0.54);
+      backdrop-filter: blur(16px) saturate(160%);
+      -webkit-backdrop-filter: blur(16px) saturate(160%);
+      border: 1px solid rgba(170, 170, 170, 0.28);
+      box-shadow:
+        0 4px 18px rgba(29, 29, 31, 0.04),
+        inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    }
+    .liquid-pill-bar {
+      background: rgba(170, 170, 170, 0.16);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      box-shadow: inset 0 1px 2px rgba(29, 29, 31, 0.05);
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Apple Modern Dark Mode + Liquid Glass */
+    html.dark body {
+      background-color: #0B0B0D;
+      background-image:
+        radial-gradient(at 12% 8%, rgba(0, 122, 255, 0.18) 0px, transparent 48%),
+        radial-gradient(at 88% 14%, rgba(170, 170, 170, 0.08) 0px, transparent 45%),
+        radial-gradient(at 50% 92%, rgba(0, 122, 255, 0.12) 0px, transparent 52%);
+      color: #F5F5F7;
+    }
+    html.dark .liquid-glass {
+      background: rgba(29, 29, 31, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow:
+        0 8px 32px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+    html.dark .liquid-glass-subtle {
+      background: rgba(29, 29, 31, 0.56);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      box-shadow:
+        0 4px 18px rgba(0, 0, 0, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.10);
+    }
+    html.dark .liquid-pill-bar {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+    }
+    html.dark .bg-white { background-color: rgba(36, 36, 38, 0.88) !important; }
+    html.dark .bg-slate-50, html.dark .bg-slate-50\/50, html.dark .bg-slate-50\/70, html.dark .bg-slate-50\/80 {
+      background-color: rgba(29, 29, 31, 0.65) !important;
+    }
+    html.dark .bg-slate-100 { background-color: rgba(255, 255, 255, 0.09) !important; }
+    html.dark .hover\:bg-slate-100:hover, html.dark .hover\:bg-slate-200:hover {
+      background-color: rgba(255, 255, 255, 0.14) !important;
+    }
+    html.dark .border-slate-200, html.dark .border-slate-100, html.dark .border-white\/70 {
+      border-color: rgba(255, 255, 255, 0.11) !important;
+    }
+    html.dark .text-\[\#1D1D1F\] { color: #F5F5F7 !important; }
+    html.dark .text-slate-700, html.dark .text-slate-800 { color: #E5E5EA !important; }
+    html.dark .text-slate-600, html.dark .text-slate-500 { color: #AAAAAA !important; }
+    html.dark .bg-\[\#1D1D1F\] { background-color: #F5F5F7 !important; color: #1D1D1F !important; }
+    html.dark .border-\[\#1D1D1F\] { border-color: #F5F5F7 !important; }
+    html.dark input, html.dark select, html.dark textarea {
+      background-color: rgba(29, 29, 31, 0.9) !important;
+      color: #F5F5F7 !important;
+      border-color: rgba(255, 255, 255, 0.15) !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Header -->
+  <header class="liquid-glass border-b border-white/70 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between py-3 gap-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-[#007AFF] text-white flex items-center justify-center shadow-md shadow-[#007AFF]/25 shrink-0">
+              <i data-lucide="compass" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <h1 class="text-lg font-bold text-[#1D1D1F] tracking-tight">Taiwan 2026</h1>
+                <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-[#007AFF]/10 text-[#007AFF] border border-[#007AFF]/20">Dec 15–24</span>
+                <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">3 Pax</span>
+              </div>
+              <div class="flex items-center gap-2 flex-wrap mt-0.5">
+                <p class="text-xs text-slate-500">MNL ↔ TPE (BR262 / BR261)</p>
+                <span class="text-slate-300">·</span>
+                <button id="btn-refresh-weather" class="inline-flex items-center gap-1 text-xs font-medium text-[#007AFF] hover:text-teal-900 transition-colors" title="Refresh live weather">
+                  <span id="live-weather-header">Loading live weather...</span>
+                  <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+          <button id="btn-reset-open" class="sm:hidden p-2 text-slate-500 hover:text-slate-700 rounded-lg hover:bg-slate-100" title="Reset Data">
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="flex items-center justify-between sm:justify-end gap-2">
+          <nav class="flex liquid-pill-bar p-1 rounded-full w-full sm:w-auto" role="tablist">
+            <button data-tab="itinerary" class="tab-btn flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-medium rounded-full transition-all whitespace-nowrap">
+              <i data-lucide="calendar-days" class="w-4 h-4"></i>
+              <span>Calendar &amp; Plan</span>
+            </button>
+            <button data-tab="transit" class="tab-btn flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-medium rounded-full transition-all whitespace-nowrap">
+              <i data-lucide="train-front" class="w-4 h-4"></i>
+              <span>Transit (ETD/ETA)</span>
+            </button>
+            <button data-tab="docs" class="tab-btn flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-medium rounded-full transition-all whitespace-nowrap">
+              <i data-lucide="folder-lock" class="w-4 h-4"></i>
+              <span>Docs Vault</span>
+              <span id="docs-badge" class="ml-0.5 text-[11px] px-1.5 py-0.2 rounded-full bg-[#007AFF] text-white font-semibold tabular-nums">0</span>
+            </button>
+          </nav>
+          <div class="hidden sm:flex items-center gap-1">
+            <button id="btn-cloud-sync" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold text-[#007AFF] bg-[#007AFF]/10 hover:bg-[#007AFF]/15 border border-[#007AFF]/25 rounded-lg transition-colors" title="Sign in with Google for live group sync">
+              <i data-lucide="cloud" class="w-3.5 h-3.5"></i>
+              <span id="cloud-sync-label">Sync</span>
+            </button>
+            <button id="btn-export-state" class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:text-[#1D1D1F] hover:bg-slate-100 rounded-lg transition-colors" title="Export your edits as JSON">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>Export</span>
+            </button>
+            <button id="btn-import-state" class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:text-[#1D1D1F] hover:bg-slate-100 rounded-lg transition-colors" title="Import saved JSON edits">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+              <span>Import</span>
+            </button>
+            <button id="btn-theme-toggle" class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:text-[#1D1D1F] hover:bg-slate-100 rounded-lg transition-colors" title="Theme: Auto (System)">
+              <i id="theme-icon" data-lucide="monitor" class="w-3.5 h-3.5"></i>
+              <span id="theme-label">Auto</span>
+            </button>
+            <button id="btn-reset-desktop" class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors" title="Reset to default trip data">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+              <span>Reset</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6">
+    <!-- TAB 1: CALENDAR & ITINERARY -->
+    <section id="view-itinerary" class="space-y-6">
+      <!-- Quick Trip Strip -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="liquid-glass-subtle rounded-2xl p-3.5 transition-transform hover:-translate-y-0.5">
+          <div class="text-xs text-slate-500 font-medium">Outbound · Dec 15</div>
+          <div class="text-sm font-bold text-[#1D1D1F] mt-0.5 tabular-nums">BR262 · 03:40 → 06:00</div>
+          <div class="text-xs text-slate-500 mt-0.5">MNL T1 → TPE T2</div>
+        </div>
+        <div class="liquid-glass-subtle rounded-2xl p-3.5 transition-transform hover:-translate-y-0.5">
+          <div class="text-xs text-slate-500 font-medium">Taipei Stay · Dec 15–21</div>
+          <div class="text-sm font-bold text-[#1D1D1F] mt-0.5 truncate">HUB Hotel-Songshan</div>
+          <div class="text-xs text-slate-500 mt-0.5 tabular-nums">Check-in 3:00 PM · Check-out 11:00 AM</div>
+        </div>
+        <div class="liquid-glass-subtle rounded-2xl p-3.5 transition-transform hover:-translate-y-0.5">
+          <div class="text-xs text-slate-500 font-medium">Tainan Base · Dec 21–24</div>
+          <div class="text-sm font-bold text-[#1D1D1F] mt-0.5 truncate">Hotel Brown</div>
+          <div class="text-xs text-slate-500 mt-0.5 tabular-nums">Check-in 3:00 PM · Check-out 11:00 AM</div>
+        </div>
+        <div class="liquid-glass-subtle rounded-2xl p-3.5 transition-transform hover:-translate-y-0.5">
+          <div class="text-xs text-slate-500 font-medium">Return · Dec 24</div>
+          <div class="text-sm font-bold text-[#1D1D1F] mt-0.5 tabular-nums">BR261 · 20:30 → 22:50</div>
+          <div class="text-xs text-slate-500 mt-0.5">TPE T2 → MNL T1</div>
+        </div>
+      </div>
+
+      <!-- 10-Day Interactive Calendar Grid -->
+      <div class="liquid-glass rounded-3xl p-4 sm:p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-bold text-[#1D1D1F] uppercase tracking-wider">December 2026 Calendar</h2>
+          <span id="overall-progress-text" class="text-xs font-medium text-slate-500 tabular-nums">0/0 tasks done</span>
+        </div>
+        <div id="calendar-grid" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5"></div>
+      </div>
+
+      <!-- Selected Day Itinerary -->
+      <div class="liquid-glass rounded-3xl p-4 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-slate-100">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="day-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-[#007AFF] text-white">Day 1</span>
+              <h2 id="day-title" class="text-lg sm:text-xl font-bold text-[#1D1D1F]">Tue, Dec 15 · Taipei Arrival</h2>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap mt-1">
+              <p id="day-subtitle" class="text-xs sm:text-sm text-slate-500">Base: HUB Hotel-Songshan Airport</p>
+              <span id="day-weather-pill" class="hidden text-xs font-medium px-2 py-0.5 rounded-full bg-sky-50 text-sky-800 border border-sky-200 tabular-nums"></span>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button id="btn-recently-deleted" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-lg transition-colors">
+              <i data-lucide="history" class="w-3.5 h-3.5"></i>
+              <span>Recently Deleted</span>
+              <span id="deleted-count-badge" class="hidden px-1.5 py-0.2 text-[10px] font-bold rounded-full bg-rose-100 text-rose-700 tabular-nums">0</span>
+            </button>
+            <button id="btn-jump-transit" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#007AFF] bg-[#007AFF]/10 hover:bg-[#007AFF]/15 border border-[#007AFF]/25 rounded-lg transition-colors">
+              <i data-lucide="route" class="w-3.5 h-3.5"></i>
+              <span>Day Transit</span>
+            </button>
+            <button id="btn-add-activity" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-[#1D1D1F] hover:bg-[#2C2C2E] rounded-lg transition-colors">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span>Add Activity</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Category Filters -->
+        <div id="category-filters" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-3"></div>
+
+        <!-- Activities List -->
+        <div id="activities-list" class="space-y-3 mt-1"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: TRANSPORTATION (BEST VS FASTEST WITH ETD & ETA) -->
+    <section id="view-transit" class="hidden space-y-5">
+      <div class="liquid-glass rounded-3xl p-4 sm:p-5">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-[#1D1D1F]">Transportation Options · Fastest vs. Best Value</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Verified ETDs, ETAs, fares (NT$), and transfer notes for 3 passengers.</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0 flex-wrap">
+            <button id="btn-deleted-transit" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-xl transition-colors">
+              <i data-lucide="history" class="w-3.5 h-3.5"></i>
+              <span>Removed Transit</span>
+              <span id="deleted-transit-badge" class="hidden px-1.5 py-0.2 text-[10px] font-bold rounded-full bg-rose-100 text-rose-700 tabular-nums">0</span>
+            </button>
+            <button id="btn-auto-best-transit" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#007AFF] bg-[#007AFF]/10 hover:bg-[#007AFF]/15 border border-[#007AFF]/25 rounded-xl transition-colors">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+              <span>Auto-Select Best Options</span>
+            </button>
+            <button id="btn-add-transit" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#007AFF] hover:bg-[#0062CC] rounded-xl transition-colors">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>Add Transit Leg</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mt-4 pt-4 border-t border-slate-100">
+          <div id="transit-day-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+          <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-lg shrink-0 self-start sm:self-auto">
+            <button data-tfilter="all" class="tfilter-btn px-2.5 py-1 text-xs font-medium rounded-md">All</button>
+            <button data-tfilter="fastest" class="tfilter-btn px-2.5 py-1 text-xs font-medium rounded-md">Fastest</button>
+            <button data-tfilter="best" class="tfilter-btn px-2.5 py-1 text-xs font-medium rounded-md">Best / Planned</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="transit-legs-container" class="space-y-4"></div>
+    </section>
+
+    <!-- TAB 3: DOCUMENT REPOSITORY -->
+    <section id="view-docs" class="hidden space-y-5">
+      <div class="liquid-glass rounded-3xl p-4 sm:p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-[#1D1D1F]">Trip Document Repository</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Store hotel confirmations, insurance, Klook vouchers, and flight passes locally in your browser.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-export-docs" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>Export JSON</span>
+            </button>
+            <button id="btn-add-doc" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#007AFF] hover:bg-[#0062CC] rounded-xl transition-colors">
+              <i data-lucide="file-plus" class="w-4 h-4"></i>
+              <span>Add Document</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Search & Category Filters -->
+        <div class="flex flex-col sm:flex-row gap-3 mt-4 pt-4 border-t border-slate-100">
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-4 h-4 text-[#AAAAAA] absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="docs-search" type="text" placeholder="Search hotels, Klook, insurance, ref #..." class="w-full pl-9 pr-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#007AFF]" />
+          </div>
+          <div id="docs-category-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+        </div>
+      </div>
+
+      <!-- Docs Grid -->
+      <div id="docs-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+  </main>
+
+  <!-- Modal: Add / Edit Activity -->
+  <div id="modal-activity" class="fixed inset-0 bg-[#1D1D1F]/50 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <h3 id="modal-activity-title" class="text-base font-bold text-[#1D1D1F]">Add Activity</h3>
+        <button data-close="modal-activity" class="p-1 text-[#AAAAAA] hover:text-slate-600 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="form-activity" class="space-y-3 mt-4">
+        <input type="hidden" id="act-id" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Time Slot</label>
+            <select id="act-slot" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl">
+              <option value="Morning">Morning</option>
+              <option value="Lunch">Lunch</option>
+              <option value="Afternoon">Afternoon</option>
+              <option value="Dinner">Dinner</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Category</label>
+            <select id="act-category" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl">
+              <option value="Attraction">Attraction</option>
+              <option value="Food">Food</option>
+              <option value="Transportation">Transportation</option>
+              <option value="Taipei Marathon">Taipei Marathon</option>
+              <option value="Shopping">Shopping</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Activity Title</label>
+          <input id="act-title" type="text" required placeholder="e.g., Chimei Museum Tour" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Notes / Time / Location</label>
+          <textarea id="act-notes" rows="3" placeholder="Optional ETD/ETA, address, or reminders" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" data-close="modal-activity" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">Cancel</button>
+          <button type="submit" class="px-4 py-2 text-xs font-semibold text-white bg-[#007AFF] hover:bg-[#0062CC] rounded-xl">Save Activity</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Add Transit Leg -->
+  <div id="modal-transit" class="fixed inset-0 bg-[#1D1D1F]/50 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <h3 class="text-base font-bold text-[#1D1D1F]">Add Custom Transit Leg</h3>
+        <button data-close="modal-transit" class="p-1 text-[#AAAAAA] hover:text-slate-600 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="form-transit" class="space-y-3 mt-4">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Trip Date</label>
+            <select id="tr-date" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Option Type</label>
+            <select id="tr-type" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl">
+              <option value="fastest">Fastest</option>
+              <option value="best">Best Value / Planned</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Route Title</label>
+          <input id="tr-route" type="text" required placeholder="e.g., Tainan → Anping Fort" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">ETD</label>
+            <input id="tr-etd" type="text" required placeholder="09:00 AM" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">ETA</label>
+            <input id="tr-eta" type="text" required placeholder="09:20 AM" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Fare (NT$)</label>
+            <input id="tr-fare" type="text" placeholder="NT$200" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Mode &amp; Steps</label>
+          <input id="tr-mode" type="text" required placeholder="e.g., Uber Direct (20 min)" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Notes</label>
+          <textarea id="tr-notes" rows="2" placeholder="Optional transfer or booking notes" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" data-close="modal-transit" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">Cancel</button>
+          <button type="submit" class="px-4 py-2 text-xs font-semibold text-white bg-[#007AFF] hover:bg-[#0062CC] rounded-xl">Add Leg</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Edit / Add Transit Option -->
+  <div id="modal-edit-transit-opt" class="fixed inset-0 bg-[#1D1D1F]/50 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <h3 id="modal-topt-title" class="text-base font-bold text-[#1D1D1F]">Edit Transit Option</h3>
+        <button data-close="modal-edit-transit-opt" class="p-1 text-[#AAAAAA] hover:text-slate-600 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="form-edit-transit-opt" class="space-y-3 mt-4">
+        <input type="hidden" id="topt-leg-id" />
+        <input type="hidden" id="topt-idx" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Option Type</label>
+            <select id="topt-type" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl">
+              <option value="fastest">Fastest</option>
+              <option value="best">Best Value / Planned</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Badge Label</label>
+            <input id="topt-badge" type="text" required placeholder="e.g., Fastest" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Mode</label>
+          <input id="topt-mode" type="text" required placeholder="e.g., HSR 0203 + Uber" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">ETD</label>
+            <input id="topt-etd" type="text" required class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">ETA</label>
+            <input id="topt-eta" type="text" required class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Duration</label>
+            <input id="topt-duration" type="text" required class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Estimated Fare</label>
+          <input id="topt-fare" type="text" required class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Route Steps</label>
+          <textarea id="topt-steps" rows="2" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Notes</label>
+          <textarea id="topt-notes" rows="2" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" data-close="modal-edit-transit-opt" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">Cancel</button>
+          <button type="submit" class="px-4 py-2 text-xs font-semibold text-white bg-[#007AFF] hover:bg-[#0062CC] rounded-xl">Save Option</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Add / Edit Document -->
+  <div id="modal-doc" class="fixed inset-0 bg-[#1D1D1F]/50 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <h3 id="modal-doc-title" class="text-base font-bold text-[#1D1D1F]">Add Document</h3>
+        <button data-close="modal-doc" class="p-1 text-[#AAAAAA] hover:text-slate-600 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="form-doc" class="space-y-3 mt-4">
+        <input type="hidden" id="doc-id" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Document Name</label>
+          <input id="doc-name" type="text" required placeholder="e.g., Klook HSR Pass" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Category</label>
+            <select id="doc-category" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl">
+              <option value="Hotels">Hotels</option>
+              <option value="Flights">Flights</option>
+              <option value="Klook & Tickets">Klook &amp; Tickets</option>
+              <option value="Insurance">Insurance</option>
+              <option value="Immigration">Immigration</option>
+              <option value="Marathon">Marathon</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Status</label>
+            <select id="doc-status" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl">
+              <option value="Pending">Pending</option>
+              <option value="Confirmed">Confirmed</option>
+              <option value="Uploaded">Uploaded</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Confirmation / Reference #</label>
+          <input id="doc-ref" type="text" placeholder="e.g., KLK-982341" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Booking Link (optional)</label>
+          <input id="doc-url" type="url" placeholder="https://..." class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Notes</label>
+          <textarea id="doc-notes" rows="2" placeholder="Important check-in or pickup details" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" data-close="modal-doc" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">Cancel</button>
+          <button type="submit" class="px-4 py-2 text-xs font-semibold text-white bg-[#007AFF] hover:bg-[#0062CC] rounded-xl">Save Document</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Rename Attachment Label -->
+  <div id="modal-rename-file" class="fixed inset-0 bg-[#1D1D1F]/50 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <h3 class="text-base font-bold text-[#1D1D1F]">Rename Attachment Label</h3>
+        <button data-close="modal-rename-file" class="p-1 text-[#AAAAAA] hover:text-slate-600 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="form-rename-file" class="space-y-3 mt-4">
+        <input type="hidden" id="rename-doc-id" />
+        <input type="hidden" id="rename-file-id" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Display Label</label>
+          <input id="rename-label-input" type="text" required class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" data-close="modal-rename-file" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">Cancel</button>
+          <button type="submit" class="px-4 py-2 text-xs font-semibold text-white bg-[#007AFF] hover:bg-[#0062CC] rounded-xl">Save Label</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: File Preview -->
+  <div id="modal-preview" class="fixed inset-0 bg-[#1D1D1F]/70 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-3xl w-full p-4 sm:p-5 shadow-2xl max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <h3 id="preview-title" class="text-sm sm:text-base font-bold text-[#1D1D1F] truncate pr-4">Document Preview</h3>
+        <div class="flex items-center gap-2 shrink-0">
+          <a id="preview-download" href="#" download class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-[#007AFF] bg-[#007AFF]/10 hover:bg-[#007AFF]/15 rounded-lg">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span>Download</span>
+          </a>
+          <button data-close="modal-preview" class="p-1 text-[#AAAAAA] hover:text-slate-600 rounded-lg">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+      <div id="preview-body" class="mt-4 flex-1 overflow-auto flex items-center justify-center bg-slate-50 rounded-xl min-h-[300px] p-2"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Recently Deleted Activities -->
+  <div id="modal-deleted" class="fixed inset-0 bg-[#1D1D1F]/50 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-xl max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div>
+          <h3 class="text-base font-bold text-[#1D1D1F]">Recently Deleted Activities</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Restore an activity back to its original day.</p>
+        </div>
+        <button data-close="modal-deleted" class="p-1 text-[#AAAAAA] hover:text-slate-600 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="deleted-list" class="mt-4 space-y-2.5 overflow-y-auto flex-1"></div>
+      <div class="flex items-center justify-between pt-4 mt-4 border-t border-slate-100">
+        <button id="btn-clear-deleted" class="px-3 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded-lg">Clear History</button>
+        <button data-close="modal-deleted" class="px-4 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Removed Transit Options -->
+  <div id="modal-deleted-transit" class="fixed inset-0 bg-[#1D1D1F]/50 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-xl max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div>
+          <h3 class="text-base font-bold text-[#1D1D1F]">Removed Transit Options</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Restore any removed transit suggestion or leg.</p>
+        </div>
+        <button data-close="modal-deleted-transit" class="p-1 text-[#AAAAAA] hover:text-slate-600 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="deleted-transit-list" class="mt-4 space-y-2.5 overflow-y-auto flex-1"></div>
+      <div class="flex items-center justify-between pt-4 mt-4 border-t border-slate-100">
+        <button id="btn-clear-deleted-transit" class="px-3 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded-lg">Clear History</button>
+        <button data-close="modal-deleted-transit" class="px-4 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Reset Confirmation -->
+  <div id="modal-reset" class="fixed inset-0 bg-[#1D1D1F]/50 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl">
+      <h3 class="text-base font-bold text-[#1D1D1F]">Reset Trip Data?</h3>
+      <p class="text-xs sm:text-sm text-slate-600 mt-1.5">This restores the default Dec 15–24 itinerary, transit options, and document checklist. Uploaded files in IndexedDB will also be cleared.</p>
+      <div class="flex justify-end gap-2 mt-5">
+        <button data-close="modal-reset" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">Cancel</button>
+        <button id="btn-confirm-reset" class="px-4 py-2 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-xl">Reset All</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden File Input for Docs -->
+  <input id="hidden-file-input" type="file" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.txt" class="hidden" />
+  <input id="hidden-import-input" type="file" accept=".json,application/json" class="hidden" />
+
+  <!-- Floating AI Assistant Button -->
+  <button id="btn-open-ai" class="fixed bottom-5 left-5 sm:left-auto sm:right-5 z-40 inline-flex items-center gap-2 px-4 py-3 rounded-full bg-[#1D1D1F]/90 backdrop-blur-xl border border-white/20 hover:bg-[#1D1D1F] text-white text-xs sm:text-sm font-semibold shadow-2xl transition-all">
+    <i data-lucide="sparkles" class="w-4 h-4 text-[#007AFF]"></i>
+    <span>Hydrogen AI</span>
+  </button>
+
+  <!-- AI Chat Drawer -->
+  <div id="ai-drawer" class="fixed inset-0 z-50 hidden justify-end bg-[#1D1D1F]/40">
+    <div class="bg-white w-full sm:w-[420px] h-full flex flex-col shadow-2xl">
+      <!-- Drawer Header -->
+      <div class="px-4 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-[#1D1D1F] text-[#007AFF] flex items-center justify-center">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <h3 class="text-sm font-bold text-[#1D1D1F]">Trip Assistant</h3>
+              <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-teal-100 text-[#007AFF]">gemini-4-hydrogen</span>
+            </div>
+            <p id="ai-status-sub" class="text-[11px] text-slate-500">Add API key for live Hydrogen AI</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1">
+          <button id="btn-toggle-ai-settings" class="p-1.5 text-slate-500 hover:text-slate-800 hover:bg-slate-200/70 rounded-lg" title="Gemini API Key">
+            <i data-lucide="key-round" class="w-4 h-4"></i>
+          </button>
+          <button id="btn-close-ai" class="p-1.5 text-slate-500 hover:text-slate-800 hover:bg-slate-200/70 rounded-lg" title="Close">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- API Key Settings Panel -->
+      <div id="ai-settings-panel" class="hidden px-4 py-3 bg-amber-50/70 border-b border-amber-200 space-y-2">
+        <div class="flex items-center justify-between">
+          <label class="text-xs font-semibold text-slate-800">Google AI Studio API Key</label>
+          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-[11px] font-medium text-[#007AFF] hover:underline">Get key ↗</a>
+        </div>
+        <div class="flex gap-2">
+          <input id="ai-api-key-input" type="password" placeholder="AIza..." class="flex-1 px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#007AFF]" />
+          <button id="btn-save-ai-key" class="px-3 py-1.5 text-xs font-semibold text-white bg-[#007AFF] hover:bg-[#0062CC] rounded-lg">Save</button>
+        </div>
+        <p class="text-[10px] text-slate-600">Stored only in your browser's localStorage. Calls <code class="font-mono">gemini-4-hydrogen</code> directly.</p>
+      </div>
+
+      <!-- Messages -->
+      <div id="ai-messages" class="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50/50"></div>
+
+      <!-- Quick Prompts + Input -->
+      <div class="p-3 border-t border-slate-200 bg-white space-y-2">
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          <button data-ai-quick="Auto-pick the best transit options for all days" class="px-2.5 py-1 text-[11px] font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-full whitespace-nowrap">Auto-pick best transit</button>
+          <button data-ai-quick="Add night market dinner on Dec 22" class="px-2.5 py-1 text-[11px] font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-full whitespace-nowrap">+ Dinner Dec 22</button>
+          <button data-ai-quick="Summarize my Dec 21 timeline" class="px-2.5 py-1 text-[11px] font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-full whitespace-nowrap">Summarize Dec 21</button>
+        </div>
+        <form id="form-ai-chat" class="flex gap-2">
+          <input id="ai-chat-input" type="text" placeholder="Ask Hydrogen to edit itinerary, transit, or docs..." class="flex-1 px-3 py-2 text-xs sm:text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#007AFF]" />
+          <button id="btn-ai-send" type="submit" class="px-3.5 py-2 bg-[#007AFF] hover:bg-[#0062CC] text-white rounded-xl text-xs font-semibold flex items-center gap-1 shrink-0">
+            <i data-lucide="send" class="w-3.5 h-3.5"></i>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-[#1D1D1F] text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg"></div>
+
+  <script>
+    // --- GROUNDED DEFAULT DATA (TAIWAN 2026) ---
+    const DEFAULT_DAYS = [
+      {
+        date: '2026-12-15',
+        dayNum: 1,
+        shortDate: 'Dec 15',
+        weekday: 'Tue',
+        city: 'Taipei',
+        headline: 'Arrival & Yongkang St',
+        hotel: 'HUB Hotel-Songshan Airport (Check-in 3:00 PM)',
+        activities: [
+          { id: 'd1-1', slot: 'Morning', category: 'Transportation', title: 'Flight BR262 MNL T1 → TPE T2 (03:40 AM – 06:00 AM)', notes: 'Withdraw cash (defer conversion), load EasyCards, Taiwan Arrival Card online.', done: false },
+          { id: 'd1-2', slot: 'Morning', category: 'Transportation', title: 'Purple Line MRT to Taipei Main + Uber to HUB Hotel', notes: 'Drop bags / check-in HUB Hotel-Songshan Airport, then bfast at Soft Power.', done: false },
+          { id: 'd1-3', slot: 'Lunch', category: 'Attraction', title: 'Rest @ HUB Hotel', notes: 'Recharge after red-eye flight.', done: false },
+          { id: 'd1-4', slot: 'Afternoon', category: 'Food', title: 'Yongkang Street + Daan Park', notes: 'Yongkang Beef Noodles, Tian Jin Onion Pancake, Din Tai Fung Xinsheng, L\'Atelier Lotus.', done: false },
+          { id: 'd1-5', slot: 'Dinner', category: 'Food', title: 'Pick up HSR tickets + Katsuya', notes: 'Verify HSR vouchers before leaving Taipei Main.', done: false }
+        ]
+      },
+      {
+        date: '2026-12-16',
+        dayNum: 2,
+        shortDate: 'Dec 16',
+        weekday: 'Wed',
+        city: 'Taipei / Beitou',
+        headline: 'Yangmingshan → Beitou',
+        hotel: 'HUB Hotel-Songshan Airport',
+        activities: [
+          { id: 'd2-1', slot: 'Morning', category: 'Attraction', title: 'Morning run @ Dajia Riverside Park + FamilyMart/7-11 bfast', notes: 'Withdraw cash @ Cathay United Bank (MRT station; defer conversion).', done: false },
+          { id: 'd2-2', slot: 'Morning', category: 'Attraction', title: 'Xiaoyoukeng Recreation Area (First Stop)', notes: 'Bus 1717 direct or R5 + Bus 108.', done: false },
+          { id: 'd2-3', slot: 'Lunch', category: 'Attraction', title: 'Qingtiangang Grassland', notes: 'Take Bus 108 one-way loop from Xiaoyoukeng.', done: false },
+          { id: 'd2-4', slot: 'Afternoon', category: 'Attraction', title: 'Beitou District & Thermal Valley', notes: 'Reach Thermal Valley before 5:00 PM closing. Lunch/snack: Sushi Express Xinbeitou, Ootoya, or KFC/McDo.', done: false },
+          { id: 'd2-5', slot: 'Dinner', category: 'Food', title: 'Din Tai Fung Xinsheng or Shilin Night Market', notes: '', done: false }
+        ]
+      },
+      {
+        date: '2026-12-17',
+        dayNum: 3,
+        shortDate: 'Dec 17',
+        weekday: 'Thu',
+        city: 'Taipei / Tamsui',
+        headline: 'Marathon Expo & Tamsui',
+        hotel: 'HUB Hotel-Songshan Airport',
+        activities: [
+          { id: 'd3-1', slot: 'Morning', category: 'Food', title: 'Quick run to 上順興香Q飯團', notes: 'Early breakfast rice ball.', done: false },
+          { id: 'd3-2', slot: 'Lunch', category: 'Taipei Marathon', title: 'Cres-Art Philippine Cuisine / Addiction Aquatic + Marathon Expo', notes: 'Expo Dome 12:00 PM–8:00 PM. Buy CTRRA storage bag (NT$250).', done: false },
+          { id: 'd3-3', slot: 'Afternoon', category: 'Attraction', title: 'Tamsui Old Street & Fort San Domingo', notes: 'Sunset walk along Tamsui riverside.', done: false },
+          { id: 'd3-4', slot: 'Dinner', category: 'Food', title: 'Taipei 101 (Start Line) + ICHIRAN Taipei', notes: 'Scout start line area.', done: false }
+        ]
+      },
+      {
+        date: '2026-12-18',
+        dayNum: 4,
+        shortDate: 'Dec 18',
+        weekday: 'Fri',
+        city: 'Keelung',
+        headline: 'Keelung Coastal Day',
+        hotel: 'HUB Hotel-Songshan Airport',
+        activities: [
+          { id: 'd4-1', slot: 'Morning', category: 'Transportation', title: 'Huoli Breakfast + Train from Taipei Main to Keelung', notes: 'Or quick convenience store bfast.', done: false },
+          { id: 'd4-2', slot: 'Lunch', category: 'Food', title: 'Lunch @ 峰鮨', notes: '', done: false },
+          { id: 'd4-3', slot: 'Afternoon', category: 'Attraction', title: 'Zhengbin Port Color Houses & Heping Island GeoPark', notes: 'Also Maritime Plaza & Lido Deck Garden.', done: false },
+          { id: 'd4-4', slot: 'Dinner', category: 'Food', title: 'Train Keelung → Songshan + Raohe Night Market', notes: 'Easy walk back to HUB Hotel area.', done: false }
+        ]
+      },
+      {
+        date: '2026-12-19',
+        dayNum: 5,
+        shortDate: 'Dec 19',
+        weekday: 'Sat',
+        city: 'Taipei',
+        headline: 'Marathon Prep & Chill',
+        hotel: 'HUB Hotel-Songshan Airport',
+        activities: [
+          { id: 'd5-1', slot: 'Morning', category: 'Taipei Marathon', title: 'Taipei Marathon Prep (Finish Line & Cheering Spots) or Wulai', notes: 'Keep legs fresh for Sunday race.', done: false },
+          { id: 'd5-2', slot: 'Lunch', category: 'Food', title: 'Chun Shui Tang Huashan Shop', notes: '', done: false },
+          { id: 'd5-3', slot: 'Afternoon', category: 'Shopping', title: 'DON DON DONKI Zhongxiao Xinsheng Store', notes: '', done: false },
+          { id: 'd5-4', slot: 'Dinner', category: 'Food', title: 'SUSHIRO Taipei Minquan Jianguo Branch', notes: '', done: false }
+        ]
+      },
+      {
+        date: '2026-12-20',
+        dayNum: 6,
+        shortDate: 'Dec 20',
+        weekday: 'Sun',
+        city: 'Taipei',
+        headline: 'Taipei Half Marathon',
+        hotel: 'HUB Hotel-Songshan Airport',
+        activities: [
+          { id: 'd6-1', slot: 'Morning', category: 'Taipei Marathon', title: 'Taipei Half Marathon Race Day', notes: 'Bring CTRRA storage bag & race bib.', done: false },
+          { id: 'd6-2', slot: 'Lunch', category: 'Food', title: 'New Mala Hot Pot Hanzhong Branch + Crispy Milk Donuts', notes: 'Post-race celebration meal.', done: false },
+          { id: 'd6-3', slot: 'Afternoon', category: 'Attraction', title: 'Recovery & Rest @ Hotel', notes: 'Pack bags for early Monday HSR to Tainan.', done: false }
+        ]
+      },
+      {
+        date: '2026-12-21',
+        dayNum: 7,
+        shortDate: 'Dec 21',
+        weekday: 'Mon',
+        city: 'Tainan',
+        headline: 'HSR to Tainan & Chimei',
+        hotel: 'Hotel Brown (Check-in 3:00 PM · Check-out 11:00 AM, AM luggage drop)',
+        activities: [
+          { id: 'd7-1', slot: 'Morning', category: 'Transportation', title: 'HSR Train 0203 (ETD 06:30 AM Taipei → ETA 08:01 AM Tainan HSR)', notes: 'Eat bento on HSR. Then TRA Shalun Line (~23m) to Tainan TRA + Uber to Hotel Brown to drop luggage.', done: false },
+          { id: 'd7-2', slot: 'Morning', category: 'Attraction', title: 'Chimei Museum (Opens 9:30 AM – 5:30 PM)', notes: 'Permanent + Egyptian exhibit. Free coin-return lockers + 1F Service Desk.', done: false },
+          { id: 'd7-3', slot: 'Afternoon', category: 'Attraction', title: 'Anping Fort (closes 5:30 PM), Tree House & Old Street', notes: 'Also Chihkan Tower if time permits.', done: false },
+          { id: 'd7-4', slot: 'Dinner', category: 'Food', title: 'Traditional Tainan Feast + Hayashi Department Store', notes: 'Hayashi open until 9:00 PM.', done: false }
+        ]
+      },
+      {
+        date: '2026-12-22',
+        dayNum: 8,
+        shortDate: 'Dec 22',
+        weekday: 'Tue',
+        city: 'Kaohsiung',
+        headline: 'Cijin Island Day Trip',
+        hotel: 'Hotel Brown (Check-in 3:00 PM · Check-out 11:00 AM)',
+        activities: [
+          { id: 'd8-1', slot: 'Morning', category: 'Transportation', title: 'Leave Hotel Brown 06:45 AM → Local Train 3131 (07:08 → 08:08)', notes: 'Tainan TRA to Kaohsiung Station (NT$102), then MRT/Uber to Gushan Pier + Ferry (~08:35 AM) to arrive Cijin ~08:50 AM.', done: false },
+          { id: 'd8-2', slot: 'Lunch', category: 'Food', title: 'Explore Cijin Island & Seafood Lunch', notes: 'Stay on Cijin until after lunch. Ferry NT$30 EasyCard / NT$40 cash.', done: false },
+          { id: 'd8-3', slot: 'Afternoon', category: 'Attraction', title: 'Kaohsiung Afternoon Sightseeing or Rest', notes: 'Return ferry to Gushan whenever ready.', done: false },
+          { id: 'd8-4', slot: 'Dinner', category: 'Food', title: 'Night Market Dinner + Train back to Tainan', notes: '', done: false }
+        ]
+      },
+      {
+        date: '2026-12-23',
+        dayNum: 9,
+        shortDate: 'Dec 23',
+        weekday: 'Wed',
+        city: 'Alishan',
+        headline: 'Alishan Day Trip',
+        hotel: 'Hotel Brown (Check-in 3:00 PM · Check-out 11:00 AM)',
+        activities: [
+          { id: 'd9-1', slot: 'Morning', category: 'Transportation', title: 'Local Train 3116 (05:30 AM Tainan → 06:38 AM Chiayi) + Bus 7322C', notes: 'Standby queue for 07:10 AM Bus 7322C (ETA ~09:40 AM Alishan). Backup: Tripool private car (~NT$2,770–3,400).', done: false },
+          { id: 'd9-2', slot: 'Lunch', category: 'Attraction', title: 'Alishan National Forest Recreation Area & Branch Trains', notes: 'Alishan ↔ Chaoping & Shenmu ↔ Alishan trains. Present discount stub at gate.', done: false },
+          { id: 'd9-3', slot: 'Afternoon', category: 'Transportation', title: 'Return Bus/Transfer to Chiayi + Train to Tainan', notes: '', done: false }
+        ]
+      },
+      {
+        date: '2026-12-24',
+        dayNum: 10,
+        shortDate: 'Dec 24',
+        weekday: 'Thu',
+        city: 'Tainan → TPE',
+        headline: 'Return Flight BR261',
+        hotel: 'Check-out Hotel Brown by 11:00 AM',
+        activities: [
+          { id: 'd10-1', slot: 'Morning', category: 'Attraction', title: 'Pack & Check out Hotel Brown (by 11:00 AM)', notes: 'Last-minute Tainan snacks or pasalubong.', done: false },
+          { id: 'd10-2', slot: 'Afternoon', category: 'Transportation', title: 'HSR Tainan → Taoyuan HSR + Airport MRT to TPE T2', notes: 'Arrive TPE T2 by 5:30 PM (3 hrs prior).', done: false },
+          { id: 'd10-3', slot: 'Dinner', category: 'Transportation', title: 'Flight BR261 TPE T2 → MNL NAIA T1 (ETD 20:30 → ETA 22:50)', notes: '', done: false }
+        ]
+      }
+    ];
+
+    const DEFAULT_TRANSIT = [
+      {
+        id: 'leg-dec15',
+        date: '2026-12-15',
+        dayLabel: 'Dec 15 (Tue)',
+        route: 'TPE Taoyuan T2 → HUB Hotel-Songshan Airport',
+        preferred: 'best',
+        options: [
+          {
+            type: 'fastest',
+            badge: 'Fastest',
+            mode: 'Direct Uber / Airport Taxi',
+            etd: '06:45 AM',
+            eta: '07:25 AM',
+            duration: '~40 min',
+            fare: '~NT$1,200–1,400',
+            steps: 'Curbside pickup at TPE T2 → Direct highway to Songjiang Rd (485).',
+            notes: 'Best with heavy luggage after red-eye; splits cleanly across 3 pax.'
+          },
+          {
+            type: 'best',
+            badge: 'Best Value',
+            mode: 'Taoyuan Airport MRT (Express) + Uber',
+            etd: '06:45 AM',
+            eta: '07:35 AM',
+            duration: '~50 min',
+            fare: 'NT$160/pax + ~NT$180 Uber',
+            steps: 'Purple Express MRT (TPE T2 → Taipei Main, ~35 min) → Uber to HUB Hotel (~10 min).',
+            notes: 'Avoids morning highway traffic; planned route in itinerary.'
+          }
+        ]
+      },
+      {
+        id: 'leg-dec16',
+        date: '2026-12-16',
+        dayLabel: 'Dec 16 (Wed)',
+        route: 'HUB Hotel → Xiaoyoukeng → Qingtiangang → Beitou',
+        preferred: 'fastest',
+        options: [
+          {
+            type: 'fastest',
+            badge: 'Fastest',
+            mode: 'Bus 1717 Direct + Bus 108 Loop + S9/S15',
+            etd: '08:00 AM',
+            eta: '09:05 AM (Xiaoyoukeng)',
+            duration: '~55–65 min up',
+            fare: 'NT$30–60/segment (EasyCard)',
+            steps: 'Bus 1717 direct to Xiaoyoukeng → Bus 108 loop to Qingtiangang (~20 min) → Bus 108+S9 or S15+MRT to Beitou before 5 PM.',
+            notes: 'Single-seat ride up the mountain; avoids Jiantan bus transfer.'
+          },
+          {
+            type: 'best',
+            badge: 'Best Frequency',
+            mode: 'MRT Jiantan + Bus R5 + Bus 108',
+            etd: '08:00 AM',
+            eta: '09:20 AM (Xiaoyoukeng)',
+            duration: '~75–80 min up',
+            fare: 'NT$20 MRT + NT$15/bus',
+            steps: 'MRT to Jiantan Station → Bus R5 to Yangmingshan Terminal → Bus 108 to Xiaoyoukeng → Qingtiangang → Beitou.',
+            notes: 'More frequent departures than Bus 1717 if you miss a slot.'
+          }
+        ]
+      },
+      {
+        id: 'leg-dec21',
+        date: '2026-12-21',
+        dayLabel: 'Dec 21 (Mon)',
+        route: 'Taipei HSR → Tainan HSR → Hotel Brown',
+        preferred: 'fastest',
+        options: [
+          {
+            type: 'fastest',
+            badge: 'Fastest & Planned',
+            mode: 'HSR Express 0203 + TRA Shalun + Uber',
+            etd: '06:30 AM',
+            eta: '08:40 AM (Hotel Brown)',
+            duration: '2h 10m door-to-door',
+            fare: 'NT$1,350 HSR (less w/ Klook) + NT$25 TRA + ~NT$150 Uber',
+            steps: 'HSR 0203 (06:30 → 08:01 Tainan HSR) → TRA Shalun Line (~23 min to Tainan TRA) → 5-min Uber to Hotel Brown.',
+            notes: 'Eat bento on HSR; reaches Chimei Museum right at 9:30 AM opening.'
+          },
+          {
+            type: 'best',
+            badge: 'Mid-Morning Alt',
+            mode: 'HSR Train 1311 + TRA Shalun + Uber',
+            etd: '11:01 AM',
+            eta: '01:25 PM (Hotel Brown)',
+            duration: '2h 24m door-to-door',
+            fare: 'NT$1,350 HSR (less w/ Klook)',
+            steps: 'HSR 1311 (11:01 → 12:45 Tainan HSR) → TRA Shalun Line → Uber to Hotel Brown.',
+            notes: 'Allows 9:30–10:00 AM hotel check-out, but cuts Chimei Museum time.'
+          }
+        ]
+      },
+      {
+        id: 'leg-dec22',
+        date: '2026-12-22',
+        dayLabel: 'Dec 22 (Tue)',
+        route: 'Tainan (Hotel Brown) → Cijin Island, Kaohsiung',
+        preferred: 'best',
+        options: [
+          {
+            type: 'fastest',
+            badge: 'Fastest',
+            mode: 'TRA Tze-Chiang 101 + Uber + Gushan Ferry',
+            etd: '07:47 AM',
+            eta: '08:50 AM (Cijin)',
+            duration: '~1h 03m from Tainan TRA',
+            fare: 'NT$158 TRA + ~NT$180 Uber + NT$30 Ferry',
+            steps: 'Tze-Chiang 101 (07:47 → 08:26 Kaohsiung) → 8-min Uber to Gushan Pier → 5–10 min Ferry.',
+            notes: '21 minutes faster on the rail leg than Local Train; requires reserved/express ticket.'
+          },
+          {
+            type: 'best',
+            badge: 'Best Value & Planned',
+            mode: 'TRA Local 3131 + MRT/Uber + Gushan Ferry',
+            etd: '07:08 AM',
+            eta: '08:45 AM (Cijin)',
+            duration: '~1h 37m from Tainan TRA',
+            fare: 'NT$102 TRA + NT$20 MRT + NT$30 Ferry',
+            steps: 'Leave Hotel Brown 06:45 AM → Local 3131 (07:08 → 08:08 Kaohsiung) → MRT Red→Orange to Hamasen + 6m walk → Ferry (every 8–12m).',
+            notes: 'Tap EasyCard for all legs (no advance ticket needed). Alts: Local 3127 (06:43→07:42) or Local 3137 (07:32→08:38).'
+          }
+        ]
+      },
+      {
+        id: 'leg-dec23',
+        date: '2026-12-23',
+        dayLabel: 'Dec 23 (Wed)',
+        route: 'Tainan TRA → Chiayi TRA → Alishan',
+        preferred: 'best',
+        options: [
+          {
+            type: 'fastest',
+            badge: 'Fastest (Backup)',
+            mode: 'TRA Local 3116 + Tripool Private Car',
+            etd: '05:30 AM',
+            eta: '~08:45 AM (Alishan)',
+            duration: '3h 15m total',
+            fare: 'NT$131 TRA + ~NT$2,770–3,400 Car',
+            steps: 'Local 3116 (05:30 → 06:38 Chiayi TRA) → Private car pickup (~2 hr mountain drive).',
+            notes: 'Guaranteed seats if Bus 7322C standby queue is full; ~NT$925–1,135/pax.'
+          },
+          {
+            type: 'best',
+            badge: 'Best Value & Planned',
+            mode: 'TRA Local 3116 + Bus 7322C (Standby)',
+            etd: '05:30 AM',
+            eta: '~09:40 AM (Alishan)',
+            duration: '4h 10m total',
+            fare: 'NT$131 TRA + ~NT$240–280 Bus',
+            steps: 'Local 3116 (05:30 → 06:38 Chiayi TRA) → Queue at Chiayi TRA bus stop for 07:10 AM Bus 7322C (~2.5 hr).',
+            notes: 'Full-size bus (35–42 seats, no standing). Unclaimed reserved seats released 5 min prior.'
+          }
+        ]
+      },
+      {
+        id: 'leg-dec24',
+        date: '2026-12-24',
+        dayLabel: 'Dec 24 (Thu)',
+        route: 'Tainan (Hotel Brown) → TPE Taoyuan T2',
+        preferred: 'fastest',
+        options: [
+          {
+            type: 'fastest',
+            badge: 'Fastest & Best',
+            mode: 'Uber/Shalun → HSR Tainan → Taoyuan HSR + Airport MRT',
+            etd: '03:00 PM',
+            eta: '~05:20 PM (TPE T2)',
+            duration: '~2h 20m total',
+            fare: 'NT$1,190 HSR + NT$35 MRT',
+            steps: 'Tainan HSR → Taoyuan HSR (~1h 25m) → Airport MRT (~18m to T2). Plenty of buffer for BR261 at 8:30 PM.',
+            notes: 'HSR stops directly at Taoyuan Station (MRT A18) — no need to go into Taipei Main.'
+          }
+        ]
+      }
+    ];
+
+    const DEFAULT_DOCS = [
+      { id: 'doc-1', name: 'EVA Air BR262 & BR261 E-Tickets', category: 'Flights', status: 'Confirmed', ref: 'BR262 / BR261', url: '', notes: 'Dec 15 (03:40 MNL→TPE) & Dec 24 (20:30 TPE→MNL), 3 pax.', fileName: '', fileType: '', fileSize: 0 },
+      { id: 'doc-2', name: 'HUB Hotel-Songshan Airport Confirmation', category: 'Hotels', status: 'Pending', ref: '', url: '', notes: 'Dec 15–21 · No. 485 Songjiang Rd, Zhongshan District, Taipei.', fileName: '', fileType: '', fileSize: 0 },
+      { id: 'doc-3', name: 'Hotel Brown Tainan Confirmation', category: 'Hotels', status: 'Pending', ref: '', url: '', notes: 'Dec 21–24 · No. 173 Sec. 2 Zhongyi Rd, Tainan (24h front desk).', fileName: '', fileType: '', fileSize: 0 },
+      { id: 'doc-4', name: 'Klook Travel Insurance (Lite / TravelJoy)', category: 'Insurance', status: 'Pending', ref: '', url: 'https://www.klook.com/en-PH/insurance/klook-protect/products/detail/3-TravelJoy-for-philippine-residents-only/', notes: 'Philippine residents policy for Dec 15–24.', fileName: '', fileType: '', fileSize: 0 },
+      { id: 'doc-5', name: 'Klook eSIM (10 Days) / Pocket WiFi', category: 'Klook & Tickets', status: 'Pending', ref: '', url: '', notes: '3 pax. Airport booth hours 4:30 AM – 11:00 PM if pocket WiFi.', fileName: '', fileType: '', fileSize: 0 },
+      { id: 'doc-6', name: 'Klook HSR Passes & Seat Reservations', category: 'Klook & Tickets', status: 'Pending', ref: '', url: 'https://pass.thsrc.com.tw/oatsb2c/home.do', notes: 'Taipei→Tainan (0203) & Tainan→Taoyuan.', fileName: '', fileType: '', fileSize: 0 },
+      { id: 'doc-7', name: 'Chimei Museum Tickets', category: 'Klook & Tickets', status: 'Pending', ref: '', url: '', notes: 'Permanent + Egyptian exhibit for Dec 21 morning.', fileName: '', fileType: '', fileSize: 0 },
+      { id: 'doc-8', name: 'Taiwan Arrival Card (TWAC)', category: 'Immigration', status: 'Pending', ref: '', url: 'https://twac.immigration.gov.tw/', notes: 'Complete online prior to Dec 15 departure.', fileName: '', fileType: '', fileSize: 0 },
+      { id: 'doc-9', name: 'Taipei Half Marathon Bib & Expo QR', category: 'Marathon', status: 'Pending', ref: '', url: 'https://www.taipeicitymarathon.com/en/', notes: 'Expo Dec 17 (12 PM–8 PM) @ Expo Dome; buy CTRRA storage bag NT$250.', fileName: '', fileType: '', fileSize: 0 }
+    ];
+
+    // --- STATE & STORAGE ---
+    const STORAGE_KEY = 'taiwan_2026_planner_v1';
+    let state = {
+      activeTab: 'itinerary',
+      selectedDate: '2026-12-15',
+      categoryFilter: 'All',
+      transitDayFilter: 'all',
+      transitTypeFilter: 'all',
+      docsCategoryFilter: 'All',
+      docsSearch: '',
+      day1RestoredV2: false,
+      deletedActivities: [],
+      deletedTransit: [],
+      days: JSON.parse(JSON.stringify(DEFAULT_DAYS)),
+      transit: JSON.parse(JSON.stringify(DEFAULT_TRANSIT)),
+      docs: JSON.parse(JSON.stringify(DEFAULT_DOCS))
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed.days) state.days = parsed.days;
+          if (parsed.transit) state.transit = parsed.transit;
+          if (parsed.docs) state.docs = parsed.docs;
+          if (parsed.selectedDate) state.selectedDate = parsed.selectedDate;
+          if (Array.isArray(parsed.deletedActivities)) state.deletedActivities = parsed.deletedActivities;
+          if (Array.isArray(parsed.deletedTransit)) state.deletedTransit = parsed.deletedTransit;
+          state.day1RestoredV2 = Boolean(parsed.day1RestoredV2);
+
+          // One-time restore of any accidentally deleted Day 1 default activities
+          if (!state.day1RestoredV2 && state.days[0]) {
+            const existingIds = new Set(state.days[0].activities.map(a => a.id));
+            const existingTitles = new Set(state.days[0].activities.map(a => a.title));
+            const missing = DEFAULT_DAYS[0].activities.filter(a => !existingIds.has(a.id) && !existingTitles.has(a.title));
+            if (missing.length) {
+              const merged = [];
+              DEFAULT_DAYS[0].activities.forEach(defAct => {
+                const match = state.days[0].activities.find(a => a.id === defAct.id || a.title === defAct.title);
+                merged.push(match || JSON.parse(JSON.stringify(defAct)));
+              });
+              state.days[0].activities.forEach(a => {
+                if (!merged.some(m => m.id === a.id)) merged.push(a);
+              });
+              state.days[0].activities = merged;
+            }
+            state.day1RestoredV2 = true;
+            saveState();
+          }
+        }
+      } catch (e) { /* sandbox fallback */ }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          days: state.days,
+          transit: state.transit,
+          docs: state.docs,
+          selectedDate: state.selectedDate,
+          deletedActivities: state.deletedActivities,
+          deletedTransit: state.deletedTransit,
+          day1RestoredV2: state.day1RestoredV2
+        }));
+      } catch (e) { /* sandbox fallback */ }
+      pushStateToCloud();
+    }
+
+    // --- INDEXEDDB FOR REAL FILE UPLOADS ---
+    const DB_NAME = 'taiwan2026_docs_db';
+    const STORE_NAME = 'files';
+    let memoryFiles = {};
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error('No IndexedDB'));
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          if (!req.result.objectStoreNames.contains(STORE_NAME)) {
+            req.result.createObjectStore(STORE_NAME);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveFileBlob(docId, fileObj) {
+      memoryFiles[docId] = fileObj;
+      try {
+        const db = await openDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          tx.objectStore(STORE_NAME).put(fileObj, docId);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (e) { /* fallback to memoryFiles */ }
+    }
+
+    async function getFileBlob(docId) {
+      if (memoryFiles[docId]) return memoryFiles[docId];
+      try {
+        const db = await openDB();
+        return new Promise((resolve) => {
+          const tx = db.transaction(STORE_NAME, 'readonly');
+          const req = tx.objectStore(STORE_NAME).get(docId);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        });
+      } catch (e) { return null; }
+    }
+
+    async function deleteFileBlob(docId) {
+      delete memoryFiles[docId];
+      try {
+        const db = await openDB();
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).delete(docId);
+      } catch (e) {}
+    }
+
+    async function clearAllBlobs() {
+      memoryFiles = {};
+      try {
+        const db = await openDB();
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).clear();
+      } catch (e) {}
+    }
+
+    // --- UTILITIES ---
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    function esc(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+
+    function cleanFileStem(name) {
+      return String(name || '')
+        .replace(/\.[^.]+$/, '')
+        .replace(/[_-]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function autoLabelAttachment(fileName, doc, idx) {
+      const stem = cleanFileStem(fileName);
+      const words = stem.split(' ').filter(Boolean);
+      const skip = new Set(['flight', 'ticket', 'eticket', 'e-ticket', 'boarding', 'pass', 'eva', 'air', 'br262', 'br261', 'electronic', 'emd', 'receipt', 'for', 'itinerary', 'passenger', 'hotel', 'confirmation', 'booking', 'voucher', 'klook', 'insurance', 'policy', 'pdf', 'img', 'scan', 'doc', 'copy', 'final']);
+      const nameParts = words.filter(w => !skip.has(w.toLowerCase()) && !/^\d+$/.test(w));
+      const personOrDetail = nameParts.length ? nameParts.map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ') : '';
+
+      if (doc.category === 'Flights') {
+        return personOrDetail ? `Flight Ticket · ${personOrDetail}` : `Flight Ticket #${idx + 1}`;
+      }
+      if (doc.category === 'Hotels') {
+        return personOrDetail ? `Hotel Confirmation · ${personOrDetail}` : `Hotel Confirmation #${idx + 1}`;
+      }
+      if (doc.category === 'Insurance') {
+        return personOrDetail ? `Insurance Policy · ${personOrDetail}` : `Insurance Policy #${idx + 1}`;
+      }
+      if (doc.category === 'Klook & Tickets') {
+        return personOrDetail ? `Klook Voucher · ${personOrDetail}` : `Voucher #${idx + 1}`;
+      }
+      if (doc.category === 'Marathon') {
+        return personOrDetail ? `Marathon Doc · ${personOrDetail}` : `Marathon Doc #${idx + 1}`;
+      }
+      return stem || `Attachment #${idx + 1}`;
+    }
+
+    function getDocFiles(doc) {
+      if (Array.isArray(doc.files)) return doc.files;
+      if (doc.fileName) {
+        return [{
+          fileId: doc.id,
+          fileName: doc.fileName,
+          fileType: doc.fileType || 'application/octet-stream',
+          fileSize: doc.fileSize || 0,
+          label: doc.fileLabel || autoLabelAttachment(doc.fileName, doc, 0)
+        }];
+      }
+      return [];
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes) return '';
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+      return (bytes / 1048576).toFixed(1) + ' MB';
+    }
+
+    
+    // --- LIVE WEATHER (OPEN-METEO) ---
+    const WEATHER_LOCATIONS = [
+      { key: 'taipei', name: 'Taipei', lat: 25.0375, lon: 121.5625 },
+      { key: 'keelung', name: 'Keelung', lat: 25.1283, lon: 121.7419 },
+      { key: 'tainan', name: 'Tainan', lat: 22.9900, lon: 120.1850 },
+      { key: 'kaohsiung', name: 'Kaohsiung', lat: 22.6150, lon: 120.2975 },
+      { key: 'alishan', name: 'Alishan', lat: 23.5167, lon: 120.8000 }
+    ];
+    const DATE_CITY_MAP = {
+      '2026-12-15': 'taipei',
+      '2026-12-16': 'taipei',
+      '2026-12-17': 'taipei',
+      '2026-12-18': 'keelung',
+      '2026-12-19': 'taipei',
+      '2026-12-20': 'taipei',
+      '2026-12-21': 'tainan',
+      '2026-12-22': 'kaohsiung',
+      '2026-12-23': 'alishan',
+      '2026-12-24': 'tainan'
+    };
+    let weatherState = { status: 'loading', byCity: {}, error: '' };
+
+    function wmoInfo(code) {
+      if (code === 0) return { icon: '☀️', label: 'Clear' };
+      if (code <= 3) return { icon: '⛅', label: 'Partly cloudy' };
+      if (code === 45 || code === 48) return { icon: '🌫️', label: 'Foggy' };
+      if (code >= 51 && code <= 67) return { icon: '🌧️', label: 'Rain' };
+      if (code >= 80 && code <= 82) return { icon: '🌦️', label: 'Showers' };
+      if (code >= 95) return { icon: '⛈️', label: 'Thunderstorm' };
+      return { icon: '☁️', label: 'Cloudy' };
+    }
+
+    async function fetchLiveWeather() {
+      weatherState.status = 'loading';
+      renderWeatherHeader();
+      try {
+        const lats = WEATHER_LOCATIONS.map(l => l.lat).join(',');
+        const lons = WEATHER_LOCATIONS.map(l => l.lon).join(',');
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}&current=temperature_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max&timezone=Asia%2FTaipei&forecast_days=16`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const arr = Array.isArray(data) ? data : [data];
+        const byCity = {};
+        arr.forEach((item, idx) => {
+          const loc = WEATHER_LOCATIONS[idx];
+          if (!loc || !item) return;
+          const dailyMap = {};
+          if (item.daily && Array.isArray(item.daily.time)) {
+            item.daily.time.forEach((dt, i) => {
+              dailyMap[dt] = {
+                max: Math.round(item.daily.temperature_2m_max[i]),
+                min: Math.round(item.daily.temperature_2m_min[i]),
+                code: item.daily.weather_code[i],
+                rain: item.daily.precipitation_probability_max ? item.daily.precipitation_probability_max[i] : null
+              };
+            });
+          }
+          byCity[loc.key] = {
+            name: loc.name,
+            currentTemp: item.current ? Math.round(item.current.temperature_2m) : null,
+            currentCode: item.current ? item.current.weather_code : 0,
+            wind: item.current ? Math.round(item.current.wind_speed_10m) : null,
+            daily: dailyMap
+          };
+        });
+        weatherState = { status: 'ready', byCity, error: '' };
+      } catch (err) {
+        weatherState = { status: 'error', byCity: {}, error: 'Live weather unavailable' };
+      }
+      renderWeatherHeader();
+      renderCalendarAndDay();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderWeatherHeader() {
+      const el = document.getElementById('live-weather-header');
+      if (!el) return;
+      if (weatherState.status === 'loading') {
+        el.textContent = 'Fetching live weather...';
+        return;
+      }
+      if (weatherState.status === 'error') {
+        el.textContent = 'Live weather offline (Retry)';
+        return;
+      }
+      const tp = weatherState.byCity.taipei;
+      const tn = weatherState.byCity.tainan;
+      const parts = [];
+      if (tp && tp.currentTemp !== null) parts.push(`Taipei ${wmoInfo(tp.currentCode).icon} ${tp.currentTemp}°C`);
+      if (tn && tn.currentTemp !== null) parts.push(`Tainan ${wmoInfo(tn.currentCode).icon} ${tn.currentTemp}°C`);
+      el.textContent = parts.length ? `Live: ${parts.join(' · ')}` : 'Live weather ready';
+    }
+
+    // --- RENDERING ---
+    function renderTabs() {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === state.activeTab;
+        btn.className = `tab-btn flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-medium rounded-full transition-all whitespace-nowrap ${
+          active ? 'bg-white text-[#1D1D1F] shadow-sm font-semibold' : 'text-slate-600 hover:text-[#1D1D1F]'
+        }`;
+      });
+      document.getElementById('view-itinerary').classList.toggle('hidden', state.activeTab !== 'itinerary');
+      document.getElementById('view-transit').classList.toggle('hidden', state.activeTab !== 'transit');
+      document.getElementById('view-docs').classList.toggle('hidden', state.activeTab !== 'docs');
+
+      const readyCount = state.docs.filter(d => d.status !== 'Pending' || getDocFiles(d).length > 0).length;
+      document.getElementById('docs-badge').textContent = `${readyCount}/${state.docs.length}`;
+    }
+
+    function renderCalendarAndDay() {
+      let totalTasks = 0;
+      let doneTasks = 0;
+      state.days.forEach(d => {
+        totalTasks += d.activities.length;
+        doneTasks += d.activities.filter(a => a.done).length;
+      });
+      document.getElementById('overall-progress-text').textContent = `${doneTasks}/${totalTasks} activities done`;
+
+      const grid = document.getElementById('calendar-grid');
+      grid.innerHTML = state.days.map(d => {
+        const isSelected = d.date === state.selectedDate;
+        const dayDone = d.activities.filter(a => a.done).length;
+        const dayTotal = d.activities.length;
+        const pct = dayTotal ? Math.round((dayDone / dayTotal) * 100) : 0;
+        const isRace = d.date === '2026-12-20';
+        return `
+          <button data-select-date="${d.date}" class="text-left p-3 rounded-xl border transition-all ${
+            isSelected
+              ? 'border-[#007AFF] bg-[#007AFF]/8 ring-2 ring-[#007AFF]/20'
+              : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50'
+          }">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase ${isSelected ? 'text-[#007AFF]' : 'text-[#AAAAAA]'}">Day ${d.dayNum} · ${d.weekday}</span>
+              ${isRace ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">21K</span>' : ''}
+            </div>
+            <div class="text-sm font-bold text-[#1D1D1F] mt-0.5">${d.shortDate}</div>
+            <div class="flex items-center justify-between gap-1 mt-0.5">
+              <span class="text-xs font-medium text-slate-600 truncate">${esc(d.city)}</span>
+              ${(() => {
+                const cKey = DATE_CITY_MAP[d.date];
+                const fc = weatherState.byCity[cKey]?.daily?.[d.date];
+                if (!fc) return '';
+                return `<span class="text-[10px] font-semibold text-sky-700 whitespace-nowrap tabular-nums">${wmoInfo(fc.code).icon} ${fc.min}–${fc.max}°</span>`;
+              })()}
+            </div>
+            <div class="mt-2 flex items-center gap-1.5">
+              <div class="flex-1 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full bg-[#007AFF] rounded-full" style="width:${pct}%"></div>
+              </div>
+              <span class="text-[10px] text-slate-500 tabular-nums">${dayDone}/${dayTotal}</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      const day = state.days.find(d => d.date === state.selectedDate) || state.days[0];
+      document.getElementById('day-badge').textContent = `Day ${day.dayNum}`;
+      document.getElementById('day-title').textContent = `${day.weekday}, ${day.shortDate} · ${day.headline}`;
+      document.getElementById('day-subtitle').textContent = `Base: ${day.hotel}`;
+      const wPill = document.getElementById('day-weather-pill');
+      const cKey = DATE_CITY_MAP[day.date];
+      const cityObj = weatherState.byCity[cKey];
+      const fc = cityObj?.daily?.[day.date];
+      if (fc) {
+        const info = wmoInfo(fc.code);
+        const rainTxt = fc.rain !== null ? ` · ${fc.rain}% rain` : '';
+        wPill.textContent = `${cityObj.name}: ${info.icon} ${info.label} ${fc.min}°–${fc.max}°C${rainTxt}`;
+        wPill.classList.remove('hidden');
+      } else {
+        wPill.classList.add('hidden');
+      }
+
+      const cats = ['All', 'Transportation', 'Food', 'Attraction', 'Taipei Marathon', 'Shopping'];
+      document.getElementById('category-filters').innerHTML = cats.map(c => {
+        const active = state.categoryFilter === c;
+        return `<button data-cat-filter="${c}" class="px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap border transition-colors ${
+          active ? 'bg-[#1D1D1F] text-white border-[#1D1D1F]' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+        }">${c}</button>`;
+      }).join('');
+
+      const filtered = day.activities.filter(a => state.categoryFilter === 'All' || a.category === state.categoryFilter);
+      const list = document.getElementById('activities-list');
+      if (!filtered.length) {
+        list.innerHTML = `<div class="text-center py-8 text-sm text-slate-500 bg-slate-50 rounded-xl border border-dashed border-slate-200">No activities match this filter for ${day.shortDate}.</div>`;
+        return;
+      }
+
+      const slotColors = {
+        Morning: 'bg-sky-50 text-sky-700 border-sky-200',
+        Lunch: 'bg-amber-50 text-amber-700 border-amber-200',
+        Afternoon: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+        Dinner: 'bg-rose-50 text-rose-700 border-rose-200'
+      };
+
+      const dayLegs = state.transit.filter(t => t.date === day.date);
+      list.innerHTML = filtered.map((a, idx) => {
+        const isFlight = /\bflight\b/i.test(a.title);
+        const isTransitAct = !isFlight && (a.category === 'Transportation' || /\b(hsr|train|bus|ferry|uber|mrt)\b/i.test(a.title));
+        const linkedLeg = (isTransitAct && !a.hideLinkedTransit && dayLegs.length) ? dayLegs[0] : null;
+        const bestOpt = linkedLeg ? (linkedLeg.options.find(o => o.type === linkedLeg.preferred) || linkedLeg.options[0]) : null;
+        return `
+        <div draggable="true" data-drag-id="${a.id}" class="act-card flex items-start gap-2.5 p-3.5 rounded-xl border transition-all ${a.done ? 'bg-slate-50/80 border-slate-200 opacity-75' : 'bg-white border-slate-200 hover:border-slate-300'}">
+          <div class="flex flex-col items-center gap-0.5 pt-0.5 shrink-0">
+            <span class="cursor-grab active:cursor-grabbing text-slate-300 hover:text-slate-500" title="Drag to reorder">
+              <i data-lucide="grip-vertical" class="w-4 h-4"></i>
+            </span>
+          </div>
+          <input type="checkbox" data-toggle-act="${a.id}" ${a.done ? 'checked' : ''} class="mt-1 w-4 h-4 rounded border-slate-300 text-teal-600 focus:ring-[#007AFF] cursor-pointer shrink-0" />
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md border ${slotColors[a.slot] || 'bg-slate-100 text-slate-700'}">${esc(a.slot)}</span>
+              <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">${esc(a.category)}</span>
+            </div>
+            <div class="text-sm font-semibold text-[#1D1D1F] mt-1.5 ${a.done ? 'line-through text-slate-500' : ''}">${esc(a.title)}</div>
+            ${a.notes ? `<p class="text-xs text-slate-500 mt-1 leading-relaxed">${esc(a.notes)}</p>` : ''}
+            ${bestOpt ? `
+              <div class="mt-2.5 p-2.5 rounded-lg bg-[#007AFF]/8 border border-[#007AFF]/25 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-[#007AFF] text-white">Best Option</span>
+                    <span class="text-xs font-semibold text-[#1D1D1F] truncate">${esc(bestOpt.mode)}</span>
+                  </div>
+                  <div class="text-[11px] text-slate-600 mt-0.5 tabular-nums">ETD ${esc(bestOpt.etd)} → ETA ${esc(bestOpt.eta)} · ${esc(bestOpt.fare)}</div>
+                </div>
+                <div class="flex items-center gap-1 shrink-0 self-start sm:self-center">
+                  <button data-edit-topt-leg="${linkedLeg.id}" data-edit-topt-type="${bestOpt.type}" class="p-1 text-[#007AFF] hover:bg-[#007AFF]/15 rounded-md" title="Edit transit suggestion"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                  <button data-unlink-act-transit="${a.id}" class="p-1 text-[#AAAAAA] hover:text-rose-600 hover:bg-rose-50 rounded-md" title="Hide transit suggestion for this activity"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                  <button data-open-leg-date="${day.date}" class="text-[11px] font-semibold text-[#007AFF] bg-white hover:bg-[#007AFF]/15 border border-[#007AFF]/25 px-2.5 py-1 rounded-md">View Options →</button>
+                </div>
+              </div>
+            ` : (isTransitAct && a.hideLinkedTransit && dayLegs.length ? `
+              <div class="mt-2">
+                <button data-relink-act-transit="${a.id}" class="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 hover:text-[#007AFF] bg-slate-50 hover:bg-[#007AFF]/10 border border-slate-200 px-2 py-0.5 rounded-md">
+                  <i data-lucide="link" class="w-3 h-3"></i>
+                  <span>Show linked transit option</span>
+                </button>
+              </div>
+            ` : (isTransitAct && !dayLegs.length ? `
+              <div class="mt-2 flex items-center gap-2">
+                <button data-gen-transit-act="${a.id}" class="inline-flex items-center gap-1 text-[11px] font-semibold text-[#007AFF] bg-[#007AFF]/10 hover:bg-[#007AFF]/15 border border-[#007AFF]/25 px-2.5 py-1 rounded-md">
+                  <i data-lucide="sparkles" class="w-3 h-3"></i>
+                  <span>Auto-Generate Best Transit Option</span>
+                </button>
+              </div>
+            ` : ''))}
+          </div>
+          <div class="flex items-center gap-0.5 shrink-0">
+            <button data-move-act="${a.id}" data-dir="-1" class="p-1 text-[#AAAAAA] hover:text-slate-700 hover:bg-slate-100 rounded-lg ${idx === 0 ? 'opacity-30 pointer-events-none' : ''}" title="Move up">
+              <i data-lucide="chevron-up" class="w-3.5 h-3.5"></i>
+            </button>
+            <button data-move-act="${a.id}" data-dir="1" class="p-1 text-[#AAAAAA] hover:text-slate-700 hover:bg-slate-100 rounded-lg ${idx === filtered.length - 1 ? 'opacity-30 pointer-events-none' : ''}" title="Move down">
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+            </button>
+            <button data-edit-act="${a.id}" class="p-1.5 text-[#AAAAAA] hover:text-slate-700 hover:bg-slate-100 rounded-lg" title="Edit">
+              <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+            </button>
+            <button data-del-act="${a.id}" class="p-1.5 text-[#AAAAAA] hover:text-rose-600 hover:bg-rose-50 rounded-lg" title="Delete">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function renderTransit() {
+      const dayPills = [{ id: 'all', label: 'All Legs' }, ...state.transit.map(t => ({ id: t.date, label: t.dayLabel }))];
+      const uniquePills = [];
+      const seen = new Set();
+      dayPills.forEach(p => { if (!seen.has(p.id)) { seen.add(p.id); uniquePills.push(p); } });
+
+      document.getElementById('transit-day-pills').innerHTML = uniquePills.map(p => {
+        const active = state.transitDayFilter === p.id;
+        return `<button data-tday="${p.id}" class="px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap border transition-colors ${
+          active ? 'bg-[#1D1D1F] text-white border-[#1D1D1F]' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+        }">${esc(p.label)}</button>`;
+      }).join('');
+
+      document.querySelectorAll('.tfilter-btn').forEach(btn => {
+        const active = btn.dataset.tfilter === state.transitTypeFilter;
+        btn.className = `tfilter-btn px-2.5 py-1 text-xs font-medium rounded-md transition-colors ${
+          active ? 'bg-white text-[#1D1D1F] shadow-sm font-semibold' : 'text-slate-600 hover:text-[#1D1D1F]'
+        }`;
+      });
+
+      const legs = state.transit.filter(l => state.transitDayFilter === 'all' || l.date === state.transitDayFilter);
+      const container = document.getElementById('transit-legs-container');
+      if (!legs.length) {
+        container.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">No transit legs found for this date.</div>`;
+        return;
+      }
+
+      container.innerHTML = legs.map(leg => {
+        const opts = leg.options.filter(o => state.transitTypeFilter === 'all' || o.type === state.transitTypeFilter);
+        if (!opts.length) return '';
+        return `
+          <div class="liquid-glass rounded-3xl p-4 sm:p-5">
+            <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+              <div>
+                <span class="text-xs font-bold text-[#007AFF] uppercase tracking-wide">${esc(leg.dayLabel)}</span>
+                <h3 class="text-base font-bold text-[#1D1D1F] mt-0.5">${esc(leg.route)}</h3>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button data-add-topt-leg="${leg.id}" class="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold text-[#007AFF] bg-[#007AFF]/10 hover:bg-[#007AFF]/15 border border-[#007AFF]/25 rounded-lg">
+                  <i data-lucide="plus" class="w-3 h-3"></i>
+                  <span>Add Option</span>
+                </button>
+                <button data-del-leg="${leg.id}" class="p-1.5 text-[#AAAAAA] hover:text-rose-600 hover:bg-rose-50 rounded-lg" title="Remove entire transit leg">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 ${opts.length > 1 ? 'md:grid-cols-2' : ''} gap-3.5 mt-4">
+              ${opts.map(opt => {
+                const isPref = leg.preferred === opt.type;
+                const isFast = opt.type === 'fastest';
+                return `
+                  <div class="rounded-xl border p-4 flex flex-col justify-between transition-all ${
+                    isPref ? 'border-[#007AFF] bg-[#007AFF]/8 ring-1 ring-[#007AFF]/25' : 'border-slate-200 bg-slate-50/50'
+                  }">
+                    <div>
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${
+                          isFast ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'
+                        }">${esc(opt.badge)}</span>
+                        <div class="flex items-center gap-1">
+                          <button data-edit-topt-leg="${leg.id}" data-edit-topt-idx="${leg.options.indexOf(opt)}" class="p-1 text-[#AAAAAA] hover:text-slate-700 hover:bg-slate-200/70 rounded-md" title="Edit option">
+                            <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                          </button>
+                          <button data-del-topt-leg="${leg.id}" data-del-topt-idx="${leg.options.indexOf(opt)}" class="p-1 text-[#AAAAAA] hover:text-rose-600 hover:bg-rose-50 rounded-md" title="Remove option">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                          </button>
+                          <button data-pref-leg="${leg.id}" data-pref-type="${opt.type}" class="text-[11px] font-semibold px-2 py-0.5 rounded-md border transition-colors ${
+                            isPref ? 'bg-[#007AFF] text-white border-[#007AFF]' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'
+                          }">
+                            ${isPref ? '✓ Chosen' : 'Choose'}
+                          </button>
+                        </div>
+                      </div>
+                      <div class="text-sm font-bold text-[#1D1D1F] mt-2.5">${esc(opt.mode)}</div>
+
+                      <!-- ETD -> ETA Banner -->
+                      <div class="mt-3 bg-white rounded-lg border border-slate-200 p-2.5 flex items-center justify-between gap-2">
+                        <div>
+                          <div class="text-[10px] font-semibold uppercase text-[#AAAAAA]">ETD</div>
+                          <div class="text-sm font-bold text-[#1D1D1F] tabular-nums">${esc(opt.etd)}</div>
+                        </div>
+                        <div class="flex-1 flex flex-col items-center px-2">
+                          <span class="text-[11px] font-semibold text-[#007AFF] tabular-nums">${esc(opt.duration)}</span>
+                          <div class="w-full h-px bg-slate-300 my-1"></div>
+                        </div>
+                        <div class="text-right">
+                          <div class="text-[10px] font-semibold uppercase text-[#AAAAAA]">ETA</div>
+                          <div class="text-sm font-bold text-[#1D1D1F] tabular-nums">${esc(opt.eta)}</div>
+                        </div>
+                      </div>
+
+                      <div class="mt-2.5 text-xs text-slate-700 leading-relaxed"><span class="font-semibold">Route:</span> ${esc(opt.steps)}</div>
+                      ${opt.notes ? `<div class="mt-1.5 text-xs text-slate-500 leading-relaxed">${esc(opt.notes)}</div>` : ''}
+                    </div>
+                    <div class="mt-3 pt-2.5 border-t border-slate-200/70 flex items-center justify-between text-xs">
+                      <span class="text-slate-500 font-medium">Estimated Fare</span>
+                      <span class="font-bold text-[#1D1D1F] tabular-nums">${esc(opt.fare)}</span>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderDocs() {
+      const cats = ['All', 'Flights', 'Hotels', 'Klook & Tickets', 'Insurance', 'Immigration', 'Marathon'];
+      document.getElementById('docs-category-pills').innerHTML = cats.map(c => {
+        const active = state.docsCategoryFilter === c;
+        return `<button data-dcat="${c}" class="px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap border transition-colors ${
+          active ? 'bg-[#1D1D1F] text-white border-[#1D1D1F]' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+        }">${c}</button>`;
+      }).join('');
+
+      const q = state.docsSearch.trim().toLowerCase();
+      const filtered = state.docs.filter(d => {
+        const matchCat = state.docsCategoryFilter === 'All' || d.category === state.docsCategoryFilter;
+        const matchQ = !q || d.name.toLowerCase().includes(q) || d.ref.toLowerCase().includes(q) || d.notes.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      const grid = document.getElementById('docs-grid');
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-200 p-8 text-center text-sm text-slate-500">No documents match your search.</div>`;
+        return;
+      }
+
+      const statusBadge = {
+        Confirmed: 'bg-emerald-100 text-emerald-800',
+        Uploaded: 'bg-teal-100 text-[#007AFF]',
+        Pending: 'bg-amber-100 text-amber-800'
+      };
+
+      grid.innerHTML = filtered.map(doc => `
+        <div class="liquid-glass rounded-3xl p-4 flex flex-col justify-between">
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">${esc(doc.category)}</span>
+                <h3 class="text-sm font-bold text-[#1D1D1F] mt-0.5">${esc(doc.name)}</h3>
+              </div>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0 ${statusBadge[doc.status] || statusBadge.Pending}">${esc(doc.status)}</span>
+            </div>
+
+            ${doc.ref ? `<div class="mt-2 inline-flex items-center gap-1.5 text-xs font-mono bg-slate-100 text-slate-800 px-2 py-0.5 rounded-md">Ref: ${esc(doc.ref)}</div>` : ''}
+            ${doc.notes ? `<p class="text-xs text-slate-500 mt-2 leading-relaxed">${esc(doc.notes)}</p>` : ''}
+            ${doc.url ? `<a href="${esc(doc.url)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-xs font-medium text-[#007AFF] hover:underline mt-2"><i data-lucide="external-link" class="w-3 h-3"></i><span>Open Booking Link</span></a>` : ''}
+
+            ${(() => {
+              const files = getDocFiles(doc);
+              if (!files.length) return '';
+              return `<div class="mt-3 space-y-2">${files.map((f, fIdx) => `
+                <div class="p-2.5 rounded-xl bg-[#007AFF]/8 border border-[#007AFF]/25 flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <i data-lucide="file-check" class="w-4 h-4 text-[#007AFF] shrink-0"></i>
+                    <div class="min-w-0">
+                      <div class="text-xs font-bold text-[#1D1D1F] truncate">${esc(f.label || autoLabelAttachment(f.fileName, doc, fIdx))}</div>
+                      <div class="text-[10px] text-slate-500 truncate">${esc(f.fileName)} · ${formatBytes(f.fileSize)}</div>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <button data-preview-doc="${doc.id}" data-preview-fid="${esc(f.fileId)}" class="px-2 py-1 text-[11px] font-semibold text-[#007AFF] bg-white hover:bg-[#007AFF]/15 border border-[#007AFF]/25 rounded-lg">View</button>
+                    <button data-rename-file="${doc.id}" data-rename-fid="${esc(f.fileId)}" class="p-1 text-[#AAAAAA] hover:text-slate-700 rounded-lg" title="Rename label"><i data-lucide="pencil" class="w-3 h-3"></i></button>
+                    <button data-remove-file="${doc.id}" data-remove-fid="${esc(f.fileId)}" class="p-1 text-[#AAAAAA] hover:text-rose-600 rounded-lg" title="Remove file"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+                  </div>
+                </div>
+              `).join('')}</div>`;
+            })()}
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+            <button data-upload-doc="${doc.id}" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+              <span>${getDocFiles(doc).length ? 'Add More Files' : 'Attach Files'}</span>
+            </button>
+            <div class="flex items-center gap-1">
+              <button data-edit-doc="${doc.id}" class="p-1.5 text-[#AAAAAA] hover:text-slate-700 hover:bg-slate-100 rounded-lg" title="Edit details">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+              </button>
+              <button data-del-doc="${doc.id}" class="p-1.5 text-[#AAAAAA] hover:text-rose-600 hover:bg-rose-50 rounded-lg" title="Delete document">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderDeletedList() {
+      const badge = document.getElementById('deleted-count-badge');
+      const count = state.deletedActivities.length;
+      if (badge) {
+        badge.textContent = String(count);
+        badge.classList.toggle('hidden', count === 0);
+      }
+      const list = document.getElementById('deleted-list');
+      if (!list) return;
+      if (!count) {
+        list.innerHTML = '<div class="text-center py-8 text-sm text-slate-500 bg-slate-50 rounded-xl border border-dashed border-slate-200">No recently deleted activities.</div>';
+        return;
+      }
+      list.innerHTML = state.deletedActivities.map((item, idx) => `
+        <div class="flex items-start justify-between gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50/70">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[11px] font-bold text-[#007AFF]">${esc(item.dayLabel)}</span>
+              <span class="text-[11px] font-medium px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-600">${esc(item.slot)}</span>
+              <span class="text-[10px] text-[#AAAAAA]">Deleted ${esc(item.deletedAt)}</span>
+            </div>
+            <div class="text-sm font-semibold text-[#1D1D1F] mt-1">${esc(item.title)}</div>
+            ${item.notes ? `<p class="text-xs text-slate-500 mt-0.5 line-clamp-2">${esc(item.notes)}</p>` : ''}
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button data-restore-del="${idx}" class="px-2.5 py-1.5 text-xs font-semibold text-white bg-[#007AFF] hover:bg-[#0062CC] rounded-lg">Restore</button>
+            <button data-purge-del="${idx}" class="p-1.5 text-[#AAAAAA] hover:text-rose-600 hover:bg-rose-50 rounded-lg" title="Remove permanently"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderDeletedTransitList() {
+      const badge = document.getElementById('deleted-transit-badge');
+      const count = state.deletedTransit.length;
+      if (badge) {
+        badge.textContent = String(count);
+        badge.classList.toggle('hidden', count === 0);
+      }
+      const list = document.getElementById('deleted-transit-list');
+      if (!list) return;
+      if (!count) {
+        list.innerHTML = '<div class="text-center py-8 text-sm text-slate-500 bg-slate-50 rounded-xl border border-dashed border-slate-200">No removed transit options.</div>';
+        return;
+      }
+      list.innerHTML = state.deletedTransit.map((item, idx) => `
+        <div class="flex items-start justify-between gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50/70">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[11px] font-bold text-[#007AFF]">${esc(item.dayLabel)}</span>
+              <span class="text-[10px] text-[#AAAAAA]">Removed ${esc(item.deletedAt)}</span>
+            </div>
+            <div class="text-sm font-semibold text-[#1D1D1F] mt-0.5">${esc(item.route)}</div>
+            <div class="text-xs text-slate-600 mt-0.5">${item.kind === 'leg' ? `Entire leg (${item.leg.options.length} options)` : `${esc(item.option.mode)} · ${esc(item.option.etd)} → ${esc(item.option.eta)}`}</div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button data-restore-t="${idx}" class="px-2.5 py-1.5 text-xs font-semibold text-white bg-[#007AFF] hover:bg-[#0062CC] rounded-lg">Restore</button>
+            <button data-purge-t="${idx}" class="p-1.5 text-[#AAAAAA] hover:text-rose-600 hover:bg-rose-50 rounded-lg" title="Delete permanently"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderAll() {
+      renderTabs();
+      renderCalendarAndDay();
+      renderTransit();
+      renderDocs();
+      renderDeletedList();
+      renderDeletedTransitList();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // --- EVENT DELEGATION & HANDLERS ---
+    let pendingUploadDocId = null;
+
+    document.addEventListener('click', async (e) => {
+      const tabBtn = e.target.closest('.tab-btn');
+      if (tabBtn) {
+        state.activeTab = tabBtn.dataset.tab;
+        renderAll();
+        return;
+      }
+
+      const selDate = e.target.closest('[data-select-date]');
+      if (selDate) {
+        state.selectedDate = selDate.dataset.selectDate;
+        saveState();
+        renderCalendarAndDay();
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
+
+      const catBtn = e.target.closest('[data-cat-filter]');
+      if (catBtn) {
+        state.categoryFilter = catBtn.dataset.catFilter;
+        renderCalendarAndDay();
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
+
+      const moveAct = e.target.closest('[data-move-act]');
+      if (moveAct) {
+        const day = state.days.find(d => d.date === state.selectedDate);
+        const id = moveAct.dataset.moveAct;
+        const dir = Number(moveAct.dataset.dir);
+        const idx = day.activities.findIndex(a => a.id === id);
+        const next = idx + dir;
+        if (idx !== -1 && next >= 0 && next < day.activities.length) {
+          const [item] = day.activities.splice(idx, 1);
+          day.activities.splice(next, 0, item);
+          saveState();
+          renderAll();
+        }
+        return;
+      }
+
+      const openLegDate = e.target.closest('[data-open-leg-date]');
+      if (openLegDate) {
+        state.transitDayFilter = openLegDate.dataset.openLegDate;
+        state.activeTab = 'transit';
+        renderAll();
+        return;
+      }
+
+      const genTrAct = e.target.closest('[data-gen-transit-act]');
+      if (genTrAct) {
+        const day = state.days.find(d => d.date === state.selectedDate);
+        const act = day.activities.find(a => a.id === genTrAct.dataset.genTransitAct);
+        if (act) {
+          state.transit.push({
+            id: 'leg-' + Date.now(),
+            date: day.date,
+            dayLabel: `${day.shortDate} (${day.weekday})`,
+            route: act.title,
+            preferred: 'best',
+            options: [
+              {
+                type: 'fastest',
+                badge: 'Fastest',
+                mode: 'Uber / Taxi Direct',
+                etd: '09:00 AM',
+                eta: '09:20 AM',
+                duration: '~20 min',
+                fare: '~NT$250',
+                steps: 'Direct door-to-door ride.',
+                notes: 'Auto-generated estimate; tap Edit or ask Hydrogen AI to refine.'
+              },
+              {
+                type: 'best',
+                badge: 'Best Value',
+                mode: 'MRT / Local Public Transit',
+                etd: '09:00 AM',
+                eta: '09:35 AM',
+                duration: '~35 min',
+                fare: 'NT$30–60',
+                steps: 'Use EasyCard on MRT/Bus.',
+                notes: 'Auto-generated budget option.'
+              }
+            ]
+          });
+          saveState();
+          renderAll();
+          showToast('Generated best transit options for this activity');
+        }
+        return;
+      }
+
+      const editAct = e.target.closest('[data-edit-act]');
+      if (editAct) {
+        const day = state.days.find(d => d.date === state.selectedDate);
+        const act = day.activities.find(a => a.id === editAct.dataset.editAct);
+        if (act) {
+          document.getElementById('modal-activity-title').textContent = 'Edit Activity';
+          document.getElementById('act-id').value = act.id;
+          document.getElementById('act-slot').value = act.slot;
+          document.getElementById('act-category').value = act.category;
+          document.getElementById('act-title').value = act.title;
+          document.getElementById('act-notes').value = act.notes || '';
+          openModal('modal-activity');
+        }
+        return;
+      }
+
+      const delAct = e.target.closest('[data-del-act]');
+      if (delAct) {
+        const day = state.days.find(d => d.date === state.selectedDate);
+        const target = day.activities.find(a => a.id === delAct.dataset.delAct);
+        if (target) {
+          state.deletedActivities.unshift({
+            ...JSON.parse(JSON.stringify(target)),
+            date: day.date,
+            dayLabel: `Day ${day.dayNum} · ${day.shortDate}`,
+            deletedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+          });
+          if (state.deletedActivities.length > 25) state.deletedActivities.length = 25;
+        }
+        day.activities = day.activities.filter(a => a.id !== delAct.dataset.delAct);
+        saveState();
+        renderAll();
+        showToast('Moved to Recently Deleted');
+        return;
+      }
+
+      const restoreDel = e.target.closest('[data-restore-del]');
+      if (restoreDel) {
+        const idx = Number(restoreDel.dataset.restoreDel);
+        const item = state.deletedActivities[idx];
+        if (item) {
+          const targetDay = state.days.find(d => d.date === item.date) || state.days[0];
+          const restored = { id: item.id, slot: item.slot, category: item.category, title: item.title, notes: item.notes || '', done: Boolean(item.done) };
+          targetDay.activities.push(restored);
+          state.deletedActivities.splice(idx, 1);
+          state.selectedDate = targetDay.date;
+          saveState();
+          renderAll();
+          showToast(`Restored to ${item.dayLabel}`);
+        }
+        return;
+      }
+
+      const purgeDel = e.target.closest('[data-purge-del]');
+      if (purgeDel) {
+        const idx = Number(purgeDel.dataset.purgeDel);
+        state.deletedActivities.splice(idx, 1);
+        saveState();
+        renderDeletedList();
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
+
+      const tdayBtn = e.target.closest('[data-tday]');
+      if (tdayBtn) {
+        state.transitDayFilter = tdayBtn.dataset.tday;
+        renderTransit();
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
+
+      const tfilterBtn = e.target.closest('.tfilter-btn');
+      if (tfilterBtn) {
+        state.transitTypeFilter = tfilterBtn.dataset.tfilter;
+        renderTransit();
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
+
+      const addToptBtn = e.target.closest('[data-add-topt-leg]');
+      if (addToptBtn) {
+        document.getElementById('modal-topt-title').textContent = 'Add Transit Option';
+        document.getElementById('form-edit-transit-opt').reset();
+        document.getElementById('topt-leg-id').value = addToptBtn.dataset.addToptLeg;
+        document.getElementById('topt-idx').value = '-1';
+        openModal('modal-edit-transit-opt');
+        return;
+      }
+
+      const editToptBtn = e.target.closest('[data-edit-topt-leg]');
+      if (editToptBtn) {
+        const leg = state.transit.find(l => l.id === editToptBtn.dataset.editToptLeg);
+        if (leg) {
+          let idx = editToptBtn.dataset.editToptIdx !== undefined ? Number(editToptBtn.dataset.editToptIdx) : leg.options.findIndex(o => o.type === editToptBtn.dataset.editToptType);
+          if (idx === -1) idx = 0;
+          const opt = leg.options[idx];
+          if (opt) {
+            document.getElementById('modal-topt-title').textContent = 'Edit Transit Option';
+            document.getElementById('topt-leg-id').value = leg.id;
+            document.getElementById('topt-idx').value = String(idx);
+            document.getElementById('topt-type').value = opt.type;
+            document.getElementById('topt-badge').value = opt.badge;
+            document.getElementById('topt-mode').value = opt.mode;
+            document.getElementById('topt-etd').value = opt.etd;
+            document.getElementById('topt-eta').value = opt.eta;
+            document.getElementById('topt-duration').value = opt.duration;
+            document.getElementById('topt-fare').value = opt.fare;
+            document.getElementById('topt-steps').value = opt.steps || '';
+            document.getElementById('topt-notes').value = opt.notes || '';
+            openModal('modal-edit-transit-opt');
+          }
+        }
+        return;
+      }
+
+      const unlinkActBtn = e.target.closest('[data-unlink-act-transit]');
+      if (unlinkActBtn) {
+        const day = state.days.find(d => d.date === state.selectedDate);
+        const act = day?.activities.find(a => a.id === unlinkActBtn.dataset.unlinkActTransit);
+        if (act) {
+          act.hideLinkedTransit = true;
+          saveState();
+          renderAll();
+          showToast('Removed transit suggestion for this activity');
+        }
+        return;
+      }
+
+      const relinkActBtn = e.target.closest('[data-relink-act-transit]');
+      if (relinkActBtn) {
+        const day = state.days.find(d => d.date === state.selectedDate);
+        const act = day?.activities.find(a => a.id === relinkActBtn.dataset.relinkActTransit);
+        if (act) {
+          act.hideLinkedTransit = false;
+          saveState();
+          renderAll();
+          showToast('Restored linked transit suggestion');
+        }
+        return;
+      }
+
+      const delToptBtn = e.target.closest('[data-del-topt-leg]');
+      if (delToptBtn) {
+        const legIdx = state.transit.findIndex(l => l.id === delToptBtn.dataset.delToptLeg);
+        if (legIdx !== -1) {
+          const leg = state.transit[legIdx];
+          const optIdx = delToptBtn.dataset.delToptIdx !== undefined ? Number(delToptBtn.dataset.delToptIdx) : leg.options.findIndex(o => o.type === delToptBtn.dataset.delToptType);
+          if (optIdx !== -1) {
+            const [removedOpt] = leg.options.splice(optIdx, 1);
+            state.deletedTransit.unshift({
+              kind: 'option',
+              legId: leg.id,
+              date: leg.date,
+              dayLabel: leg.dayLabel,
+              route: leg.route,
+              option: removedOpt,
+              deletedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            });
+            if (!leg.options.length) {
+              state.transit.splice(legIdx, 1);
+            } else if (!leg.options.some(o => o.type === leg.preferred)) {
+              leg.preferred = leg.options[0].type;
+            }
+            saveState();
+            renderAll();
+            showToast('Moved to Removed Transit');
+          }
+        }
+        return;
+      }
+
+      const delLegBtn = e.target.closest('[data-del-leg]');
+      if (delLegBtn) {
+        const leg = state.transit.find(l => l.id === delLegBtn.dataset.delLeg);
+        if (leg) {
+          state.deletedTransit.unshift({
+            kind: 'leg',
+            legId: leg.id,
+            date: leg.date,
+            dayLabel: leg.dayLabel,
+            route: leg.route,
+            leg: JSON.parse(JSON.stringify(leg)),
+            deletedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+          });
+          state.transit = state.transit.filter(l => l.id !== leg.id);
+          saveState();
+          renderAll();
+          showToast('Moved leg to Removed Transit');
+        }
+        return;
+      }
+
+      const restoreT = e.target.closest('[data-restore-t]');
+      if (restoreT) {
+        const idx = Number(restoreT.dataset.restoreT);
+        const item = state.deletedTransit[idx];
+        if (item) {
+          if (item.kind === 'leg') {
+            state.transit.push(item.leg);
+          } else {
+            let leg = state.transit.find(l => l.id === item.legId);
+            if (!leg) {
+              leg = { id: item.legId, date: item.date, dayLabel: item.dayLabel, route: item.route, preferred: item.option.type, options: [] };
+              state.transit.push(leg);
+            }
+            leg.options.push(item.option);
+          }
+          state.deletedTransit.splice(idx, 1);
+          saveState();
+          renderAll();
+          showToast('Transit option restored');
+        }
+        return;
+      }
+
+      const purgeT = e.target.closest('[data-purge-t]');
+      if (purgeT) {
+        state.deletedTransit.splice(Number(purgeT.dataset.purgeT), 1);
+        saveState();
+        renderDeletedTransitList();
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
+
+      const prefBtn = e.target.closest('[data-pref-leg]');
+      if (prefBtn) {
+        const leg = state.transit.find(l => l.id === prefBtn.dataset.prefLeg);
+        if (leg) {
+          leg.preferred = prefBtn.dataset.prefType;
+          saveState();
+          renderTransit();
+          if (window.lucide) lucide.createIcons();
+          showToast('Preferred transit option updated');
+        }
+        return;
+      }
+
+      const dcatBtn = e.target.closest('[data-dcat]');
+      if (dcatBtn) {
+        state.docsCategoryFilter = dcatBtn.dataset.dcat;
+        renderDocs();
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
+
+      const uploadBtn = e.target.closest('[data-upload-doc]');
+      if (uploadBtn) {
+        pendingUploadDocId = uploadBtn.dataset.uploadDoc;
+        document.getElementById('hidden-file-input').click();
+        return;
+      }
+
+      const previewBtn = e.target.closest('[data-preview-doc]');
+      if (previewBtn) {
+        const doc = state.docs.find(d => d.id === previewBtn.dataset.previewDoc);
+        const files = getDocFiles(doc);
+        const fMeta = files.find(f => f.fileId === previewBtn.dataset.previewFid) || files[0];
+        const blob = fMeta ? await getFileBlob(fMeta.fileId) : null;
+        if (!blob || !fMeta) {
+          showToast('File not found in browser storage');
+          return;
+        }
+        const url = URL.createObjectURL(blob);
+        document.getElementById('preview-title').textContent = `${fMeta.label || fMeta.fileName} (${fMeta.fileName})`;
+        const dl = document.getElementById('preview-download');
+        dl.href = url;
+        dl.download = fMeta.fileName;
+        const body = document.getElementById('preview-body');
+        if (fMeta.fileType.startsWith('image/')) {
+          body.innerHTML = `<img src="${url}" alt="${esc(fMeta.label || fMeta.fileName)}" class="max-w-full max-h-[65vh] rounded-lg object-contain" />`;
+        } else if (fMeta.fileType === 'application/pdf' || fMeta.fileName.toLowerCase().endsWith('.pdf')) {
+          body.innerHTML = '<div id="pdf-pages" class="w-full space-y-3 overflow-y-auto max-h-[65vh] flex flex-col items-center p-2"><div class="text-xs text-slate-500 py-8">Rendering PDF...</div></div>';
+          openModal('modal-preview');
+          try {
+            if (window.pdfjsLib) {
+              pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+              const buf = await blob.arrayBuffer();
+              const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+              const container = document.getElementById('pdf-pages');
+              container.innerHTML = '';
+              for (let p = 1; p <= pdf.numPages; p++) {
+                const page = await pdf.getPage(p);
+                const viewport = page.getViewport({ scale: 1.5 });
+                const canvas = document.createElement('canvas');
+                canvas.width = viewport.width;
+                canvas.height = viewport.height;
+                canvas.className = 'max-w-full h-auto rounded-lg shadow-sm bg-white border border-slate-200';
+                await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+                container.appendChild(canvas);
+              }
+            } else {
+              throw new Error('PDF.js unavailable');
+            }
+          } catch (err) {
+            const container = document.getElementById('pdf-pages');
+            if (container) {
+              container.innerHTML = `<div class="text-center py-8 space-y-2"><p class="text-sm text-slate-700 font-medium">Preview unavailable in this browser.</p><p class="text-xs text-slate-500">Use the Download button above to open <strong>${esc(fMeta.fileName)}</strong>.</p></div>`;
+            }
+          }
+          return;
+        } else {
+          const text = await blob.text();
+          body.innerHTML = `<pre class="w-full text-xs text-slate-800 whitespace-pre-wrap p-3 bg-white rounded-lg border border-slate-200 max-h-[65vh] overflow-auto">${esc(text)}</pre>`;
+        }
+        openModal('modal-preview');
+        return;
+      }
+
+      const renameFileBtn = e.target.closest('[data-rename-file]');
+      if (renameFileBtn) {
+        const doc = state.docs.find(d => d.id === renameFileBtn.dataset.renameFile);
+        if (doc) {
+          doc.files = getDocFiles(doc);
+          const fMeta = doc.files.find(f => f.fileId === renameFileBtn.dataset.renameFid);
+          if (fMeta) {
+            document.getElementById('rename-doc-id').value = doc.id;
+            document.getElementById('rename-file-id').value = fMeta.fileId;
+            document.getElementById('rename-label-input').value = fMeta.label || fMeta.fileName;
+            openModal('modal-rename-file');
+          }
+        }
+        return;
+      }
+
+      const remFileBtn = e.target.closest('[data-remove-file]');
+      if (remFileBtn) {
+        const doc = state.docs.find(d => d.id === remFileBtn.dataset.removeFile);
+        if (doc) {
+          const fid = remFileBtn.dataset.removeFid;
+          await deleteFileBlob(fid);
+          doc.files = getDocFiles(doc).filter(f => f.fileId !== fid);
+          doc.fileName = '';
+          doc.fileType = '';
+          doc.fileSize = 0;
+          if (!doc.files.length && doc.status === 'Uploaded') doc.status = 'Pending';
+          saveState();
+          renderAll();
+          showToast('Attachment removed');
+        }
+        return;
+      }
+
+      const editDocBtn = e.target.closest('[data-edit-doc]');
+      if (editDocBtn) {
+        const doc = state.docs.find(d => d.id === editDocBtn.dataset.editDoc);
+        if (doc) {
+          document.getElementById('modal-doc-title').textContent = 'Edit Document';
+          document.getElementById('doc-id').value = doc.id;
+          document.getElementById('doc-name').value = doc.name;
+          document.getElementById('doc-category').value = doc.category;
+          document.getElementById('doc-status').value = doc.status;
+          document.getElementById('doc-ref').value = doc.ref || '';
+          document.getElementById('doc-url').value = doc.url || '';
+          document.getElementById('doc-notes').value = doc.notes || '';
+          openModal('modal-doc');
+        }
+        return;
+      }
+
+      const delDocBtn = e.target.closest('[data-del-doc]');
+      if (delDocBtn) {
+        const id = delDocBtn.dataset.delDoc;
+        const targetDoc = state.docs.find(d => d.id === id);
+        if (targetDoc) {
+          for (const f of getDocFiles(targetDoc)) await deleteFileBlob(f.fileId);
+        }
+        await deleteFileBlob(id);
+        state.docs = state.docs.filter(d => d.id !== id);
+        saveState();
+        renderAll();
+        showToast('Document deleted');
+        return;
+      }
+
+      const closeBtn = e.target.closest('[data-close]');
+      if (closeBtn) {
+        closeModal(closeBtn.dataset.close);
+      }
+    });
+
+    document.addEventListener('change', (e) => {
+      if (e.target.matches('[data-toggle-act]')) {
+        const day = state.days.find(d => d.date === state.selectedDate);
+        const act = day.activities.find(a => a.id === e.target.dataset.toggleAct);
+        if (act) {
+          act.done = e.target.checked;
+          saveState();
+          renderCalendarAndDay();
+          if (window.lucide) lucide.createIcons();
+        }
+      }
+    });
+
+    document.getElementById('hidden-file-input').addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length || !pendingUploadDocId) return;
+      const doc = state.docs.find(d => d.id === pendingUploadDocId);
+      if (doc) {
+        doc.files = getDocFiles(doc);
+        for (const file of files) {
+          const fid = `${doc.id}-f-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
+          await saveFileBlob(fid, file);
+          const label = autoLabelAttachment(file.name, doc, doc.files.length);
+          doc.files.push({
+            fileId: fid,
+            fileName: file.name,
+            fileType: file.type || 'application/octet-stream',
+            fileSize: file.size,
+            label
+          });
+        }
+        doc.status = 'Uploaded';
+        saveState();
+        renderAll();
+        showToast(`Attached ${files.length} file${files.length > 1 ? 's' : ''}`);
+      }
+      e.target.value = '';
+      pendingUploadDocId = null;
+    });
+
+    document.getElementById('form-rename-file').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const doc = state.docs.find(d => d.id === document.getElementById('rename-doc-id').value);
+      const fid = document.getElementById('rename-file-id').value;
+      const newLabel = document.getElementById('rename-label-input').value.trim();
+      if (doc && newLabel) {
+        const fMeta = getDocFiles(doc).find(f => f.fileId === fid);
+        if (fMeta) {
+          fMeta.label = newLabel;
+          saveState();
+          renderAll();
+          showToast('Attachment label updated');
+        }
+      }
+      closeModal('modal-rename-file');
+    });
+
+    document.getElementById('docs-search').addEventListener('input', (e) => {
+      state.docsSearch = e.target.value;
+      renderDocs();
+      if (window.lucide) lucide.createIcons();
+    });
+
+    document.getElementById('btn-recently-deleted').addEventListener('click', () => {
+      renderDeletedList();
+      if (window.lucide) lucide.createIcons();
+      openModal('modal-deleted');
+    });
+
+    document.getElementById('btn-deleted-transit').addEventListener('click', () => {
+      renderDeletedTransitList();
+      if (window.lucide) lucide.createIcons();
+      openModal('modal-deleted-transit');
+    });
+
+    document.getElementById('btn-clear-deleted-transit').addEventListener('click', () => {
+      state.deletedTransit = [];
+      saveState();
+      renderDeletedTransitList();
+      if (window.lucide) lucide.createIcons();
+      showToast('Removed Transit history cleared');
+    });
+
+    document.getElementById('btn-clear-deleted').addEventListener('click', () => {
+      state.deletedActivities = [];
+      state.deletedTransit = [];
+      saveState();
+      renderDeletedList();
+      if (window.lucide) lucide.createIcons();
+      showToast('Recently Deleted cleared');
+    });
+
+    document.getElementById('btn-jump-transit').addEventListener('click', () => {
+      const hasLeg = state.transit.some(t => t.date === state.selectedDate);
+      state.transitDayFilter = hasLeg ? state.selectedDate : 'all';
+      state.activeTab = 'transit';
+      renderAll();
+    });
+
+    document.getElementById('btn-add-activity').addEventListener('click', () => {
+      document.getElementById('modal-activity-title').textContent = 'Add Activity';
+      document.getElementById('form-activity').reset();
+      document.getElementById('act-id').value = '';
+      openModal('modal-activity');
+    });
+
+    document.getElementById('form-activity').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const day = state.days.find(d => d.date === state.selectedDate);
+      const id = document.getElementById('act-id').value;
+      const payload = {
+        id: id || 'act-' + Date.now(),
+        slot: document.getElementById('act-slot').value,
+        category: document.getElementById('act-category').value,
+        title: document.getElementById('act-title').value.trim(),
+        notes: document.getElementById('act-notes').value.trim(),
+        done: false
+      };
+      if (id) {
+        const idx = day.activities.findIndex(a => a.id === id);
+        if (idx !== -1) {
+          payload.done = day.activities[idx].done;
+          day.activities[idx] = payload;
+        }
+      } else {
+        day.activities.push(payload);
+      }
+      saveState();
+      closeModal('modal-activity');
+      renderAll();
+      showToast(id ? 'Activity updated' : 'Activity added');
+    });
+
+    document.getElementById('btn-add-transit').addEventListener('click', () => {
+      document.getElementById('form-transit').reset();
+      const sel = document.getElementById('tr-date');
+      sel.innerHTML = state.days.map(d => `<option value="${d.date}">${d.shortDate} (${d.weekday})</option>`).join('');
+      openModal('modal-transit');
+    });
+
+    document.getElementById('form-edit-transit-opt').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const legId = document.getElementById('topt-leg-id').value;
+      const idx = Number(document.getElementById('topt-idx').value);
+      const leg = state.transit.find(l => l.id === legId);
+      if (!leg) return;
+      const payload = {
+        type: document.getElementById('topt-type').value,
+        badge: document.getElementById('topt-badge').value.trim(),
+        mode: document.getElementById('topt-mode').value.trim(),
+        etd: document.getElementById('topt-etd').value.trim(),
+        eta: document.getElementById('topt-eta').value.trim(),
+        duration: document.getElementById('topt-duration').value.trim(),
+        fare: document.getElementById('topt-fare').value.trim(),
+        steps: document.getElementById('topt-steps').value.trim(),
+        notes: document.getElementById('topt-notes').value.trim()
+      };
+      if (idx >= 0 && leg.options[idx]) {
+        leg.options[idx] = payload;
+      } else {
+        leg.options.push(payload);
+      }
+      saveState();
+      closeModal('modal-edit-transit-opt');
+      renderAll();
+      showToast('Transit option saved');
+    });
+
+    document.getElementById('form-transit').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const dateVal = document.getElementById('tr-date').value;
+      const dayObj = state.days.find(d => d.date === dateVal);
+      const typeVal = document.getElementById('tr-type').value;
+      const newOpt = {
+        type: typeVal,
+        badge: typeVal === 'fastest' ? 'Fastest' : 'Best Value',
+        mode: document.getElementById('tr-mode').value.trim(),
+        etd: document.getElementById('tr-etd').value.trim(),
+        eta: document.getElementById('tr-eta').value.trim(),
+        duration: 'Custom',
+        fare: document.getElementById('tr-fare').value.trim() || 'TBD',
+        steps: document.getElementById('tr-mode').value.trim(),
+        notes: document.getElementById('tr-notes').value.trim()
+      };
+      state.transit.push({
+        id: 'leg-' + Date.now(),
+        date: dateVal,
+        dayLabel: `${dayObj.shortDate} (${dayObj.weekday})`,
+        route: document.getElementById('tr-route').value.trim(),
+        preferred: typeVal,
+        options: [newOpt]
+      });
+      state.transitDayFilter = dateVal;
+      saveState();
+      closeModal('modal-transit');
+      renderAll();
+      showToast('Transit leg added');
+    });
+
+    document.getElementById('btn-add-doc').addEventListener('click', () => {
+      document.getElementById('modal-doc-title').textContent = 'Add Document';
+      document.getElementById('form-doc').reset();
+      document.getElementById('doc-id').value = '';
+      openModal('modal-doc');
+    });
+
+    document.getElementById('form-doc').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('doc-id').value;
+      const existing = id ? state.docs.find(d => d.id === id) : null;
+      const payload = {
+        id: id || 'doc-' + Date.now(),
+        name: document.getElementById('doc-name').value.trim(),
+        category: document.getElementById('doc-category').value,
+        status: document.getElementById('doc-status').value,
+        ref: document.getElementById('doc-ref').value.trim(),
+        url: document.getElementById('doc-url').value.trim(),
+        notes: document.getElementById('doc-notes').value.trim(),
+        fileName: existing ? existing.fileName : '',
+        fileType: existing ? existing.fileType : '',
+        fileSize: existing ? existing.fileSize : 0
+      };
+      if (existing) {
+        const idx = state.docs.findIndex(d => d.id === id);
+        state.docs[idx] = payload;
+      } else {
+        state.docs.unshift(payload);
+      }
+      saveState();
+      closeModal('modal-doc');
+      renderAll();
+      showToast(id ? 'Document updated' : 'Document added');
+    });
+
+    function exportTripBackup() {
+      const blob = new Blob([JSON.stringify({
+        days: state.days,
+        transit: state.transit,
+        docs: state.docs,
+        selectedDate: state.selectedDate,
+        deletedActivities: state.deletedActivities
+      }, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'taiwan_2026_trip_backup.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Exported trip JSON backup');
+    }
+
+    document.getElementById('btn-export-state').addEventListener('click', exportTripBackup);
+    document.getElementById('btn-import-state').addEventListener('click', () => {
+      document.getElementById('hidden-import-input').click();
+    });
+    document.getElementById('hidden-import-input').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        if (Array.isArray(parsed.days)) state.days = parsed.days;
+        if (Array.isArray(parsed.transit)) state.transit = parsed.transit;
+        if (Array.isArray(parsed.docs)) state.docs = parsed.docs;
+        if (parsed.selectedDate) state.selectedDate = parsed.selectedDate;
+        if (Array.isArray(parsed.deletedActivities)) state.deletedActivities = parsed.deletedActivities;
+        saveState();
+        renderAll();
+        showToast('Imported your saved trip edits');
+      } catch (err) {
+        showToast('Invalid JSON backup file');
+      }
+      e.target.value = '';
+    });
+
+    document.getElementById('btn-export-docs').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify({ days: state.days, transit: state.transit, docs: state.docs }, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'taiwan_2026_trip_backup.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Exported trip JSON backup');
+    });
+
+    document.getElementById('btn-reset-open').addEventListener('click', () => openModal('modal-reset'));
+    document.getElementById('btn-reset-desktop').addEventListener('click', () => openModal('modal-reset'));
+    document.getElementById('btn-confirm-reset').addEventListener('click', async () => {
+      state.days = JSON.parse(JSON.stringify(DEFAULT_DAYS));
+      state.transit = JSON.parse(JSON.stringify(DEFAULT_TRANSIT));
+      state.docs = JSON.parse(JSON.stringify(DEFAULT_DOCS));
+      state.selectedDate = '2026-12-15';
+      state.deletedActivities = [];
+      await clearAllBlobs();
+      saveState();
+      closeModal('modal-reset');
+      renderAll();
+      showToast('Trip data reset to defaults');
+    });
+
+    document.getElementById('btn-refresh-weather').addEventListener('click', fetchLiveWeather);
+
+
+    // --- DRAG & DROP REORDERING ---
+    let draggedActId = null;
+    const actListEl = document.getElementById('activities-list');
+
+    actListEl.addEventListener('dragstart', (e) => {
+      const card = e.target.closest('[data-drag-id]');
+      if (!card) return;
+      draggedActId = card.dataset.dragId;
+      card.classList.add('opacity-50');
+      e.dataTransfer.effectAllowed = 'move';
+    });
+
+    actListEl.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      const card = e.target.closest('[data-drag-id]');
+      if (card && card.dataset.dragId !== draggedActId) {
+        card.classList.add('ring-2', 'ring-[#007AFF]');
+      }
+    });
+
+    actListEl.addEventListener('dragleave', (e) => {
+      const card = e.target.closest('[data-drag-id]');
+      if (card) card.classList.remove('ring-2', 'ring-[#007AFF]');
+    });
+
+    actListEl.addEventListener('drop', (e) => {
+      e.preventDefault();
+      const targetCard = e.target.closest('[data-drag-id]');
+      document.querySelectorAll('.act-card').forEach(c => c.classList.remove('ring-2', 'ring-[#007AFF]', 'opacity-50'));
+      if (!targetCard || !draggedActId || targetCard.dataset.dragId === draggedActId) return;
+      const day = state.days.find(d => d.date === state.selectedDate);
+      const fromIdx = day.activities.findIndex(a => a.id === draggedActId);
+      const toIdx = day.activities.findIndex(a => a.id === targetCard.dataset.dragId);
+      if (fromIdx !== -1 && toIdx !== -1) {
+        const [moved] = day.activities.splice(fromIdx, 1);
+        day.activities.splice(toIdx, 0, moved);
+        saveState();
+        renderAll();
+        showToast('Activity order updated');
+      }
+      draggedActId = null;
+    });
+
+    actListEl.addEventListener('dragend', () => {
+      draggedActId = null;
+      document.querySelectorAll('.act-card').forEach(c => c.classList.remove('ring-2', 'ring-[#007AFF]', 'opacity-50'));
+    });
+
+    // --- AUTO-GENERATE BEST TRANSIT OPTIONS ---
+    function autoSelectBestTransitAll() {
+      let updated = 0;
+      state.transit.forEach(leg => {
+        if (!leg.options || !leg.options.length) return;
+        // Prefer balanced "best" option when available (e.g., Local 3131 + Ferry, Bus 7322C, Airport MRT) unless fastest is explicitly marked Fastest & Planned / Fastest & Best
+        const plannedFast = leg.options.find(o => o.type === 'fastest' && /planned|best/i.test(o.badge));
+        const bestOpt = leg.options.find(o => o.type === 'best');
+        leg.preferred = plannedFast ? 'fastest' : (bestOpt ? 'best' : leg.options[0].type);
+        updated++;
+      });
+      saveState();
+      renderAll();
+      showToast(`Auto-selected best option for ${updated} transit legs`);
+    }
+
+    document.getElementById('btn-auto-best-transit').addEventListener('click', autoSelectBestTransitAll);
+
+    // --- HYDROGEN GEMINI AI ASSISTANT ---
+    const AI_KEY_STORAGE = 'taiwan_2026_gemini_key';
+    let aiMessages = [
+      {
+        role: 'assistant',
+        text: 'Hi! I am your Taiwan 2026 Trip Assistant powered by Gemini 4 Hydrogen. Ask me to add/edit/reorder activities, pick the best transit option, or update your document checklist on the fly.',
+        actions: []
+      }
+    ];
+
+    function getGeminiKey() {
+      try { return localStorage.getItem(AI_KEY_STORAGE) || ''; } catch (e) { return ''; }
+    }
+
+    function setGeminiKey(k) {
+      try { localStorage.setItem(AI_KEY_STORAGE, k); } catch (e) {}
+      updateAiStatus();
+    }
+
+    function updateAiStatus() {
+      const k = getGeminiKey();
+      const sub = document.getElementById('ai-status-sub');
+      const inp = document.getElementById('ai-api-key-input');
+      if (inp && k && !inp.value) inp.value = k;
+      if (sub) {
+        sub.textContent = k ? 'Connected · gemini-4-hydrogen' : 'Local quick-action mode (add API key for live Hydrogen)';
+      }
+    }
+
+    function renderAiMessages() {
+      const box = document.getElementById('ai-messages');
+      if (!box) return;
+      box.innerHTML = aiMessages.map(m => {
+        const isUser = m.role === 'user';
+        return `
+          <div class="flex flex-col ${isUser ? 'items-end' : 'items-start'}">
+            <div class="max-w-[88%] rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm leading-relaxed ${
+              isUser ? 'bg-[#1D1D1F] text-white rounded-br-sm' : 'bg-white border border-slate-200 text-slate-800 rounded-bl-sm shadow-sm'
+            }">
+              <div>${esc(m.text)}</div>
+              ${m.actions && m.actions.length ? `
+                <div class="mt-2 pt-2 border-t border-slate-100 flex flex-wrap gap-1">
+                  ${m.actions.map(a => `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#007AFF]/10 text-[#007AFF] border border-[#007AFF]/20">✓ ${esc(a)}</span>`).join('')}
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function applyAiActions(actions) {
+      const applied = [];
+      if (!Array.isArray(actions)) return applied;
+      actions.forEach(act => {
+        if (!act || !act.type) return;
+        if (act.type === 'add_activity') {
+          const day = state.days.find(d => d.date === act.date) || state.days.find(d => d.date === state.selectedDate);
+          if (day && act.title) {
+            day.activities.push({
+              id: 'ai-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+              slot: act.slot || 'Afternoon',
+              category: act.category || 'Attraction',
+              title: act.title,
+              notes: act.notes || '',
+              done: false
+            });
+            state.selectedDate = day.date;
+            applied.push(`Added "${act.title}" (${day.shortDate})`);
+          }
+        } else if (act.type === 'delete_activity') {
+          const day = state.days.find(d => d.date === act.date) || state.days.find(d => d.date === state.selectedDate);
+          if (day) {
+            const target = day.activities.find(a => a.id === act.id || (act.title && a.title.toLowerCase().includes(act.title.toLowerCase())));
+            if (target) {
+              state.deletedActivities.unshift({
+                ...JSON.parse(JSON.stringify(target)),
+                date: day.date,
+                dayLabel: `Day ${day.dayNum} · ${day.shortDate}`,
+                deletedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+              });
+              day.activities = day.activities.filter(a => a.id !== target.id);
+              applied.push(`Removed "${target.title}"`);
+            }
+          }
+        } else if (act.type === 'select_transit') {
+          const leg = state.transit.find(l => l.id === act.legId || l.date === act.date);
+          if (leg && (act.preferred === 'fastest' || act.preferred === 'best')) {
+            leg.preferred = act.preferred;
+            applied.push(`Set ${leg.dayLabel} transit to ${act.preferred}`);
+          }
+        } else if (act.type === 'auto_best_transit') {
+          autoSelectBestTransitAll();
+          applied.push('Auto-selected best transit options');
+        } else if (act.type === 'update_doc') {
+          const doc = state.docs.find(d => d.id === act.id || (act.name && d.name.toLowerCase().includes(act.name.toLowerCase())));
+          if (doc) {
+            if (act.status) doc.status = act.status;
+            if (act.ref !== undefined) doc.ref = act.ref;
+            if (act.notes !== undefined) doc.notes = act.notes;
+            applied.push(`Updated doc "${doc.name}"`);
+          }
+        } else if (act.type === 'select_date') {
+          const day = state.days.find(d => d.date === act.date);
+          if (day) {
+            state.selectedDate = day.date;
+            state.activeTab = 'itinerary';
+            applied.push(`Switched to ${day.shortDate}`);
+          }
+        }
+      });
+      if (applied.length) {
+        saveState();
+        renderAll();
+      }
+      return applied;
+    }
+
+    function runLocalFallbackAssistant(prompt) {
+      const p = prompt.toLowerCase();
+      if (p.includes('auto') && p.includes('best') && p.includes('transit')) {
+        const applied = applyAiActions([{ type: 'auto_best_transit' }]);
+        return { reply: 'Done! I evaluated all your transit legs and selected the best balanced option for each day.', actions: applied };
+      }
+      if (p.includes('summarize') && p.includes('21')) {
+        const d7 = state.days.find(d => d.date === '2026-12-21');
+        const list = d7 ? d7.activities.map(a => `${a.slot}: ${a.title}`).join(' | ') : '';
+        return { reply: `Dec 21 (Tainan): ${list}`, actions: applyAiActions([{ type: 'select_date', date: '2026-12-21' }]) };
+      }
+      const addMatch = prompt.match(/add\s+(.+?)\s+on\s+(dec\s*\d{1,2})/i);
+      if (addMatch) {
+        const title = addMatch[1].trim();
+        const dayNum = addMatch[2].replace(/\D/g, '');
+        const date = `2026-12-${dayNum.padStart(2, '0')}`;
+        const slot = /dinner|night/i.test(title) ? 'Dinner' : (/lunch/i.test(title) ? 'Lunch' : (/morning|bfast/i.test(title) ? 'Morning' : 'Afternoon'));
+        const cat = /dinner|lunch|bfast|eat|food|market/i.test(title) ? 'Food' : 'Attraction';
+        const applied = applyAiActions([{ type: 'add_activity', date, slot, category: cat, title, notes: 'Added via Assistant' }]);
+        return { reply: `Added "${title}" to Dec ${dayNum}.`, actions: applied };
+      }
+      return {
+        reply: 'To chat freely and modify anything with Gemini 4 Hydrogen, tap the key icon above and paste your Google AI Studio API key (free at aistudio.google.com/apikey). Meanwhile, try "Auto-pick the best transit options for all days" or "Add <activity> on Dec 22".',
+        actions: []
+      };
+    }
+
+    async function sendAiPrompt(prompt) {
+      aiMessages.push({ role: 'user', text: prompt, actions: [] });
+      renderAiMessages();
+
+      const key = getGeminiKey();
+      if (!key) {
+        const res = runLocalFallbackAssistant(prompt);
+        aiMessages.push({ role: 'assistant', text: res.reply, actions: res.actions });
+        renderAiMessages();
+        return;
+      }
+
+      aiMessages.push({ role: 'assistant', text: 'Thinking with gemini-4-hydrogen...', actions: [] });
+      renderAiMessages();
+
+      try {
+        const compactState = {
+          selectedDate: state.selectedDate,
+          days: state.days.map(d => ({ date: d.date, dayNum: d.dayNum, city: d.city, activities: d.activities.map(a => ({ id: a.id, slot: a.slot, category: a.category, title: a.title, done: a.done })) })),
+          transit: state.transit.map(t => ({ id: t.id, date: t.date, route: t.route, preferred: t.preferred, options: t.options.map(o => ({ type: o.type, mode: o.mode, etd: o.etd, eta: o.eta, fare: o.fare })) })),
+          docs: state.docs.map(d => ({ id: d.id, name: d.name, category: d.category, status: d.status, ref: d.ref }))
+        };
+
+        const sysPrompt = `You are the Taiwan 2026 Trip Assistant inside a web app. Reply strictly in JSON with schema: {"reply": "short helpful answer", "actions": [...]}. Supported actions: {"type":"add_activity","date":"YYYY-MM-DD","slot":"Morning|Lunch|Afternoon|Dinner","category":"Attraction|Food|Transportation|Taipei Marathon|Shopping","title":"...","notes":"..."}, {"type":"delete_activity","date":"YYYY-MM-DD","id":"...","title":"..."}, {"type":"select_transit","legId":"...","date":"YYYY-MM-DD","preferred":"fastest|best"}, {"type":"auto_best_transit"}, {"type":"update_doc","id":"...","name":"...","status":"Pending|Confirmed|Uploaded","ref":"...","notes":"..."}, {"type":"select_date","date":"YYYY-MM-DD"}. Current trip state: ${JSON.stringify(compactState)}`;
+
+        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-4-hydrogen:generateContent?key=${encodeURIComponent(key)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: sysPrompt }] },
+            contents: [{ role: 'user', parts: [{ text: prompt }] }],
+            generationConfig: { responseMimeType: 'application/json' }
+          })
+        });
+
+        if (!resp.ok) {
+          const errTxt = await resp.text();
+          throw new Error(`API ${resp.status}: ${errTxt.slice(0, 120)}`);
+        }
+
+        const data = await resp.json();
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+        let parsed;
+        try {
+          parsed = JSON.parse(rawText);
+        } catch (e) {
+          parsed = { reply: rawText, actions: [] };
+        }
+
+        const applied = applyAiActions(parsed.actions || []);
+        aiMessages[aiMessages.length - 1] = {
+          role: 'assistant',
+          text: parsed.reply || 'Updated!',
+          actions: applied
+        };
+      } catch (err) {
+        aiMessages[aiMessages.length - 1] = {
+          role: 'assistant',
+          text: `Could not reach gemini-4-hydrogen (${err.message}). Check your API key or try a local quick action.`,
+          actions: []
+        };
+      }
+      renderAiMessages();
+    }
+
+    document.getElementById('btn-open-ai').addEventListener('click', () => {
+      const d = document.getElementById('ai-drawer');
+      d.classList.remove('hidden');
+      d.classList.add('flex');
+      updateAiStatus();
+      renderAiMessages();
+      if (window.lucide) lucide.createIcons();
+    });
+
+    document.getElementById('btn-close-ai').addEventListener('click', () => {
+      const d = document.getElementById('ai-drawer');
+      d.classList.add('hidden');
+      d.classList.remove('flex');
+    });
+
+    document.getElementById('btn-toggle-ai-settings').addEventListener('click', () => {
+      document.getElementById('ai-settings-panel').classList.toggle('hidden');
+    });
+
+    document.getElementById('btn-save-ai-key').addEventListener('click', () => {
+      const val = document.getElementById('ai-api-key-input').value.trim();
+      setGeminiKey(val);
+      document.getElementById('ai-settings-panel').classList.add('hidden');
+      showToast(val ? 'Gemini 4 Hydrogen API key saved' : 'API key cleared');
+    });
+
+    document.getElementById('form-ai-chat').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const inp = document.getElementById('ai-chat-input');
+      const txt = inp.value.trim();
+      if (!txt) return;
+      inp.value = '';
+      sendAiPrompt(txt);
+    });
+
+    document.querySelectorAll('[data-ai-quick]').forEach(btn => {
+      btn.addEventListener('click', () => sendAiPrompt(btn.dataset.aiQuick));
+    });
+
+
+    // --- FIREBASE LIVE GROUP SYNC ---
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyA0fDA-tAEsYc5_XqjicjaIfmOXezY1ujM",
+      authDomain: "taiwan-2026-50c78.firebaseapp.com",
+      projectId: "taiwan-2026-50c78",
+      storageBucket: "taiwan-2026-50c78.firebasestorage.app",
+      messagingSenderId: "226036435024",
+      appId: "1:226036435024:web:741c7d252e2879583d2955"
+    };
+    const TRIP_DOC_ID = 'taiwan-2026';
+    let fbAuth = null;
+    let fbDb = null;
+    let fbUnsub = null;
+    let isRemoteUpdate = false;
+
+    function updateSyncLabel(text, synced) {
+      const lbl = document.getElementById('cloud-sync-label');
+      const btn = document.getElementById('btn-cloud-sync');
+      if (lbl) lbl.textContent = text;
+      if (btn) {
+        btn.className = synced
+          ? 'inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg transition-colors'
+          : 'inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold text-[#007AFF] bg-[#007AFF]/10 hover:bg-[#007AFF]/15 border border-[#007AFF]/25 rounded-lg transition-colors';
+      }
+    }
+
+    function pushStateToCloud() {
+      if (!fbDb || !fbAuth || !fbAuth.currentUser || isRemoteUpdate) return;
+      try {
+        fbDb.collection('trips').doc(TRIP_DOC_ID).set({
+          days: state.days,
+          transit: state.transit,
+          docs: state.docs,
+          selectedDate: state.selectedDate,
+          deletedActivities: state.deletedActivities,
+          deletedTransit: state.deletedTransit,
+          updatedAt: Date.now(),
+          updatedBy: fbAuth.currentUser.email || 'traveler'
+        }).catch(() => {});
+      } catch (e) {}
+    }
+
+    function subscribeToTrip() {
+      if (!fbDb || fbUnsub) return;
+      const docRef = fbDb.collection('trips').doc(TRIP_DOC_ID);
+      fbUnsub = docRef.onSnapshot((snap) => {
+        if (!snap.exists) {
+          pushStateToCloud();
+          return;
+        }
+        const data = snap.data();
+        if (!data) return;
+        isRemoteUpdate = true;
+        if (Array.isArray(data.days)) state.days = data.days;
+        if (Array.isArray(data.transit)) state.transit = data.transit;
+        if (Array.isArray(data.docs)) state.docs = data.docs;
+        if (data.selectedDate) state.selectedDate = data.selectedDate;
+        if (Array.isArray(data.deletedActivities)) state.deletedActivities = data.deletedActivities;
+        if (Array.isArray(data.deletedTransit)) state.deletedTransit = data.deletedTransit;
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            days: state.days,
+            transit: state.transit,
+            docs: state.docs,
+            selectedDate: state.selectedDate,
+            deletedActivities: state.deletedActivities,
+            deletedTransit: state.deletedTransit,
+            day1RestoredV2: true
+          }));
+        } catch (e) {}
+        renderAll();
+        isRemoteUpdate = false;
+      }, (err) => {
+        updateSyncLabel('Sync Denied', false);
+        showToast('Firestore access denied—check your 3 allowed emails in Rules');
+      });
+    }
+
+    function initFirebaseSync() {
+      try {
+        if (!window.firebase) return;
+        if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+        fbAuth = firebase.auth();
+        fbDb = firebase.firestore();
+        fbAuth.onAuthStateChanged((user) => {
+          if (user) {
+            const shortName = (user.displayName || user.email || 'Synced').split(' ')[0];
+            updateSyncLabel(`Synced · ${shortName}`, true);
+            subscribeToTrip();
+          } else {
+            if (fbUnsub) { fbUnsub(); fbUnsub = null; }
+            updateSyncLabel('Sign in to Sync', false);
+          }
+        });
+      } catch (e) {}
+    }
+
+    document.getElementById('btn-cloud-sync').addEventListener('click', async () => {
+      if (!fbAuth) {
+        showToast('Firebase SDK not loaded');
+        return;
+      }
+      if (fbAuth.currentUser) {
+        await fbAuth.signOut();
+        showToast('Signed out of group sync');
+      } else {
+        try {
+          const provider = new firebase.auth.GoogleAuthProvider();
+          await fbAuth.signInWithPopup(provider);
+          showToast('Signed in! Live group sync active');
+        } catch (err) {
+          showToast('Sign-in failed: ' + (err.message || 'Check Authorized Domains'));
+        }
+      }
+    });
+
+
+    // --- THEME (AUTO SYSTEM DETECTION + MANUAL OVERRIDE) ---
+    const THEME_KEY = 'taiwan_2026_theme';
+    const mediaDark = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+    function getThemePref() {
+      try { return localStorage.getItem(THEME_KEY) || 'auto'; } catch (e) { return 'auto'; }
+    }
+
+    function applyTheme() {
+      const pref = getThemePref();
+      const useDark = pref === 'dark' || (pref === 'auto' && mediaDark && mediaDark.matches);
+      document.documentElement.classList.toggle('dark', Boolean(useDark));
+      const lbl = document.getElementById('theme-label');
+      const icon = document.getElementById('theme-icon');
+      if (lbl) lbl.textContent = pref === 'auto' ? 'Auto' : (pref === 'dark' ? 'Dark' : 'Light');
+      if (icon) icon.setAttribute('data-lucide', pref === 'auto' ? 'monitor' : (pref === 'dark' ? 'moon' : 'sun'));
+      if (window.lucide) lucide.createIcons();
+    }
+
+    if (mediaDark && mediaDark.addEventListener) {
+      mediaDark.addEventListener('change', () => {
+        if (getThemePref() === 'auto') applyTheme();
+      });
+    }
+
+    document.getElementById('btn-theme-toggle').addEventListener('click', () => {
+      const order = ['auto', 'light', 'dark'];
+      const cur = getThemePref();
+      const next = order[(order.indexOf(cur) + 1) % order.length];
+      try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+      applyTheme();
+      showToast(`Theme: ${next.charAt(0).toUpperCase() + next.slice(1)}`);
+    });
+
+    // Init
+    applyTheme();
+    loadState();
+    renderAll();
+    fetchLiveWeather();
+    initFirebaseSync();
+  </script>
+</body>
+</html>
