@@ -765,6 +765,10 @@
               <span>Remove</span>
             </button>
           </div>
+          <div class="pt-1">
+            <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Google Maps Route Link (optional)</label>
+            <input id="act-gmaps-url" type="url" placeholder="https://maps.app.goo.gl/... or Google Maps route URL" class="w-full px-3 py-2 text-xs border border-slate-200 dark:border-white/15 rounded-xl bg-white dark:bg-white/5 text-[#1D1D1F] dark:text-white" />
+          </div>
         </div>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" data-close="modal-activity" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">Cancel</button>
@@ -866,6 +870,10 @@
           <input id="tr-mode" type="text" required placeholder="e.g., Uber Direct (20 min)" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
         </div>
         <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Google Maps Route Link (optional)</label>
+          <input id="tr-gmaps" type="url" placeholder="https://maps.app.goo.gl/... or Google Maps route URL" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+        </div>
+        <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Notes</label>
           <textarea id="tr-notes" rows="2" placeholder="Optional transfer or booking notes" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl"></textarea>
         </div>
@@ -927,6 +935,10 @@
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Route Steps</label>
           <textarea id="topt-steps" rows="2" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Google Maps Route Link (optional)</label>
+          <input id="topt-gmaps" type="url" placeholder="https://maps.app.goo.gl/... or Google Maps route URL" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Notes</label>
@@ -2833,6 +2845,9 @@
         const destCoordStr = destAnchor && destAnchor.lat ? `${destAnchor.lat.toFixed(4)}, ${destAnchor.lon.toFixed(4)}` : 'unknown';
         const distNum = parseFloat(String(localRes.distLabel || '').replace(/[^0-9.]/g, '')) || 0;
         const baselineHint = localRes.best ? `Verified local baseline for Best Overall: ${localRes.best.mode} — ${localRes.best.steps}` : '';
+        const gmapsHint = (originInfo && (originInfo.gmapsOriginText || originInfo.gmapsDestText))
+          ? `Linked Google Maps route: from "${originInfo.gmapsOriginText || localRes.originLabel}" to "${originInfo.gmapsDestText || localRes.destLabel}".`
+          : '';
 
         const prompt = `You are a Taiwan local transit expert. Give 3 realistic, non-absurd transit options for 3 passengers in Taiwan:
 Origin: ${localRes.originLabel} (coords: ${origCoordStr})
@@ -2844,6 +2859,7 @@ Important geography facts:
 - Always prefer a direct 0-transfer MRT line over a 2-line transfer whenever a direct line connects origin and destination (e.g., Xingtian Temple -> Dongmen on Orange Line O for Yongkang St / Daan).
 - Never recommend HSR for trips under 40 km.
 ${baselineHint}
+${gmapsHint}
 
 Return ONLY valid JSON with keys "best", "fastest", "cheapest". Each must have:
 - "mode": short mode title (e.g. "Taipei MRT Orange Line (O) + Walk" or "Bus 108 Loop")
@@ -3205,8 +3221,12 @@ Return ONLY valid JSON with keys "best", "fastest", "cheapest". Each must have:
         if (seenDates.has(t.date)) return;
         seenDates.add(t.date);
         const dayObj = state.days.find(d => d.date === t.date);
-        const weekday = dayObj ? dayObj.weekday : ((t.dayLabel.match(/\(([^)]+)\)/) || [])[1] || '');
-        const dayNum = (t.dayLabel.match(/\d+/) || [''])[0];
+        const weekday = dayObj ? dayObj.weekday : ((String(t.dayLabel || '').match(/\(([^)]+)\)/) || [])[1] || '');
+        const dayNum = (dayObj && dayObj.shortDate)
+          ? (dayObj.shortDate.match(/\d+/) || [''])[0]
+          : (/^\d{4}-\d{2}-\d{2}$/.test(String(t.date || ''))
+            ? String(Number(t.date.split('-')[2]))
+            : ((String(t.dayLabel || '').match(/\d+/) || [''])[0]));
         const cKey = DATE_CITY_MAP[t.date];
         const fc = weatherState.byCity[cKey]?.daily?.[t.date];
         const wIcon = fc ? wmoInfo(fc.code).icon : '⛅';
@@ -3349,6 +3369,12 @@ Return ONLY valid JSON with keys "best", "fastest", "cheapest". Each must have:
                 <div class="text-[13px] text-[#52525B] dark:text-slate-300 tabular-nums shrink-0">${esc(opt.duration)}</div>
               </div>
               <div class="text-[14px] text-[#52525B] dark:text-slate-300 mt-1 tabular-nums">${esc(opt.fare)}</div>
+              ${opt.gmapsUrl ? `
+                <a href="${esc(opt.gmapsUrl)}" target="_blank" rel="noopener noreferrer" class="mt-2.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#007AFF]/12 hover:bg-[#007AFF]/20 text-[#007AFF] text-[13px] font-semibold transition-colors">
+                  <i data-lucide="navigation" class="w-3.5 h-3.5"></i>
+                  <span>Open Google Maps Route</span>
+                </a>
+              ` : ''}
 
               <div class="mt-2.5 pt-2 border-t border-[#007AFF]/15">
                 <button type="button" data-toggle-troute="${routeKey}" class="w-full min-h-[44px] -my-1 flex items-center justify-between text-[14px] font-medium text-[#007AFF] transit-tap rounded-lg px-1">
@@ -3398,6 +3424,12 @@ Return ONLY valid JSON with keys "best", "fastest", "cheapest". Each must have:
               <div class="text-[13px] text-[#52525B] dark:text-slate-300 tabular-nums shrink-0">${esc(opt.duration)} · ${esc(opt.fare)}</div>
             </div>
             ${opt.notes || opt.steps ? `<p class="text-[14px] text-[#52525B] dark:text-slate-400 mt-1.5 leading-relaxed">${esc(opt.notes || opt.steps)}</p>` : ''}
+            ${opt.gmapsUrl ? `
+              <a href="${esc(opt.gmapsUrl)}" target="_blank" rel="noopener noreferrer" class="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#007AFF]/10 hover:bg-[#007AFF]/15 text-[#007AFF] text-[12px] font-semibold transition-colors">
+                <i data-lucide="navigation" class="w-3.5 h-3.5"></i>
+                <span>Open Google Maps Route</span>
+              </a>
+            ` : ''}
 
             <div class="mt-3">
               <button type="button" data-pref-leg="${leg.id}" data-pref-type="${esc(opt.type)}" class="w-full min-h-[44px] rounded-xl bg-white dark:bg-[#1C1C1E] border border-[#007AFF]/40 text-[#007AFF] text-[14px] font-medium hover:bg-[#007AFF]/10 transit-tap transition-colors">
@@ -4000,6 +4032,7 @@ Return ONLY valid JSON with keys "best", "fastest", "cheapest". Each must have:
             document.getElementById('topt-duration').value = opt.duration;
             document.getElementById('topt-fare').value = opt.fare;
             document.getElementById('topt-steps').value = opt.steps || '';
+            document.getElementById('topt-gmaps').value = opt.gmapsUrl || '';
             document.getElementById('topt-notes').value = opt.notes || '';
             openModal('modal-edit-transit-opt');
           }
@@ -4387,6 +4420,128 @@ Return ONLY valid JSON with keys "best", "fastest", "cheapest". Each must have:
       renderAll();
     });
 
+    function normalizeGmapsUrl(raw) {
+      const val = String(raw || '').trim();
+      if (!val) return '';
+      if (/^https?:\/\//i.test(val)) return val;
+      if (/^(maps\.app\.goo\.gl|goo\.gl|maps\.google\.com|www\.google\.com|google\.com)/i.test(val)) {
+        return 'https://' + val;
+      }
+      return val;
+    }
+
+    function parseGmapsRouteUrl(rawUrl) {
+      const result = { originLabel: '', destLabel: '', travelMode: 'Transit', dirflg: 'r', matchedAnchor: null };
+      if (!rawUrl) return result;
+      try {
+        const norm = normalizeGmapsUrl(rawUrl);
+        const u = new URL(norm);
+        let origRaw = '';
+        let destRaw = '';
+        const dirMatch = u.pathname.match(/\/maps\/dir\/([^?#]*)/i);
+        if (dirMatch && dirMatch[1]) {
+          const segs = dirMatch[1].split('/').filter(s => s && !s.startsWith('@') && !s.startsWith('data='));
+          if (segs.length >= 2) {
+            origRaw = segs[0];
+            destRaw = segs[1];
+          } else if (segs.length === 1) {
+            destRaw = segs[0];
+          }
+        }
+        if (!origRaw) origRaw = u.searchParams.get('origin') || u.searchParams.get('saddr') || '';
+        if (!destRaw) destRaw = u.searchParams.get('destination') || u.searchParams.get('daddr') || '';
+        const cleanSeg = (s) => {
+          try { s = decodeURIComponent(String(s || '').replace(/\+/g, ' ')); } catch (_) { s = String(s || '').replace(/\+/g, ' '); }
+          return s.replace(/,\s*(Taiwan|Taipei City|New Taipei City|Tainan City).*$/i, '').replace(/\s+/g, ' ').trim();
+        };
+        result.originLabel = cleanSeg(origRaw);
+        result.destLabel = cleanSeg(destRaw);
+        const tm = (u.searchParams.get('travelmode') || '').toLowerCase();
+        const df = (u.searchParams.get('dirflg') || '').toLowerCase();
+        if (tm === 'driving' || df === 'd' || /!4e0/.test(norm)) {
+          result.travelMode = 'Driving'; result.dirflg = 'd';
+        } else if (tm === 'walking' || df === 'w' || /!4e2/.test(norm)) {
+          result.travelMode = 'Walking'; result.dirflg = 'w';
+        } else if (tm === 'bicycling' || df === 'b' || /!4e1/.test(norm)) {
+          result.travelMode = 'Cycling'; result.dirflg = 'b';
+        } else {
+          result.travelMode = 'Transit'; result.dirflg = 'r';
+        }
+        if (result.originLabel && typeof TAIWAN_GEO_ANCHORS !== 'undefined') {
+          const low = result.originLabel.toLowerCase();
+          result.matchedAnchor = TAIWAN_GEO_ANCHORS.find(a =>
+            low.includes(a.name.toLowerCase()) ||
+            (a.keywords && a.keywords.some(k => low.includes(k.toLowerCase())))
+          ) || null;
+          if (!result.matchedAnchor && /\b(jilin|songjiang|hub hotel|xingtian)\b/i.test(low)) {
+            result.matchedAnchor = TAIWAN_GEO_ANCHORS.find(a => a.name === 'HUB Hotel-Songshan Airport') || null;
+          }
+        }
+      } catch (_) {}
+      return result;
+    }
+
+    function detectMrtLinesFromText(text) {
+      if (!text || typeof MRT_LINE_META === 'undefined') return null;
+      const t = String(text);
+      const codes = [];
+      if (/\b(brown|br\b|wenhu)/i.test(t)) codes.push('BR');
+      if (/\b(red|r\b|tamsui|xinyi)/i.test(t)) codes.push('R');
+      if (/\b(green|g\b|songshan)/i.test(t)) codes.push('G');
+      if (/\b(orange|o\b|zhonghe|xinlu)/i.test(t)) codes.push('O');
+      if (/\b(blue|bl\b|bannan)/i.test(t)) codes.push('BL');
+      if (/\b(airport mrt|taoyuan mrt|\ba\b)/i.test(t)) codes.push('A');
+      const lines = [...new Set(codes)].map(c => MRT_LINE_META[c]).filter(Boolean);
+      return lines.length ? lines : null;
+    }
+
+    function buildLinkedGmapsTransit(act, dayDate, rawUrl, fallbackOriginLabel, customDetails) {
+      const normUrl = normalizeGmapsUrl(rawUrl);
+      const parsed = parseGmapsRouteUrl(normUrl);
+      const cleanTitle = String(act?.title || 'Destination').replace(/\s*\(\d{1,2}:\d{2}[^)]*\)/g, '').trim() || 'Destination';
+      const orig = parsed.originLabel || fallbackOriginLabel || (dayDate >= '2026-12-21' ? 'Hotel Brown (Tainan)' : 'HUB Hotel-Songshan Airport');
+      const dest = parsed.destLabel || cleanTitle;
+      let etdDisplay = act?.slot || 'Planned';
+      const rawTime = String(act?.time || '').trim();
+      if (rawTime && /^\d{1,2}:\d{2}$/.test(rawTime)) {
+        const [hh, mm] = rawTime.split(':').map(Number);
+        const ampm = hh >= 12 ? 'PM' : 'AM';
+        const h12 = hh % 12 || 12;
+        etdDisplay = `${String(h12).padStart(2, '0')}:${String(mm).padStart(2, '0')} ${ampm}`;
+      }
+      const d = customDetails || {};
+      const modeVal = (d.mode || '').trim() || `${orig} → ${dest}`;
+      const etdVal = (d.etd || '').trim() || etdDisplay;
+      const etaVal = (d.eta || '').trim() || parsed.travelMode;
+      const durVal = (d.duration || '').trim() || 'See Maps';
+      const fareVal = (d.fare || '').trim() || 'See Maps';
+      const walkMin = d.walkMin ? parseInt(d.walkMin, 10) : null;
+      const stepsVal = (d.steps || '').trim() || `Direct ${parsed.travelMode.toLowerCase()} route from ${orig} to ${dest} (open Google Maps below for live bus/train times).`;
+      const mrtLines = detectMrtLinesFromText(`${modeVal} ${stepsVal}`);
+      const embedUrl = `https://maps.google.com/maps?saddr=${encodeURIComponent(orig)}&daddr=${encodeURIComponent(dest)}&dirflg=${parsed.dirflg}&output=embed`;
+      return {
+        generatedAt: 'Google Maps Link',
+        etd: etdVal,
+        originLabel: orig,
+        destLabel: dest,
+        travelMode: parsed.travelMode,
+        embedUrl,
+        mapsUrl: normUrl,
+        isCustomMapsUrl: true,
+        best: {
+          badge: `Google Maps · ${parsed.travelMode}`,
+          mode: modeVal,
+          etd: etdVal,
+          eta: etaVal,
+          duration: durVal,
+          fare: fareVal,
+          steps: stepsVal,
+          mrtLines,
+          walkFromOriginMin: Number.isFinite(walkMin) && walkMin > 0 ? walkMin : null
+        }
+      };
+    }
+
     let draftModalTransit = { customTransit: null, hideLinkedTransit: false };
 
     function updateModalTransitStatus(actLike) {
@@ -4417,6 +4572,10 @@ Return ONLY valid JSON with keys "best", "fastest", "cheapest". Each must have:
         customTransit: act && act.customTransit ? JSON.parse(JSON.stringify(act.customTransit)) : null,
         hideLinkedTransit: Boolean(act && act.hideLinkedTransit)
       };
+      const gmapsInput = document.getElementById('act-gmaps-url');
+      if (gmapsInput) {
+        gmapsInput.value = (act && act.customTransit && act.customTransit.isCustomMapsUrl && act.customTransit.mapsUrl) ? act.customTransit.mapsUrl : '';
+      }
       updateModalTransitStatus(act);
     };
 
@@ -4432,6 +4591,11 @@ Return ONLY valid JSON with keys "best", "fastest", "cheapest". Each must have:
       const origin = await getCurrentOriginSafe(state.selectedDate, document.getElementById('act-id').value);
       draftModalTransit.hideLinkedTransit = false;
       draftModalTransit.customTransit = await generateActivityTransitDataSmart(mockAct, state.selectedDate, false, origin);
+      const customUrlSlot = normalizeGmapsUrl(document.getElementById('act-gmaps-url')?.value);
+      if (customUrlSlot) {
+        draftModalTransit.customTransit.mapsUrl = customUrlSlot;
+        draftModalTransit.customTransit.isCustomMapsUrl = true;
+      }
       updateModalTransitStatus(mockAct);
       showToast(origin.isGps ? `Generated from your GPS (${mockAct.slot})` : `Generated for ${mockAct.slot}`);
     });
@@ -4448,6 +4612,11 @@ Return ONLY valid JSON with keys "best", "fastest", "cheapest". Each must have:
       const origin = await getCurrentOriginSafe(state.selectedDate, document.getElementById('act-id').value);
       draftModalTransit.hideLinkedTransit = false;
       draftModalTransit.customTransit = await generateActivityTransitDataSmart(mockAct, state.selectedDate, true, origin);
+      const customUrlNow = normalizeGmapsUrl(document.getElementById('act-gmaps-url')?.value);
+      if (customUrlNow) {
+        draftModalTransit.customTransit.mapsUrl = customUrlNow;
+        draftModalTransit.customTransit.isCustomMapsUrl = true;
+      }
       updateModalTransitStatus(mockAct);
       showToast(origin.isGps ? `Generated from GPS · ${draftModalTransit.customTransit.etd}` : `Generated for ${draftModalTransit.customTransit.etd}`);
     });
@@ -4455,6 +4624,8 @@ Return ONLY valid JSON with keys "best", "fastest", "cheapest". Each must have:
     document.getElementById('btn-act-remove-transit').addEventListener('click', () => {
       draftModalTransit.hideLinkedTransit = true;
       draftModalTransit.customTransit = null;
+      const gmapsInput = document.getElementById('act-gmaps-url');
+      if (gmapsInput) gmapsInput.value = '';
       updateModalTransitStatus(null);
       showToast('Transport options removed');
     });
@@ -4471,7 +4642,7 @@ Return ONLY valid JSON with keys "best", "fastest", "cheapest". Each must have:
       openModal('modal-activity');
     });
 
-    document.getElementById('form-activity').addEventListener('submit', (e) => {
+    document.getElementById('form-activity').addEventListener('submit', async (e) => {
       e.preventDefault();
       const day = state.days.find(d => d.date === state.selectedDate);
       const id = document.getElementById('act-id').value;
@@ -4488,7 +4659,18 @@ Return ONLY valid JSON with keys "best", "fastest", "cheapest". Each must have:
         hideLinkedTransit: draftModalTransit.hideLinkedTransit
       };
       if (timeVal) payload.time = timeVal;
-      if (draftModalTransit.customTransit) payload.customTransit = draftModalTransit.customTransit;
+      const customGmapsUrl = normalizeGmapsUrl(document.getElementById('act-gmaps-url')?.value);
+      if (customGmapsUrl) {
+        const fallbackOrig = getActivityFallbackOrigin(day.date, payload.id);
+        payload.hideLinkedTransit = false;
+        payload.customTransit = buildLinkedGmapsTransit(payload, day.date, customGmapsUrl, fallbackOrig?.label);
+      } else if (draftModalTransit.customTransit) {
+        if (draftModalTransit.customTransit.isCustomMapsUrl) {
+          delete payload.customTransit;
+        } else {
+          payload.customTransit = draftModalTransit.customTransit;
+        }
+      }
       const SLOT_ORDER = { Morning: 0, Lunch: 1, Afternoon: 2, Dinner: 3 };
       const insertBySlot = (arr, item) => {
         const targetOrder = SLOT_ORDER[item.slot] ?? 3;
@@ -4657,8 +4839,9 @@ Return ONLY valid JSON with keys "best", "fastest", "cheapest". Each must have:
         const ct = act.customTransit;
         const cleanActTitle = String(act.title || 'Activity').replace(/\s*\(\d{1,2}:\d{2}[^)]*\)/g, '').trim();
         const originShort = ct.originLabel ? ct.originLabel.split(' (')[0].trim() : 'Current Location';
-        const routeTitle = `${originShort} → ${cleanActTitle}`;
-        const dayLabelShort = day.label ? day.label.split('·')[0].trim() : day.date;
+        const destShort = ct.destLabel ? ct.destLabel.split(' (')[0].trim() : cleanActTitle;
+        const routeTitle = `${originShort} → ${destShort}`;
+        const dayLabelShort = (day.shortDate && day.weekday) ? `${day.shortDate} (${day.weekday})` : (day.label ? day.label.split('·')[0].trim() : day.date);
         const toOption = (opt, typeKey) => opt ? ({
           type: typeKey,
           badge: opt.badge || (typeKey === 'best' ? 'Best value' : (typeKey === 'fastest' ? 'Fastest' : 'Best value')),
@@ -4668,6 +4851,7 @@ Return ONLY valid JSON with keys "best", "fastest", "cheapest". Each must have:
           duration: opt.duration || '',
           fare: opt.fare || '',
           steps: opt.steps || '',
+          gmapsUrl: ct.mapsUrl || '',
           notes: ct.mapsUrl ? `Origin: ${originShort}` : ''
         }) : null;
         const options = [
@@ -4711,9 +4895,33 @@ Return ONLY valid JSON with keys "best", "fastest", "cheapest". Each must have:
       const ct = act.customTransit;
       if (!ct) return;
       document.getElementById('modal-act-transit-title').textContent = act.title.replace(/\s*\(\d{1,2}:\d{2}[^)]*\)/g, '').trim();
-      const locSub = ct.originLabel ? `From ${ct.originLabel}${ct.distLabel ? ` · ${ct.distLabel}` : ''}` : `Based on ${ct.generatedAt}`;
-      document.getElementById('modal-act-transit-sub').textContent = `${locSub} (${ct.etd})`;
-      const cardsHtml = [ct.best, ct.fastest, ct.cheapest].filter(Boolean).map((opt, idx) => {
+      const locSub = ct.isCustomMapsUrl
+        ? `${ct.originLabel || 'Origin'} → ${ct.destLabel || 'Destination'} (${ct.travelMode || 'Transit'})`
+        : (ct.originLabel ? `From ${ct.originLabel}${ct.distLabel ? ` · ${ct.distLabel}` : ''} (${ct.etd})` : `Based on ${ct.generatedAt} (${ct.etd})`);
+      document.getElementById('modal-act-transit-sub').textContent = locSub;
+      const cardsHtml = ct.isCustomMapsUrl ? (() => {
+        const opt = ct.best || {};
+        return `
+        <div class="p-3.5 rounded-xl border border-[#007AFF]/30 bg-[#007AFF]/5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-[#007AFF]">${esc(opt.badge || ('Google Maps · ' + (ct.travelMode || 'Transit')))}</span>
+            <span class="text-xs font-semibold text-[#1D1D1F] dark:text-white tabular-nums">${esc(opt.etd || ct.etd || '')}${opt.eta ? ` → ${esc(opt.eta)}` : ''}${opt.duration ? ` · ${esc(opt.duration)}` : ''}</span>
+          </div>
+          <div class="text-sm font-bold text-[#1D1D1F] dark:text-white leading-snug">${esc(opt.mode || `${ct.originLabel || 'Origin'} → ${ct.destLabel || 'Destination'}`)} ${opt.fare ? `<span class="font-semibold text-[#52525B] dark:text-slate-300">(${esc(opt.fare)})</span>` : ''}</div>
+          ${(opt.mrtLines && opt.mrtLines.length) || opt.walkFromOriginMin ? `
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${(opt.mrtLines || []).map((ln, li) => `${li > 0 ? '<span class="text-[10px] text-slate-400 font-bold">→</span>' : ''}<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold text-white" style="background:${ln.color};">${esc(ln.name)}</span>`).join('')}
+              ${opt.walkFromOriginMin ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-black/[0.06] dark:bg-white/10 text-[#1D1D1F] dark:text-slate-200">🚶 ${opt.walkFromOriginMin} min walk</span>` : ''}
+            </div>
+          ` : ''}
+          ${opt.steps ? `<p class="text-xs text-[#52525B] dark:text-slate-300 leading-relaxed">${esc(opt.steps)}</p>` : ''}
+          ${ct.embedUrl ? `
+            <div class="overflow-hidden rounded-xl border border-black/10 dark:border-white/10 bg-slate-100 dark:bg-white/5">
+              <iframe src="${esc(ct.embedUrl)}" class="w-full h-44 border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+            </div>
+          ` : ''}
+        </div>`;
+      })() : [ct.best, ct.fastest, ct.cheapest].filter(Boolean).map((opt, idx) => {
         const badgeCls = idx === 0 ? 'text-[#007AFF]' : (idx === 1 ? 'text-emerald-600' : 'text-amber-600');
         const boxCls = idx === 0 ? 'border-[#007AFF]/30 bg-[#007AFF]/5' : 'border-black/[0.08] dark:border-white/10 bg-slate-50 dark:bg-white/5';
         return `
@@ -4732,13 +4940,72 @@ Return ONLY valid JSON with keys "best", "fastest", "cheapest". Each must have:
           <p class="text-xs text-[#52525B] dark:text-slate-300 mt-1.5 leading-relaxed">${esc(opt.steps)}</p>
         </div>`;
       }).join('');
+      const mapsLabel = ct.isCustomMapsUrl ? 'Open Route in Google Maps' : 'Open Live Transit Directions in Google Maps';
       const mapsLinkHtml = ct.mapsUrl ? `
-        <a href="${esc(ct.mapsUrl)}" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-semibold text-[#007AFF] bg-[#007AFF]/10 hover:bg-[#007AFF]/15 rounded-xl transition-colors">
+        <a href="${esc(ct.mapsUrl)}" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-semibold text-white bg-[#007AFF] hover:bg-[#0062CC] rounded-xl transition-colors">
           <i data-lucide="navigation" class="w-3.5 h-3.5"></i>
-          <span>Open Live Transit Directions in Google Maps</span>
+          <span>${mapsLabel}</span>
         </a>
       ` : '';
-      document.getElementById('modal-act-transit-body').innerHTML = cardsHtml + mapsLinkHtml;
+      const bestOpt = ct.best || {};
+      const isCustom = Boolean(ct.isCustomMapsUrl);
+      const customLinkEditorHtml = `
+        <div class="pt-2.5 border-t border-black/[0.06] dark:border-white/10 space-y-2">
+          <label class="block text-[11px] font-semibold text-[#52525B] dark:text-slate-300">Link Custom Google Maps Route</label>
+          <div class="flex items-center gap-1.5">
+            <input id="act-transit-gmaps-input" type="url" value="${esc(isCustom ? (ct.mapsUrl || '') : '')}" placeholder="Paste maps.app.goo.gl or Google Maps URL" class="flex-1 min-w-0 px-2.5 py-1.5 text-xs border border-slate-200 dark:border-white/15 rounded-xl bg-white dark:bg-white/5 text-[#1D1D1F] dark:text-white" />
+            <button type="button" id="btn-save-act-transit-gmaps" class="px-3 py-1.5 text-xs font-semibold text-white bg-[#007AFF] hover:bg-[#0062CC] rounded-xl shrink-0">Save</button>
+          </div>
+          <details ${isCustom ? '' : ''} class="rounded-xl bg-black/[0.03] dark:bg-white/[0.04] px-3 py-2">
+            <summary class="text-[11px] font-semibold text-[#007AFF] cursor-pointer select-none">Add / Edit Bus, MRT, Walk &amp; Fare Details</summary>
+            <p class="text-[10px] text-[#52525B] dark:text-slate-400 mt-1 mb-2 leading-snug">Google Maps links don’t store bus/train numbers or fares in the URL—enter them from Google Maps below to show them on this card &amp; in Transit.</p>
+            <div class="space-y-1.5">
+              <input id="act-transit-gmaps-mode" type="text" value="${esc(isCustom && bestOpt.mode && !bestOpt.mode.includes('→') ? bestOpt.mode : '')}" placeholder="Mode / Line (e.g., Royal Bus 1717 or MRT Orange Line O)" class="w-full px-2.5 py-1.5 text-xs border border-slate-200 dark:border-white/15 rounded-lg bg-white dark:bg-white/5 text-[#1D1D1F] dark:text-white" />
+              <div class="grid grid-cols-3 gap-1.5">
+                <input id="act-transit-gmaps-etd" type="text" value="${esc(isCustom ? (bestOpt.etd || '') : '')}" placeholder="ETD (09:00 AM)" class="w-full px-2 py-1.5 text-xs border border-slate-200 dark:border-white/15 rounded-lg bg-white dark:bg-white/5 text-[#1D1D1F] dark:text-white" />
+                <input id="act-transit-gmaps-eta" type="text" value="${esc(isCustom && bestOpt.eta !== ct.travelMode ? (bestOpt.eta || '') : '')}" placeholder="ETA (09:48 AM)" class="w-full px-2 py-1.5 text-xs border border-slate-200 dark:border-white/15 rounded-lg bg-white dark:bg-white/5 text-[#1D1D1F] dark:text-white" />
+                <input id="act-transit-gmaps-dur" type="text" value="${esc(isCustom && bestOpt.duration !== 'From Google Maps' && bestOpt.duration !== 'See Maps' ? (bestOpt.duration || '') : '')}" placeholder="48 min" class="w-full px-2 py-1.5 text-xs border border-slate-200 dark:border-white/15 rounded-lg bg-white dark:bg-white/5 text-[#1D1D1F] dark:text-white" />
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <input id="act-transit-gmaps-walk" type="number" min="0" value="${esc(isCustom && bestOpt.walkFromOriginMin ? String(bestOpt.walkFromOriginMin) : '')}" placeholder="Walk min (e.g. 5)" class="w-full px-2.5 py-1.5 text-xs border border-slate-200 dark:border-white/15 rounded-lg bg-white dark:bg-white/5 text-[#1D1D1F] dark:text-white" />
+                <input id="act-transit-gmaps-fare" type="text" value="${esc(isCustom && bestOpt.fare !== 'See Maps' ? (bestOpt.fare || '') : '')}" placeholder="Fare (e.g. NT$96)" class="w-full px-2.5 py-1.5 text-xs border border-slate-200 dark:border-white/15 rounded-lg bg-white dark:bg-white/5 text-[#1D1D1F] dark:text-white" />
+              </div>
+              <textarea id="act-transit-gmaps-steps" rows="2" placeholder="Steps (e.g., Walk 5 min to Xingtian Temple stop, take Bus 1717 to Xiaoyoukeng)" class="w-full px-2.5 py-1.5 text-xs border border-slate-200 dark:border-white/15 rounded-lg bg-white dark:bg-white/5 text-[#1D1D1F] dark:text-white">${esc(isCustom && bestOpt.steps && !bestOpt.steps.startsWith('Direct ') ? bestOpt.steps : '')}</textarea>
+            </div>
+          </details>
+        </div>
+      `;
+      document.getElementById('modal-act-transit-body').innerHTML = cardsHtml + mapsLinkHtml + customLinkEditorHtml;
+      const saveGmapsBtn = document.getElementById('btn-save-act-transit-gmaps');
+      if (saveGmapsBtn) {
+        saveGmapsBtn.addEventListener('click', async () => {
+          const day = state.days.find(d => d.date === state.selectedDate);
+          const targetAct = day && day.activities.find(a => a.id === window.__activeActTransitId);
+          if (!targetAct || !targetAct.customTransit) return;
+          const url = normalizeGmapsUrl(document.getElementById('act-transit-gmaps-input')?.value);
+          if (url) {
+            const fallbackOrig = getActivityFallbackOrigin(day.date, targetAct.id);
+            const customDetails = {
+              mode: document.getElementById('act-transit-gmaps-mode')?.value || '',
+              etd: document.getElementById('act-transit-gmaps-etd')?.value || '',
+              eta: document.getElementById('act-transit-gmaps-eta')?.value || '',
+              duration: document.getElementById('act-transit-gmaps-dur')?.value || '',
+              walkMin: document.getElementById('act-transit-gmaps-walk')?.value || '',
+              fare: document.getElementById('act-transit-gmaps-fare')?.value || '',
+              steps: document.getElementById('act-transit-gmaps-steps')?.value || ''
+            };
+            targetAct.customTransit = buildLinkedGmapsTransit(targetAct, day.date, url, fallbackOrig?.label, customDetails);
+          } else {
+            const origin = await getCurrentOriginSafe(day.date, targetAct.id);
+            targetAct.customTransit = await generateActivityTransitDataSmart(targetAct, day.date, false, origin);
+          }
+          syncActivityTransitToTransitTab(day, targetAct, 'upsert');
+          saveState();
+          renderActTransitModal(targetAct);
+          renderAll();
+          showToast(url ? 'Using your Google Maps route' : 'Custom route link cleared');
+        });
+      }
       if (window.lucide) lucide.createIcons();
     }
 
@@ -4785,6 +5052,7 @@ Return ONLY valid JSON with keys "best", "fastest", "cheapest". Each must have:
         duration: document.getElementById('topt-duration').value.trim(),
         fare: document.getElementById('topt-fare').value.trim(),
         steps: document.getElementById('topt-steps').value.trim(),
+        gmapsUrl: normalizeGmapsUrl(document.getElementById('topt-gmaps').value),
         notes: document.getElementById('topt-notes').value.trim()
       };
       if (idx >= 0 && leg.options[idx]) {
@@ -4812,6 +5080,7 @@ Return ONLY valid JSON with keys "best", "fastest", "cheapest". Each must have:
         duration: 'Custom',
         fare: document.getElementById('tr-fare').value.trim() || 'TBD',
         steps: document.getElementById('tr-mode').value.trim(),
+        gmapsUrl: normalizeGmapsUrl(document.getElementById('tr-gmaps').value),
         notes: document.getElementById('tr-notes').value.trim()
       };
       state.transit.push({
