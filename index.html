@@ -20,9 +20,9 @@
   </script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-app-compat.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-auth-compat.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400..700&family=Geist:wght@400..700&display=swap" rel="stylesheet" />
@@ -1958,14 +1958,30 @@
       return { icon: '☁️', label: 'Cloudy' };
     }
 
+    const WEATHER_CACHE_KEY = 'taiwan_2026_weather_cache';
+
     async function fetchLiveWeather() {
-      weatherState.status = 'loading';
-      renderWeatherHeader();
+      try {
+        const cached = JSON.parse(localStorage.getItem(WEATHER_CACHE_KEY) || 'null');
+        if (cached && cached.byCity && (cached.byCity.taipei || cached.byCity.tainan)) {
+          weatherState = { status: 'ready', byCity: cached.byCity, error: '' };
+          renderWeatherHeader();
+        } else {
+          weatherState.status = 'loading';
+          renderWeatherHeader();
+        }
+      } catch (_) {
+        weatherState.status = 'loading';
+        renderWeatherHeader();
+      }
       try {
         const lats = WEATHER_LOCATIONS.map(l => l.lat).join(',');
         const lons = WEATHER_LOCATIONS.map(l => l.lon).join(',');
         const url = `https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,apparent_temperature_max,apparent_temperature_min,weather_code,precipitation_probability_max&timezone=Asia%2FTaipei&forecast_days=16`;
-        const res = await fetch(url);
+        const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timer = ctrl ? setTimeout(() => ctrl.abort(), 8000) : null;
+        const res = await fetch(url, ctrl ? { signal: ctrl.signal } : undefined);
+        if (timer) clearTimeout(timer);
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
         const arr = Array.isArray(data) ? data : [data];
@@ -1996,8 +2012,11 @@
           };
         });
         weatherState = { status: 'ready', byCity, error: '' };
+        try { localStorage.setItem(WEATHER_CACHE_KEY, JSON.stringify({ byCity, ts: Date.now() })); } catch (_) {}
       } catch (err) {
-        weatherState = { status: 'error', byCity: {}, error: 'Live weather unavailable' };
+        if (!weatherState.byCity || (!weatherState.byCity.taipei && !weatherState.byCity.tainan)) {
+          weatherState = { status: 'error', byCity: {}, error: 'Live weather unavailable' };
+        }
       }
       renderWeatherHeader();
       renderCalendarAndDay();
@@ -5882,28 +5901,68 @@ Return ONLY valid JSON with keys "best", "fastest", "cheapest". Each must have:
       });
     }
 
+    function loadScriptOnce(src) {
+      return new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = src;
+        s.async = false;
+        s.onload = () => resolve(true);
+        s.onerror = () => reject(new Error('Failed: ' + src));
+        document.head.appendChild(s);
+      });
+    }
+
+    async function ensureFirebaseSdkLoaded() {
+      if (window.firebase && typeof firebase.auth === 'function' && typeof firebase.firestore === 'function') return true;
+      const bases = [
+        'https://www.gstatic.com/firebasejs/10.14.1',
+        'https://cdn.jsdelivr.net/npm/firebase@10.14.1'
+      ];
+      for (const base of bases) {
+        try {
+          if (!window.firebase) await loadScriptOnce(`${base}/firebase-app-compat.js`);
+          if (!window.firebase?.auth) await loadScriptOnce(`${base}/firebase-auth-compat.js`);
+          if (!window.firebase?.firestore) await loadScriptOnce(`${base}/firebase-firestore-compat.js`);
+          if (window.firebase && typeof firebase.auth === 'function' && typeof firebase.firestore === 'function') return true;
+        } catch (_) {}
+      }
+      return false;
+    }
+
     function initFirebaseSync() {
       try {
-        if (!window.firebase) return;
+        if (!window.firebase || typeof firebase.auth !== 'function' || typeof firebase.firestore !== 'function') return false;
         if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
         fbAuth = firebase.auth();
         fbDb = firebase.firestore();
-        fbAuth.onAuthStateChanged((user) => {
-          if (user) {
-            const shortName = (user.displayName || user.email || 'Synced').split(' ')[0];
-            updateSyncLabel(`Synced · ${shortName}`, true);
-            subscribeToTrip();
-          } else {
-            if (fbUnsub) { fbUnsub(); fbUnsub = null; }
-            updateSyncLabel('Sync', false);
-          }
-        });
-      } catch (e) {}
+        if (!window.__fbAuthListenerAttached) {
+          window.__fbAuthListenerAttached = true;
+          fbAuth.onAuthStateChanged((user) => {
+            if (user) {
+              const shortName = (user.displayName || user.email || 'Synced').split(' ')[0];
+              updateSyncLabel(`Synced · ${shortName}`, true);
+              subscribeToTrip();
+            } else {
+              if (fbUnsub) { fbUnsub(); fbUnsub = null; }
+              updateSyncLabel('Sync', false);
+            }
+          });
+        }
+        return true;
+      } catch (e) {
+        console.error('Firebase init error:', e);
+        return false;
+      }
     }
 
     document.getElementById('btn-cloud-sync').addEventListener('click', async () => {
       if (!fbAuth) {
-        showToast('Firebase SDK not loaded');
+        showToast('Connecting to Firebase Sync…');
+        const ok = await ensureFirebaseSdkLoaded();
+        if (ok) initFirebaseSync();
+      }
+      if (!fbAuth) {
+        showToast('Unable to reach Firebase — check your internet connection and reload');
         return;
       }
       if (fbAuth.currentUser) {
@@ -6659,11 +6718,15 @@ Return ONLY valid JSON with keys "best", "fastest", "cheapest". Each must have:
     })();
 
     // Init
-    applyTheme();
-    loadState();
-    renderAll();
-    fetchLiveWeather();
-    initFirebaseSync();
+    try { applyTheme(); } catch (e) { console.error(e); }
+    try { loadState(); } catch (e) { console.error(e); }
+    try { renderAll(); } catch (e) { console.error(e); }
+    try { fetchLiveWeather(); } catch (e) { console.error(e); }
+    try {
+      if (!initFirebaseSync()) {
+        ensureFirebaseSdkLoaded().then((ok) => { if (ok) initFirebaseSync(); });
+      }
+    } catch (e) { console.error(e); }
   </script>
 
   <script>
