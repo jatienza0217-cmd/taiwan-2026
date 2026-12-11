@@ -121,14 +121,14 @@
 
     /* Bottom Liquid Glass Tab Dock + Sliding Thumb */
     .bottom-dock {
-      padding-bottom: env(safe-area-inset-bottom, 0px);
+      padding-bottom: 0;
     }
     #nav-glass-thumb {
       position: absolute;
-      top: 4px;
-      bottom: 4px;
-      left: 4px;
-      width: calc((100% - 8px) / 5);
+      top: 6px;
+      bottom: 6px;
+      left: 6px;
+      width: calc((100% - 12px) / 5);
       border-radius: 9999px;
       background: rgba(255, 255, 255, 0.88);
       box-shadow:
@@ -183,14 +183,19 @@
     .page-enter-left { animation: pageEnterLeft 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; }
     .page-enter-gentle { animation: pageFadeGentle 0.24s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
-    /* Video-inspired Scroll-Compact Bottom Dock (all tabs always visible) */
+    /* 120Hz GPU-Composited Continuous Scroll-Compact Bottom Dock (all tabs always visible) */
     .bottom-dock {
+      transform: translate3d(-50%, 0, 0) scale(1);
       transform-origin: bottom center;
-      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+      will-change: transform, opacity;
     }
-    .bottom-dock.nav-compact {
-      transform: translateX(-50%) scale(0.91) translateY(4px);
-      opacity: 0.94;
+    #nav-glass-thumb {
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), scale 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      will-change: transform;
+    }
+    #nav-glass-thumb.dragging {
+      transition: scale 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+      scale: 1.07;
     }
   </style>
 </head>
@@ -198,7 +203,7 @@
   <!-- iOS-style tap-top-to-scroll-up zone -->
   <div id="ios-tap-top-zone" title="Tap to scroll to top" class="fixed top-0 left-0 right-0 h-4 z-50 cursor-pointer"></div>
   <!-- Header -->
-  <header class="liquid-glass border-b border-white/70 relative z-30">
+  <header class="liquid-glass border-b border-white/70 relative z-30 pt-[env(safe-area-inset-top,0px)]">
     <div class="max-w-6xl mx-auto px-3.5 sm:px-6 py-2.5 sm:py-3 space-y-2.5">
       <!-- Top Row: Brand + Quick Actions (Works on iPhone 17 Pro & Desktop) -->
       <div class="flex items-center justify-between gap-2">
@@ -256,7 +261,7 @@
   </header>
 
   <!-- Main Content -->
-  <main class="flex-1 max-w-6xl w-full mx-auto px-3.5 sm:px-6 pt-4 pb-24 sm:py-6">
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3.5 sm:px-6 pt-4 pb-[72px] sm:pt-6 sm:pb-[74px]">
     <!-- TAB 0: HOME / OVERVIEW -->
     <section id="view-home">
       <!-- Top ~1/4 Hero Slideshow of Taiwan (5 Photos) -->
@@ -512,36 +517,35 @@
   </main>
 
   <!-- Bottom Liquid Glass Navigation Dock (Draggable across tabs) -->
-  <div class="bottom-dock fixed bottom-3 sm:bottom-5 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-24px)] max-w-lg px-1">
-    <nav id="bottom-nav-bar" class="relative liquid-glass p-1 rounded-full flex items-center select-none touch-none shadow-2xl" role="tablist">
+  <div class="bottom-dock fixed bottom-[max(14px,calc(env(safe-area-inset-bottom,0px)-16px))] sm:bottom-4 left-1/2 z-40 w-[calc(100%-24px)] max-w-lg px-1">
+    <nav id="bottom-nav-bar" class="relative liquid-glass p-1.5 rounded-full flex items-center select-none touch-none shadow-2xl" role="tablist">
       <div id="nav-glass-thumb"></div>
-      <button data-tab="home" class="tab-btn relative z-10 flex-1 min-w-0 flex items-center justify-center gap-1 px-1.5 py-2 text-[11px] sm:text-xs font-semibold rounded-full transition-colors whitespace-nowrap">
-        <i data-lucide="home" class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0"></i>
+      <button data-tab="home" class="tab-btn relative z-10 flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 px-1 py-2 text-[10px] sm:text-[11px] font-semibold rounded-full transition-colors whitespace-nowrap">
+        <i data-lucide="home" class="w-[18px] h-[18px] sm:w-5 sm:h-5 shrink-0"></i>
         <span>Home</span>
       </button>
-      <button data-tab="itinerary" class="tab-btn relative z-10 flex-1 min-w-0 flex items-center justify-center gap-1 px-1.5 py-2 text-[11px] sm:text-xs font-semibold rounded-full transition-colors whitespace-nowrap">
-        <i data-lucide="calendar-days" class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0"></i>
+      <button data-tab="itinerary" class="tab-btn relative z-10 flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 px-1 py-2 text-[10px] sm:text-[11px] font-semibold rounded-full transition-colors whitespace-nowrap">
+        <i data-lucide="calendar-days" class="w-[18px] h-[18px] sm:w-5 sm:h-5 shrink-0"></i>
         <span>Plan</span>
       </button>
-      <button data-tab="transit" class="tab-btn relative z-10 flex-1 min-w-0 flex items-center justify-center gap-1 px-1.5 py-2 text-[11px] sm:text-xs font-semibold rounded-full transition-colors whitespace-nowrap">
-        <i data-lucide="train-front" class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0"></i>
+      <button data-tab="transit" class="tab-btn relative z-10 flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 px-1 py-2 text-[10px] sm:text-[11px] font-semibold rounded-full transition-colors whitespace-nowrap">
+        <i data-lucide="train-front" class="w-[18px] h-[18px] sm:w-5 sm:h-5 shrink-0"></i>
         <span>Transit</span>
       </button>
-      <button data-tab="map" class="tab-btn relative z-10 flex-1 min-w-0 flex items-center justify-center gap-1 px-1.5 py-2 text-[11px] sm:text-xs font-semibold rounded-full transition-colors whitespace-nowrap">
-        <i data-lucide="map" class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0"></i>
+      <button data-tab="map" class="tab-btn relative z-10 flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 px-1 py-2 text-[10px] sm:text-[11px] font-semibold rounded-full transition-colors whitespace-nowrap">
+        <i data-lucide="map" class="w-[18px] h-[18px] sm:w-5 sm:h-5 shrink-0"></i>
         <span>Map</span>
       </button>
-      <button data-tab="docs" class="tab-btn relative z-10 flex-1 min-w-0 flex items-center justify-center gap-1 px-1.5 py-2 text-[11px] sm:text-xs font-semibold rounded-full transition-colors whitespace-nowrap">
-        <i data-lucide="folder-lock" class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0"></i>
-        <span>Docs</span>
-        <span id="docs-badge" class="hidden sm:inline text-[10px] px-1.5 py-0.2 rounded-full bg-[#007AFF] text-white font-semibold tabular-nums">0</span>
+      <button data-tab="docs" class="tab-btn relative z-10 flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 px-1 py-2 text-[10px] sm:text-[11px] font-semibold rounded-full transition-colors whitespace-nowrap">
+        <i data-lucide="folder-lock" class="w-[18px] h-[18px] sm:w-5 sm:h-5 shrink-0"></i>
+        <span class="flex items-center gap-1"><span>Docs</span><span id="docs-badge" class="hidden sm:inline text-[9px] px-1.5 py-0.2 rounded-full bg-[#007AFF] text-white font-semibold tabular-nums">0</span></span>
       </button>
     </nav>
   </div>
 
   <!-- Scroll-down indicator arrow fixed on left above nav bar (disappears at bottom of page) -->
-  <button id="scroll-down-hint" type="button" aria-label="Scroll down" class="fixed bottom-[calc(env(safe-area-inset-bottom,0px)+78px)] sm:bottom-24 left-4 sm:left-6 z-30 w-9 h-9 rounded-full liquid-glass flex items-center justify-center shadow-lg text-[#1D1D1F] dark:text-white transition-all duration-300 opacity-0 pointer-events-none">
-    <i data-lucide="chevron-down" class="w-4 h-4"></i>
+  <button id="scroll-down-hint" type="button" aria-label="Scroll down" class="fixed bottom-[max(72px,calc(env(safe-area-inset-bottom,0px)+38px))] sm:bottom-[72px] left-4 sm:left-6 z-30 w-11 h-11 rounded-full liquid-glass flex items-center justify-center shadow-lg text-[#1D1D1F] dark:text-white transition-opacity duration-200 opacity-0 pointer-events-none">
+    <i data-lucide="chevron-down" class="w-5 h-5"></i>
   </button>
 
   <!-- Modal: Add / Edit Activity -->
@@ -1914,6 +1918,7 @@
 
       const readyCount = state.docs.filter(d => d.status !== 'Pending' || getDocFiles(d).length > 0).length;
       document.getElementById('docs-badge').textContent = `${readyCount}/${state.docs.length}`;
+      if (window.__updateScrollUI) setTimeout(window.__updateScrollUI, 60);
     }
 
     function renderCalendarAndDay() {
@@ -3810,19 +3815,178 @@
       if (toTab === 'map') setTimeout(initOrRefreshMap, 60);
     }
 
+    // Unified 2-page interactive drag-and-release helper (used by both Bottom Nav Drag & Page Swipe)
+    const interactivePager = (function () {
+      const main = document.querySelector('main');
+      let curView = null;
+      let adjView = null;
+      let curIdx = 0;
+      let adjIdx = -1;
+      let busy = false;
+
+      function getView(tab) {
+        return document.getElementById('view-' + tab);
+      }
+
+      function cleanup() {
+        TAB_ORDER.forEach(t => {
+          const v = getView(t);
+          if (!v) return;
+          v.style.position = '';
+          v.style.top = '';
+          v.style.left = '';
+          v.style.width = '';
+          v.style.zIndex = '';
+          v.style.transform = '';
+          v.style.opacity = '';
+          v.style.transition = '';
+          v.style.pointerEvents = '';
+          v.style.willChange = '';
+          v.classList.toggle('hidden', t !== state.activeTab);
+        });
+        if (main) main.style.overflowX = '';
+        curView = null;
+        adjView = null;
+        adjIdx = -1;
+      }
+
+      return {
+        isBusy() { return busy; },
+        begin(baseIdx) {
+          if (busy) return;
+          curIdx = baseIdx;
+          curView = getView(TAB_ORDER[curIdx]);
+          if (main) main.style.overflowX = 'hidden';
+          if (curView) curView.style.willChange = 'transform, opacity';
+        },
+        update(offsetFromCur) {
+          // offsetFromCur in [-1..+1] (negative = dragging left/earlier tab, positive = dragging right/later tab)
+          if (!curView || !main) return;
+          const w = main.clientWidth || window.innerWidth;
+          const dir = offsetFromCur > 0 ? 1 : (offsetFromCur < 0 ? -1 : 0);
+          const targetIdx = curIdx + dir;
+          const valid = targetIdx >= 0 && targetIdx < TAB_ORDER.length;
+
+          if (!valid || dir === 0) {
+            if (adjView) {
+              adjView.classList.add('hidden');
+              adjView = null;
+              adjIdx = -1;
+            }
+            const edgeDx = -offsetFromCur * w * 0.18;
+            curView.style.transition = 'none';
+            curView.style.transform = `translate3d(${edgeDx}px, 0, 0)`;
+            curView.style.opacity = '1';
+            return;
+          }
+
+          if (targetIdx !== adjIdx) {
+            if (adjView) adjView.classList.add('hidden');
+            adjIdx = targetIdx;
+            adjView = getView(TAB_ORDER[adjIdx]);
+            if (adjView) {
+              const rect = curView.getBoundingClientRect();
+              adjView.classList.remove('hidden', 'page-enter-right', 'page-enter-left', 'page-enter-gentle');
+              adjView.style.position = 'fixed';
+              adjView.style.top = rect.top + 'px';
+              adjView.style.left = rect.left + 'px';
+              adjView.style.width = rect.width + 'px';
+              adjView.style.zIndex = '15';
+              adjView.style.pointerEvents = 'none';
+              adjView.style.willChange = 'transform, opacity';
+            }
+          }
+
+          const clamped = Math.max(-1, Math.min(1, offsetFromCur));
+          const progress = Math.abs(clamped);
+          const dx = -clamped * w;
+
+          curView.style.transition = 'none';
+          curView.style.transform = `translate3d(${dx}px, 0, 0)`;
+          curView.style.opacity = String(1 - progress * 0.25);
+
+          if (adjView) {
+            adjView.style.transition = 'none';
+            adjView.style.transform = `translate3d(${dx + dir * w}px, 0, 0)`;
+            adjView.style.opacity = String(0.75 + progress * 0.25);
+          }
+        },
+        release(commitIdx) {
+          if (!curView || !main) { cleanup(); return; }
+          const w = main.clientWidth || window.innerWidth;
+          const commit = commitIdx !== curIdx && commitIdx >= 0 && commitIdx < TAB_ORDER.length;
+          const ease = 'transform 0.30s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease';
+          busy = true;
+
+          if (commit) {
+            const dir = commitIdx > curIdx ? 1 : -1;
+            if (adjIdx !== commitIdx) {
+              if (adjView) adjView.classList.add('hidden');
+              adjIdx = commitIdx;
+              adjView = getView(TAB_ORDER[adjIdx]);
+              if (adjView) {
+                const rect = curView.getBoundingClientRect();
+                adjView.classList.remove('hidden', 'page-enter-right', 'page-enter-left', 'page-enter-gentle');
+                adjView.style.position = 'fixed';
+                adjView.style.top = rect.top + 'px';
+                adjView.style.left = rect.left + 'px';
+                adjView.style.width = rect.width + 'px';
+                adjView.style.zIndex = '15';
+                adjView.style.pointerEvents = 'none';
+                adjView.style.transform = `translate3d(${dir * w}px, 0, 0)`;
+                void adjView.offsetWidth;
+              }
+            }
+            curView.style.transition = ease;
+            curView.style.transform = `translate3d(${-dir * w}px, 0, 0)`;
+            curView.style.opacity = '0.4';
+            if (adjView) {
+              adjView.style.transition = ease;
+              adjView.style.transform = 'translate3d(0px, 0, 0)';
+              adjView.style.opacity = '1';
+            }
+            const nextTab = TAB_ORDER[commitIdx];
+            updateNavThumb(nextTab);
+            setTimeout(() => {
+              state.activeTab = nextTab;
+              cleanup();
+              renderAll();
+              if (nextTab === 'map') setTimeout(initOrRefreshMap, 40);
+              busy = false;
+            }, 300);
+          } else {
+            curView.style.transition = ease;
+            curView.style.transform = 'translate3d(0px, 0, 0)';
+            curView.style.opacity = '1';
+            if (adjView) {
+              const dir = adjIdx > curIdx ? 1 : -1;
+              adjView.style.transition = ease;
+              adjView.style.transform = `translate3d(${dir * w}px, 0, 0)`;
+              adjView.style.opacity = '0.6';
+            }
+            updateNavThumb(TAB_ORDER[curIdx]);
+            setTimeout(() => {
+              cleanup();
+              busy = false;
+            }, 300);
+          }
+        }
+      };
+    })();
+
     (function initDraggableBottomNav() {
       const bar = document.getElementById('bottom-nav-bar');
       const thumb = document.getElementById('nav-glass-thumb');
       if (!bar || !thumb) return;
       let isDragging = false;
       let captured = false;
-      let startX = 0;
       let moved = false;
+      let startX = 0;
 
-      function tabFromClientX(clientX) {
+      function tabIdxFromClientX(clientX) {
         const rect = bar.getBoundingClientRect();
         const ratio = Math.max(0, Math.min(0.999, (clientX - rect.left) / rect.width));
-        return TAB_ORDER[Math.floor(ratio * TAB_ORDER.length)];
+        return Math.floor(ratio * TAB_ORDER.length);
       }
 
       bar.addEventListener('pointerdown', (e) => {
@@ -3843,15 +4007,16 @@
         }
         if (!moved) return;
         const rect = bar.getBoundingClientRect();
-        const tabWidth = (rect.width - 8) / TAB_ORDER.length;
-        const clampedOffset = Math.max(0, Math.min(rect.width - 8 - tabWidth, e.clientX - rect.left - tabWidth / 2));
-        thumb.style.transform = `translateX(${clampedOffset}px)`;
-        const hoverTab = tabFromClientX(e.clientX);
-        if (hoverTab && hoverTab !== state.activeTab) {
-          const prevTab = state.activeTab;
-          animateTabSwitch(prevTab, hoverTab);
-          thumb.style.transform = `translateX(${clampedOffset}px)`;
-        }
+        const tabWidth = (rect.width - 12) / TAB_ORDER.length;
+        const clampedOffset = Math.max(0, Math.min(rect.width - 12 - tabWidth, e.clientX - rect.left - tabWidth / 2));
+        thumb.style.transform = `translate3d(${clampedOffset}px, 0, 0)`;
+        const hoverTab = TAB_ORDER[tabIdxFromClientX(e.clientX)];
+        document.querySelectorAll('#bottom-nav-bar .tab-btn').forEach(btn => {
+          const isHovered = btn.dataset.tab === hoverTab;
+          btn.classList.toggle('text-[#1D1D1F]', isHovered);
+          btn.classList.toggle('dark:text-white', isHovered);
+          btn.classList.toggle('text-slate-500', !isHovered);
+        });
       });
 
       function endDrag(e) {
@@ -3859,7 +4024,7 @@
         isDragging = false;
         thumb.classList.remove('dragging');
         const prevTab = state.activeTab;
-        const finalTab = tabFromClientX(e.clientX);
+        const finalTab = TAB_ORDER[tabIdxFromClientX(e.clientX)];
         if (finalTab && finalTab !== prevTab) {
           animateTabSwitch(prevTab, finalTab);
         } else {
@@ -3879,15 +4044,12 @@
       let startX = 0;
       let startY = 0;
       let startTime = 0;
+      let startIdx = 0;
       let swiping = false;
       let locked = false;
 
-      function getActiveView() {
-        return document.getElementById('view-' + state.activeTab);
-      }
-
       main.addEventListener('touchstart', (e) => {
-        if (e.touches.length !== 1) return;
+        if (interactivePager.isBusy() || e.touches.length !== 1) return;
         const t = e.target;
         if (t.closest('#map-container, #home-hero-slideshow, input, textarea, select, [draggable="true"]')) return;
         const scroller = t.closest('.overflow-x-auto');
@@ -3895,6 +4057,7 @@
         startX = e.touches[0].clientX;
         startY = e.touches[0].clientY;
         startTime = Date.now();
+        startIdx = TAB_ORDER.indexOf(state.activeTab);
         swiping = true;
         locked = false;
       }, { passive: true });
@@ -3904,36 +4067,30 @@
         const dx = e.touches[0].clientX - startX;
         const dy = e.touches[0].clientY - startY;
         if (!locked) {
-          if (Math.abs(dy) > 14 && Math.abs(dy) > Math.abs(dx)) {
+          if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx) * 1.1) {
             swiping = false;
             return;
           }
-          if (Math.abs(dx) > 18 && Math.abs(dx) > Math.abs(dy) * 1.35) {
+          if (Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(dy) * 1.25) {
             locked = true;
+            interactivePager.begin(startIdx);
           } else {
             return;
           }
         }
-        const curIdx = TAB_ORDER.indexOf(state.activeTab);
-        const atEdge = (curIdx === 0 && dx > 0) || (curIdx === TAB_ORDER.length - 1 && dx < 0);
-        const damped = atEdge ? dx * 0.08 : dx * 0.24;
-        const view = getActiveView();
-        if (view) {
-          view.style.transition = 'none';
-          view.style.transform = `translateX(${damped}px)`;
-          view.style.opacity = String(Math.max(0.72, 1 - Math.abs(dx) / 520));
-        }
-        if (thumb && !atEdge) {
-          const progress = Math.max(-0.6, Math.min(0.6, -dx / 240));
+        const w = main.clientWidth || window.innerWidth;
+        const offset = Math.max(-1, Math.min(1, -dx / w));
+        interactivePager.update(offset);
+        if (thumb) {
           thumb.classList.add('dragging');
-          thumb.style.transform = `translateX(${(curIdx + progress) * 100}%)`;
+          const clampedThumb = Math.max(0, Math.min(TAB_ORDER.length - 1, startIdx + offset));
+          thumb.style.transform = `translate3d(${clampedThumb * 100}%, 0, 0)`;
         }
       }, { passive: true });
 
       function finishSwipe(e) {
         if (!swiping) return;
         swiping = false;
-        const view = getActiveView();
         if (thumb) thumb.classList.remove('dragging');
         if (!locked) {
           updateNavThumb(state.activeTab);
@@ -3941,23 +4098,14 @@
         }
         const endX = (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0].clientX : startX;
         const dx = endX - startX;
-        const dt = Date.now() - startTime;
-        const curIdx = TAB_ORDER.indexOf(state.activeTab);
-        const shouldSwitch = Math.abs(dx) > 58 || (Math.abs(dx) > 34 && dt < 260);
-        const nextIdx = dx < 0 ? curIdx + 1 : curIdx - 1;
-        if (shouldSwitch && nextIdx >= 0 && nextIdx < TAB_ORDER.length) {
-          const prevTab = state.activeTab;
-          const nextTab = TAB_ORDER[nextIdx];
-          animateTabSwitch(prevTab, nextTab);
-          renderAll();
-        } else {
-          if (view) {
-            view.style.transition = 'transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease';
-            view.style.transform = '';
-            view.style.opacity = '';
-          }
-          updateNavThumb(state.activeTab);
-        }
+        const dt = Math.max(1, Date.now() - startTime);
+        const w = main.clientWidth || window.innerWidth;
+        const velocity = Math.abs(dx) / dt;
+        const dir = dx < 0 ? 1 : -1;
+        const targetIdx = startIdx + dir;
+        const validTarget = targetIdx >= 0 && targetIdx < TAB_ORDER.length;
+        const shouldCommit = validTarget && (Math.abs(dx) > w * 0.22 || (velocity > 0.35 && Math.abs(dx) > 28));
+        interactivePager.release(shouldCommit ? targetIdx : startIdx);
       }
 
       main.addEventListener('touchend', finishSwipe, { passive: true });
@@ -4035,18 +4183,31 @@
 
       function updateScrollUI() {
         const y = window.scrollY;
-        const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        const docHeight = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
+        const maxScroll = Math.max(0, docHeight - window.innerHeight);
 
         if (dock) {
-          if (y > 40 && y > lastY + 3) {
-            dock.classList.add('nav-compact');
-          } else if (y < lastY - 3 || y <= 32) {
-            dock.classList.remove('nav-compact');
+          const dy = y - lastY;
+          if (y <= 16) {
+            window.__dockCompact = 0;
+          } else {
+            const cur = window.__dockCompact || 0;
+            window.__dockCompact = Math.max(0, Math.min(1, cur + dy / 110));
           }
+          const p = window.__dockCompact;
+          const sc = (1 - p * 0.085).toFixed(4);
+          const ty = (p * 4).toFixed(2);
+          dock.style.transform = `translate3d(-50%, ${ty}px, 0) scale(${sc})`;
+          dock.style.opacity = (1 - p * 0.06).toFixed(3);
         }
 
         if (downHint) {
-          const atBottom = maxScroll <= 24 || y >= maxScroll - 28;
+          if (dock) {
+            const dockRect = dock.getBoundingClientRect();
+            const bottomPx = Math.max(14, Math.round(window.innerHeight - dockRect.top + 6));
+            downHint.style.bottom = `${bottomPx}px`;
+          }
+          const atBottom = maxScroll <= 24 || y >= maxScroll - 24;
           downHint.classList.toggle('opacity-0', atBottom);
           downHint.classList.toggle('pointer-events-none', atBottom);
         }
@@ -4054,6 +4215,7 @@
         lastY = y;
         ticking = false;
       }
+      window.__updateScrollUI = updateScrollUI;
 
       window.addEventListener('scroll', () => {
         if (!ticking) {
@@ -4066,7 +4228,9 @@
 
       if (downHint) {
         downHint.addEventListener('click', () => {
-          window.scrollBy({ top: Math.round(window.innerHeight * 0.65), behavior: 'smooth' });
+          const docHeight = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
+          const maxScroll = Math.max(0, docHeight - window.innerHeight);
+          window.scrollTo({ top: maxScroll, behavior: 'smooth' });
         });
       }
 
