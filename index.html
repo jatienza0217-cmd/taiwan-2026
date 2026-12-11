@@ -168,6 +168,26 @@
       pointer-events: none;
       z-index: 0;
     }
+    .transit-card {
+      border-width: 0.5px;
+      border-style: solid;
+      border-color: rgba(0, 0, 0, 0.12);
+    }
+    html.dark .transit-card {
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+    .transit-chevron {
+      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .transit-chevron.open {
+      transform: rotate(180deg);
+    }
+    .transit-tap:active {
+      background-color: rgba(0, 0, 0, 0.04);
+    }
+    html.dark .transit-tap:active {
+      background-color: rgba(255, 255, 255, 0.06);
+    }
     .act-card {
       touch-action: pan-y;
       -webkit-touch-callout: none;
@@ -411,43 +431,46 @@
 
     </section>
 
-    <!-- TAB 2: TRANSPORTATION (BEST VS FASTEST WITH ETD & ETA) -->
-    <section id="view-transit" class="hidden space-y-5">
-      <div class="liquid-glass rounded-3xl p-4 sm:p-5">
-        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-          <div>
-            <h2 class="text-lg font-bold text-[#1D1D1F]">Transportation Options · Fastest vs. Best Value</h2>
-            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Verified ETDs, ETAs, fares (NT$), and transfer notes for 3 passengers.</p>
-          </div>
-          <div class="flex items-center gap-2 shrink-0 flex-wrap">
-            <button id="btn-deleted-transit" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-xl transition-colors">
-              <i data-lucide="history" class="w-3.5 h-3.5"></i>
-              <span>Removed Transit</span>
-              <span id="deleted-transit-badge" class="hidden px-1.5 py-0.2 text-[10px] font-bold rounded-full bg-rose-100 text-rose-700 tabular-nums">0</span>
-            </button>
-            <button id="btn-auto-best-transit" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#007AFF] bg-[#007AFF]/10 hover:bg-[#007AFF]/15 border border-[#007AFF]/25 rounded-xl transition-colors">
-              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-              <span>Auto-Select Best Options</span>
-            </button>
-            <button id="btn-add-transit" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#007AFF] hover:bg-[#0062CC] rounded-xl transition-colors">
-              <i data-lucide="plus" class="w-4 h-4"></i>
-              <span>Add Transit Leg</span>
-            </button>
-          </div>
+    <!-- TAB 2: TRANSPORTATION (MATCHES PLAN TAB TOP LAYOUT) -->
+    <section id="view-transit" class="hidden space-y-4">
+      <!-- Sticky Plan-Style Date Card Strip -->
+      <div class="sticky top-0 z-20 -mx-3.5 px-3.5 sm:-mx-6 sm:px-6 pt-1 pb-2 bg-[#F5F5F7]/90 dark:bg-[#000000]/85 backdrop-blur-md">
+        <div id="transit-day-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar snap-x snap-mandatory"></div>
+      </div>
+
+      <!-- Header Row (Matching Plan Tab) -->
+      <div class="relative flex items-center justify-between gap-2 px-0.5">
+        <div class="min-w-0 flex-1">
+          <h2 class="text-[22px] sm:text-[24px] font-bold text-[#1D1D1F] dark:text-white tracking-tight leading-tight">Transit</h2>
+          <p id="transit-subtitle" class="text-[13px] text-[#52525B] dark:text-slate-400 mt-0.5 tabular-nums">0 legs · 3 passengers · fares in NT$</p>
+          <p id="transit-weather-line" class="hidden text-[12px] text-[#52525B] dark:text-slate-400 mt-0.5 truncate"></p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="btn-add-transit" aria-label="Add Transit Leg" class="w-10 h-10 rounded-full bg-[#1D1D1F] dark:bg-white text-white dark:text-[#1D1D1F] flex items-center justify-center shadow-sm active:scale-95 transition-transform">
+            <i data-lucide="plus" class="w-5 h-5"></i>
+          </button>
+          <button id="btn-transit-more" aria-label="Transit actions" class="w-10 h-10 rounded-full bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/10 text-[#1D1D1F] dark:text-white flex items-center justify-center transit-tap transition-colors">
+            <i data-lucide="more-horizontal" class="w-4 h-4"></i>
+          </button>
         </div>
 
-        <!-- Filters -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mt-4 pt-4 border-t border-slate-100">
-          <div id="transit-day-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
-          <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-lg shrink-0 self-start sm:self-auto">
-            <button data-tfilter="all" class="tfilter-btn px-2.5 py-1 text-xs font-medium rounded-md">All</button>
-            <button data-tfilter="fastest" class="tfilter-btn px-2.5 py-1 text-xs font-medium rounded-md">Fastest</button>
-            <button data-tfilter="best" class="tfilter-btn px-2.5 py-1 text-xs font-medium rounded-md">Best / Planned</button>
-          </div>
+        <!-- Transit Header ••• Popover -->
+        <div id="transit-more-menu" class="hidden absolute right-0 top-12 w-60 bg-white dark:bg-[#1C1C1E] border border-black/[0.1] dark:border-white/15 rounded-2xl shadow-xl p-1.5 z-40">
+          <button id="btn-auto-best-transit" class="w-full min-h-[44px] px-3 py-2 rounded-xl text-left text-[14px] font-medium text-[#1D1D1F] dark:text-white flex items-center gap-2.5 transit-tap hover:bg-slate-100 dark:hover:bg-white/10">
+            <i data-lucide="sparkles" class="w-4 h-4 text-[#007AFF] shrink-0"></i>
+            <span>Auto-Select Best Options</span>
+          </button>
+          <button id="btn-deleted-transit" class="w-full min-h-[44px] px-3 py-2 rounded-xl text-left text-[14px] font-medium text-[#1D1D1F] dark:text-white flex items-center justify-between gap-2 transit-tap hover:bg-slate-100 dark:hover:bg-white/10">
+            <span class="flex items-center gap-2.5">
+              <i data-lucide="history" class="w-4 h-4 text-[#52525B] dark:text-slate-400 shrink-0"></i>
+              <span>Removed Transit</span>
+            </span>
+            <span id="deleted-transit-badge" class="hidden px-2 py-0.5 text-[11px] font-semibold rounded-full bg-rose-500/15 text-rose-700 dark:text-rose-300 tabular-nums">0</span>
+          </button>
         </div>
       </div>
 
-      <div id="transit-legs-container" class="space-y-4"></div>
+      <div id="transit-legs-container" class="space-y-3"></div>
     </section>
 
     <!-- TAB 3: INTERACTIVE MAP -->
@@ -1025,6 +1048,18 @@
     </div>
   </div>
 
+  <!-- Modal: Delete Transit Confirmation -->
+  <div id="modal-confirm-delete-transit" class="fixed inset-0 bg-[#1D1D1F]/50 z-50 hidden items-center justify-center p-4 safe-modal-pad">
+    <div class="bg-white dark:bg-[#1C1C1E] rounded-2xl max-w-sm w-full p-5 shadow-xl border border-black/[0.08] dark:border-white/10">
+      <h3 id="confirm-del-transit-heading" class="text-[17px] font-medium text-[#1D1D1F] dark:text-white">Remove Transit Item?</h3>
+      <p id="confirm-del-transit-msg" class="text-[14px] text-[#52525B] dark:text-slate-300 mt-1.5"></p>
+      <div class="flex justify-end gap-2 mt-5">
+        <button data-close="modal-confirm-delete-transit" class="min-h-[44px] px-4 py-2 text-[14px] font-medium text-[#52525B] dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10 rounded-xl">Cancel</button>
+        <button id="btn-confirm-del-transit" class="min-h-[44px] px-4 py-2 text-[14px] font-medium text-white bg-rose-600 hover:bg-rose-700 rounded-xl">Remove</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Hidden File Input for Docs -->
   <input id="hidden-file-input" type="file" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.txt" class="hidden" />
   <input id="hidden-import-input" type="file" accept=".json,application/json" class="hidden" />
@@ -1092,7 +1127,7 @@
   </div>
 
   <!-- Toast -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-[#1D1D1F] text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg"></div>
+  <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 sm:left-auto sm:translate-x-0 sm:right-5 z-50 hidden bg-[#1D1D1F] dark:bg-[#2C2C2E] text-white text-[14px] font-medium px-4 py-2.5 rounded-2xl shadow-xl items-center gap-3 max-w-[calc(100%-32px)]"></div>
 
   <script>
     // --- GROUNDED DEFAULT DATA (TAIWAN 2026) ---
@@ -1577,12 +1612,32 @@
     }
 
     // --- UTILITIES ---
-    function showToast(msg) {
+    function showToast(msg, undoAction) {
       const el = document.getElementById('toast');
-      el.textContent = msg;
+      el.innerHTML = '';
+      const span = document.createElement('span');
+      span.textContent = msg;
+      el.appendChild(span);
+      if (typeof undoAction === 'function') {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = 'Undo';
+        btn.className = 'text-[#5AC8FA] font-semibold px-2 py-1 rounded-lg hover:bg-white/10 shrink-0';
+        btn.addEventListener('click', () => {
+          clearTimeout(window.__toastTimer);
+          el.classList.add('hidden');
+          el.classList.remove('flex');
+          undoAction();
+        });
+        el.appendChild(btn);
+      }
       el.classList.remove('hidden');
+      el.classList.add('flex');
       clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+      window.__toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }, typeof undoAction === 'function' ? 5000 : 2600);
     }
 
     function openModal(id) {
@@ -2100,22 +2155,118 @@
     }
 
     const TAIWAN_GEO_ANCHORS = [
-      { name: 'HUB Hotel-Songshan Airport', keys: ['hub hotel', 'songshan airport', 'tsa'], lat: 25.0601, lon: 121.5528, city: 'Taipei' },
-      { name: 'Taipei Main Station', keys: ['taipei main', 'katsuya', 'hsr ticket'], lat: 25.0478, lon: 121.5170, city: 'Taipei' },
-      { name: 'Taoyuan Airport (TPE)', keys: ['taoyuan', 'tpe', 'airport'], lat: 25.0797, lon: 121.2342, city: 'Taoyuan' },
+      { name: 'Taoyuan Airport (TPE)', keys: ['taoyuan', 'tpe', 'taoyuan airport'], lat: 25.0797, lon: 121.2342, city: 'Taoyuan' },
+      { name: 'Raohe / Songshan', keys: ['raohe', 'wufenpu'], lat: 25.0504, lon: 121.5775, city: 'Taipei' },
+      { name: 'HUB Hotel-Songshan Airport', keys: ['hub hotel', 'songshan airport', 'tsa', 'minquan jianguo', 'sushiro'], lat: 25.0663, lon: 121.5335, city: 'Taipei' },
+      { name: 'Dajia Riverside Park', keys: ['dajia', 'riverside'], lat: 25.0725, lon: 121.5401, city: 'Taipei' },
+      { name: 'Zhongshan / Minquan', keys: ['上順興', 'minquan'], lat: 25.0620, lon: 121.5290, city: 'Taipei' },
+      { name: 'Taipei Main Station', keys: ['katsuya', 'hsr ticket', 'taipei main'], lat: 25.0478, lon: 121.5170, city: 'Taipei' },
+      { name: 'Huashan / Zhongxiao Xinsheng', keys: ['huashan', 'chun shui tang', 'don don donki', 'zhongxiao xinsheng'], lat: 25.0441, lon: 121.5294, city: 'Taipei' },
       { name: 'Yongkang St / Daan', keys: ['yongkang', 'daan', 'din tai fung', 'soft power'], lat: 25.0330, lon: 121.5295, city: 'Taipei' },
-      { name: 'Xinyi / Taipei 101', keys: ['101', 'xinyi', 'breeze', 'marathon', 'city hall'], lat: 25.0339, lon: 121.5645, city: 'Taipei' },
-      { name: 'Ximending', keys: ['ximen', 'red house'], lat: 25.0422, lon: 121.5081, city: 'Taipei' },
-      { name: 'Raohe / Songshan', keys: ['raohe', 'wufenpu', 'songshan'], lat: 25.0504, lon: 121.5775, city: 'Taipei' },
+      { name: 'Xinyi / Taipei 101', keys: ['101', 'xinyi', 'breeze', 'marathon', 'city hall', 'ichiran'], lat: 25.0339, lon: 121.5645, city: 'Taipei' },
+      { name: 'Ximending', keys: ['ximen', 'red house', 'hanzhong', 'new mala'], lat: 25.0422, lon: 121.5081, city: 'Taipei' },
+      { name: 'Tamsui Old Street', keys: ['tamsui', 'fort san domingo'], lat: 25.1677, lon: 121.4455, city: 'New Taipei' },
       { name: 'Beitou / Xinbeitou', keys: ['beitou', 'thermal valley', 'hot spring'], lat: 25.1369, lon: 121.5026, city: 'Taipei' },
-      { name: 'Yangmingshan', keys: ['yangmingshan', 'xiaoyoukeng', 'qingtiangang'], lat: 25.1774, lon: 121.5476, city: 'Taipei' },
+      { name: 'Xiaoyoukeng (Yangmingshan)', keys: ['xiaoyoukeng'], lat: 25.1774, lon: 121.5476, city: 'Yangmingshan' },
+      { name: 'Qingtiangang (Yangmingshan)', keys: ['qingtiangang', 'yangmingshan'], lat: 25.1665, lon: 121.5742, city: 'Yangmingshan' },
+      { name: 'Keelung / Zhengbin Port', keys: ['zhengbin', 'heping island', 'keelung', '峰鮨'], lat: 25.1430, lon: 121.7530, city: 'Keelung' },
       { name: 'Jiufen', keys: ['jiufen', 'a-mei'], lat: 25.1099, lon: 121.8452, city: 'New Taipei' },
       { name: 'Shifen', keys: ['shifen', 'waterfall'], lat: 25.0423, lon: 121.7764, city: 'New Taipei' },
-      { name: 'Hotel Brown (Tainan)', keys: ['hotel brown', 'tainan', 'shennong', 'anping', 'chimei'], lat: 22.9985, lon: 120.2070, city: 'Tainan' },
-      { name: 'Tainan HSR Station', keys: ['tainan hsr'], lat: 22.9249, lon: 120.2857, city: 'Tainan' },
+      { name: 'Alishan / Chiayi', keys: ['alishan', 'chiayi', '7322c'], lat: 23.5105, lon: 120.8028, city: 'Chiayi' },
       { name: 'Cijin / Kaohsiung', keys: ['cijin', 'kaohsiung', 'pier-2', 'zuoying'], lat: 22.6134, lon: 120.2662, city: 'Kaohsiung' },
-      { name: 'Alishan / Chiayi', keys: ['alishan', 'chiayi'], lat: 23.5105, lon: 120.8028, city: 'Chiayi' }
+      { name: 'Tainan HSR Station', keys: ['tainan hsr'], lat: 22.9249, lon: 120.2857, city: 'Tainan' },
+      { name: 'Chimei Museum (Tainan)', keys: ['chimei'], lat: 22.9347, lon: 120.2260, city: 'Tainan' },
+      { name: 'Anping Old Street (Tainan)', keys: ['anping'], lat: 23.0016, lon: 120.1605, city: 'Tainan' },
+      { name: 'Hotel Brown (Tainan)', keys: ['hotel brown', 'shennong', 'hayashi', 'tainan'], lat: 22.9985, lon: 120.2070, city: 'Tainan' }
     ];
+
+    const MRT_LINE_META = {
+      BR: { name: 'Brown Line (BR)', color: '#C48C31' },
+      R:  { name: 'Red Line (R)', color: '#E3002C' },
+      G:  { name: 'Green Line (G)', color: '#008659' },
+      O:  { name: 'Yellow / Orange Line (O)', color: '#E5A100' },
+      BL: { name: 'Blue Line (BL)', color: '#0070BD' },
+      A:  { name: 'Purple Airport MRT (A)', color: '#8246AF' }
+    };
+
+    const TAIPEI_MRT_STATIONS = [
+      { name: 'Xingtian Temple', lines: ['O'], lat: 25.0589, lon: 121.5333 },
+      { name: 'Zhongshan Elementary', lines: ['O'], lat: 25.0626, lon: 121.5266 },
+      { name: 'Songjiang Nanjing', lines: ['G', 'O'], lat: 25.0520, lon: 121.5331 },
+      { name: 'Zhongshan Jr. High', lines: ['BR'], lat: 25.0608, lon: 121.5442 },
+      { name: 'Songshan Airport', lines: ['BR'], lat: 25.0631, lon: 121.5519 },
+      { name: 'Nanjing Fuxing', lines: ['G', 'BR'], lat: 25.0523, lon: 121.5440 },
+      { name: 'Zhongshan', lines: ['R', 'G'], lat: 25.0527, lon: 121.5204 },
+      { name: 'Taipei Main Station', lines: ['R', 'BL'], lat: 25.0478, lon: 121.5170 },
+      { name: 'Dongmen', lines: ['R', 'O'], lat: 25.0338, lon: 121.5287 },
+      { name: 'Daan Park', lines: ['R'], lat: 25.0334, lon: 121.5356 },
+      { name: 'Taipei 101 / WTC', lines: ['R'], lat: 25.0331, lon: 121.5633 },
+      { name: 'Taipei City Hall', lines: ['BL'], lat: 25.0412, lon: 121.5652 },
+      { name: 'Zhongxiao Fuxing', lines: ['BL', 'BR'], lat: 25.0416, lon: 121.5437 },
+      { name: 'Daan', lines: ['R', 'BR'], lat: 25.0330, lon: 121.5435 },
+      { name: 'Ximen', lines: ['BL', 'G'], lat: 25.0421, lon: 121.5082 },
+      { name: 'Songshan', lines: ['G'], lat: 25.0501, lon: 121.5776 },
+      { name: 'Xinbeitou', lines: ['R'], lat: 25.1370, lon: 121.5025 },
+      { name: 'Zhongxiao Xinsheng', lines: ['BL', 'O'], lat: 25.0423, lon: 121.5330 },
+      { name: 'Tamsui', lines: ['R'], lat: 25.1677, lon: 121.4455 },
+      { name: 'Jiantan', lines: ['R'], lat: 25.0849, lon: 121.5250 },
+      { name: 'Shilin', lines: ['R'], lat: 25.0935, lon: 121.5262 },
+      { name: 'Beitou', lines: ['R'], lat: 25.1319, lon: 121.4986 },
+      { name: 'Airport T1 / T2', lines: ['A'], lat: 25.0797, lon: 121.2342 }
+    ];
+
+    function nearestMrtStations(lat, lon, count = 3) {
+      return TAIPEI_MRT_STATIONS
+        .map(s => ({ station: s, distKm: haversineKm(lat, lon, s.lat, s.lon) }))
+        .sort((a, b) => a.distKm - b.distKm)
+        .slice(0, count);
+    }
+
+    function buildMrtDetails(origin, destAnchor) {
+      const origCandidates = nearestMrtStations(origin.lat, origin.lon, 3);
+      const destCandidates = nearestMrtStations(destAnchor.lat, destAnchor.lon, 3);
+      let bestPair = null;
+      let bestScore = Infinity;
+
+      for (const o of origCandidates) {
+        const walkOrig = Math.max(2, Math.round(o.distKm * 1.25 * 13.3));
+        for (const d of destCandidates) {
+          if (o.station.name === d.station.name) continue;
+          const walkDest = Math.max(2, Math.round(d.distKm * 1.25 * 13.3));
+          const shared = o.station.lines.find(l => d.station.lines.includes(l));
+          const rideKm = haversineKm(o.station.lat, o.station.lon, d.station.lat, d.station.lon);
+          const transferPenalty = shared ? 0 : 10;
+          const score = walkOrig + walkDest + (rideKm * 2.2) + transferPenalty;
+          if (score < bestScore) {
+            bestScore = score;
+            bestPair = { o, d, walkOrig, walkDest, shared };
+          }
+        }
+      }
+
+      if (!bestPair) {
+        const o = origCandidates[0];
+        const d = destCandidates[0];
+        const shared = o.station.lines.find(l => d.station.lines.includes(l));
+        bestPair = {
+          o,
+          d,
+          walkOrig: Math.max(2, Math.round(o.distKm * 1.25 * 13.3)),
+          walkDest: Math.max(2, Math.round(d.distKm * 1.25 * 13.3)),
+          shared
+        };
+      }
+
+      const lineCodes = bestPair.shared ? [bestPair.shared] : [bestPair.o.station.lines[0], bestPair.d.station.lines[0]];
+      const mrtLines = lineCodes.map(c => MRT_LINE_META[c]).filter(Boolean);
+      return {
+        origStn: bestPair.o.station.name,
+        destStn: bestPair.d.station.name,
+        walkFromOriginMin: bestPair.walkOrig,
+        walkToDestMin: bestPair.walkDest,
+        mrtLines
+      };
+    }
 
     function haversineKm(lat1, lon1, lat2, lon2) {
       const toRad = d => d * Math.PI / 180;
@@ -2147,7 +2298,7 @@
     function inferDestinationAnchor(act, dayDate) {
       const matched = inferDestinationAnchorStrict(act);
       if (matched) return matched;
-      return dayDate >= '2026-12-21' ? TAIWAN_GEO_ANCHORS[11] : TAIWAN_GEO_ANCHORS[1];
+      return dayDate >= '2026-12-21' ? TAIWAN_GEO_ANCHORS.find(a => a.name === 'Hotel Brown (Tainan)') : TAIWAN_GEO_ANCHORS.find(a => a.name === 'HUB Hotel-Songshan Airport');
     }
 
     function getActivityFallbackOrigin(dayDate, targetActId) {
@@ -2199,7 +2350,7 @@
           }
         }
       } catch (_) {}
-      const fallbackAnchor = dayDate >= '2026-12-21' ? TAIWAN_GEO_ANCHORS[11] : TAIWAN_GEO_ANCHORS[0];
+      const fallbackAnchor = dayDate >= '2026-12-21' ? TAIWAN_GEO_ANCHORS.find(a => a.name === 'Hotel Brown (Tainan)') : TAIWAN_GEO_ANCHORS.find(a => a.name === 'HUB Hotel-Songshan Airport');
       return {
         lat: fallbackAnchor.lat,
         lon: fallbackAnchor.lon,
@@ -2253,8 +2404,8 @@
 
       const destAnchor = inferDestinationAnchor(act, dayDate);
       const origin = originInfo || {
-        lat: (isTainan ? TAIWAN_GEO_ANCHORS[11] : TAIWAN_GEO_ANCHORS[0]).lat,
-        lon: (isTainan ? TAIWAN_GEO_ANCHORS[11] : TAIWAN_GEO_ANCHORS[0]).lon,
+        lat: (isTainan ? TAIWAN_GEO_ANCHORS.find(a => a.name === 'Hotel Brown (Tainan)') : TAIWAN_GEO_ANCHORS.find(a => a.name === 'HUB Hotel-Songshan Airport')).lat,
+        lon: (isTainan ? TAIWAN_GEO_ANCHORS.find(a => a.name === 'Hotel Brown (Tainan)') : TAIWAN_GEO_ANCHORS.find(a => a.name === 'HUB Hotel-Songshan Airport')).lon,
         label: isTainan ? 'Hotel Brown (Tainan)' : 'HUB Hotel-Songshan Airport',
         isGps: false
       };
@@ -2262,13 +2413,14 @@
       const usableKm = (origin.isGps && rawKm > 450) ? null : Math.max(0.8, rawKm);
       const distLabel = usableKm !== null ? `${usableKm.toFixed(1)} km` : '';
 
-      const fromAirport = /taoyuan|tpe|airport/i.test(origin.label || '');
-      const toAirport = /\b(taoyuan|tpe|airport)\b/i.test(txt) && !fromAirport;
-      let bestMode, bestDur, bestFare, bestSteps;
+      const fromAirport = /\b(taoyuan|tpe)\b/i.test(origin.label || '');
+      const toAirport = /\b(taoyuan|tpe|taoyuan airport)\b/i.test(txt) && !fromAirport;
+      let bestMode, bestDur, bestFare, bestSteps, bestMrtLines = null, bestWalkMin = null;
       let fastMode, fastDur, fastFare, fastSteps;
-      let cheapMode, cheapDur, cheapFare, cheapSteps;
+      let cheapMode, cheapDur, cheapFare, cheapSteps, cheapMrtLines = null, cheapWalkMin = null;
+      const mrtInfo = !isTainan ? buildMrtDetails(origin, destAnchor) : null;
 
-      if (/\b(hsr|high speed)\b/i.test(txt) || (usableKm && usableKm > 80)) {
+      if ((usableKm && usableKm > 60) || (usableKm === null && /\b(hsr|high speed|tainan|kaohsiung|chiayi|alishan)\b/i.test(txt))) {
         bestMode = 'HSR Express + MRT / Shuttle';
         bestDur = usableKm ? Math.max(45, Math.round(usableKm * 0.48 + 20)) : 105;
         bestFare = 'NT$1,350–1,400';
@@ -2299,7 +2451,9 @@
           bestMode = 'Airport MRT Express + Uber/Taxi';
           bestDur = 50;
           bestFare = 'NT$320–380';
-          bestSteps = `From ${origin.label}, take Purple Express MRT to Taipei Main (35 min) → short Uber/Taxi to ${destAnchor.name}.`;
+          bestMrtLines = [MRT_LINE_META.A];
+          bestWalkMin = fromAirport ? 4 : (mrtInfo ? mrtInfo.walkFromOriginMin : 4);
+          bestSteps = `From ${origin.label}, take Purple Express MRT (A) to Taipei Main (35 min) → short Uber/Taxi to ${destAnchor.name}.`;
           fastMode = 'Uber / Airport Taxi (Direct)';
           fastDur = isPeak ? 52 : 42;
           fastFare = 'NT$1,150–1,350';
@@ -2307,7 +2461,9 @@
           cheapMode = 'Airport MRT + Taipei MRT/Bus';
           cheapDur = 65;
           cheapFare = 'NT$180–200';
-          cheapSteps = `Ride Purple Express MRT to Taipei Main, then transfer to Taipei MRT or city bus to ${destAnchor.name}.`;
+          cheapMrtLines = [MRT_LINE_META.A, ...(mrtInfo ? mrtInfo.mrtLines.slice(-1) : [MRT_LINE_META.R])];
+          cheapWalkMin = fromAirport ? 4 : (mrtInfo ? mrtInfo.walkFromOriginMin : 4);
+          cheapSteps = `Ride Purple Express MRT (A) to Taipei Main, then transfer to ${cheapMrtLines[1] ? cheapMrtLines[1].name : 'Taipei MRT'} toward ${destAnchor.name}.`;
         }
       } else if (isLateNight) {
         const km = usableKm || 5;
@@ -2337,13 +2493,92 @@
         cheapDur = Math.max(16, Math.round(km * 4 + 10));
         cheapFare = 'NT$10–18';
         cheapSteps = `Tap EasyCard on Tainan City Bus or ride YouBike 2.0 from ${origin.label} to ${destAnchor.name}.`;
+      } else if (
+        /yangmingshan|xiaoyoukeng|qingtiangang/i.test(origin.label || '') &&
+        destAnchor.city === 'Yangmingshan'
+      ) {
+        bestMode = 'Yangmingshan Bus 108 (Loop)';
+        bestDur = 15;
+        bestFare = 'NT$15';
+        bestSteps = `Board Bus 108 one-way mountain loop from ${origin.label} directly to ${destAnchor.name}.`;
+        fastMode = 'Uber / Taxi (Direct)';
+        fastDur = 10;
+        fastFare = 'NT$150–180';
+        fastSteps = `Direct 10-min mountain road ride from ${origin.label} to ${destAnchor.name} (split 3 ways).`;
+        cheapMode = 'Bus 108 (EasyCard)';
+        cheapDur = 15;
+        cheapFare = 'NT$15';
+        cheapSteps = `Tap EasyCard on Bus 108 from ${origin.label} to ${destAnchor.name}.`;
+      } else if (
+        /yangmingshan|xiaoyoukeng|qingtiangang/i.test(origin.label || '')
+      ) {
+        const km = usableKm || 8;
+        bestMode = 'Mountain Bus 230 / S9 (Direct)';
+        bestDur = Math.max(22, Math.round(km * 3.2 + 8));
+        bestFare = 'NT$15–30';
+        bestSteps = `From ${origin.label}, catch Bus 230, S9, or 1717 down the mountain toward ${destAnchor.name} (no long walk to MRT).`;
+        fastMode = 'Uber / Taxi (Direct)';
+        fastDur = Math.max(15, Math.round(km * 2.2 + 5));
+        fastFare = `NT$${Math.round(120 + km * 26)}`;
+        fastSteps = `Direct downhill ride from ${origin.label} to ${destAnchor.name} (split 3 ways).`;
+        cheapMode = 'Bus 230 / S9 (EasyCard)';
+        cheapDur = bestDur;
+        cheapFare = 'NT$15';
+        cheapSteps = `Tap EasyCard on mountain bus down from ${origin.label} to ${destAnchor.name}.`;
+      } else if (destAnchor.city === 'Keelung' || destAnchor.name === 'Jiufen' || destAnchor.name === 'Shifen' || destAnchor.city === 'Yangmingshan') {
+        const km = usableKm || 15;
+        const isKeelung = destAnchor.city === 'Keelung';
+        const isYms = destAnchor.city === 'Yangmingshan';
+        if (isYms) {
+          bestMode = 'Bus 1717 Direct (or Red Line + Bus 108)';
+          bestDur = Math.max(35, Math.round(km * 2.4 + 10));
+          bestFare = 'NT$30–60';
+          bestMrtLines = [MRT_LINE_META.R];
+          bestWalkMin = mrtInfo ? Math.min(12, mrtInfo.walkFromOriginMin) : 6;
+          bestSteps = `From ${origin.label}, take Red Line (R) to Jiantan (Bus R5/260 + 108) or catch Royal Bus 1717 direct to ${destAnchor.name}.`;
+        } else {
+          bestMode = isKeelung ? 'TRA Local Train / Highway Bus' : 'MRT + Direct Scenic Bus';
+          bestDur = Math.max(35, Math.round(km * 1.9 + 12));
+          bestFare = isKeelung ? 'NT$41–60' : 'NT$30–95';
+          bestSteps = isKeelung
+            ? `From ${origin.label}, take TRA train from Taipei Main/Songshan or Bus 1579/1813 to ${destAnchor.name}.`
+            : `From ${origin.label}, ride MRT to transfer hub then catch direct scenic bus to ${destAnchor.name}.`;
+        }
+        fastMode = 'Uber / Taxi (Direct)';
+        fastDur = Math.max(22, Math.round(km * 1.6 + 8));
+        fastFare = `NT$${Math.round(150 + km * 28)}`;
+        fastSteps = `Direct door-to-door ride from ${origin.label} to ${destAnchor.name} (split 3 ways).`;
+        cheapMode = 'City / Intercity Bus (EasyCard)';
+        cheapDur = bestDur + 12;
+        cheapFare = 'NT$15–60';
+        cheapSteps = `Tap EasyCard on local/intercity bus from ${origin.label} toward ${destAnchor.name}.`;
+      } else if (mrtInfo && mrtInfo.walkFromOriginMin > 25) {
+        const km = usableKm || 6;
+        bestMode = 'City Bus + Taipei MRT';
+        bestDur = Math.max(20, Math.round(km * 2.8 + 10));
+        bestFare = 'NT$30–40';
+        bestMrtLines = mrtInfo.mrtLines;
+        bestSteps = `Too far to walk to MRT (~${mrtInfo.walkFromOriginMin} min); take a short bus/YouBike from ${origin.label} to ${mrtInfo.origStn}, then ${mrtInfo.mrtLines.map(l => l.name).join(' → ')} to ${mrtInfo.destStn}.`;
+        fastMode = 'Uber / Taxi (Direct)';
+        fastDur = Math.max(10, Math.round(km * (isPeak ? 2.8 : 2.1) + 5));
+        fastFare = `NT$${Math.round(85 + km * 26)}`;
+        fastSteps = `Direct door-to-door pickup from ${origin.label} to ${destAnchor.name} (split 3 ways).`;
+        cheapMode = 'City Bus (EasyCard)';
+        cheapDur = Math.max(22, Math.round(km * 3.5 + 12));
+        cheapFare = 'NT$15';
+        cheapSteps = `Tap EasyCard on Taipei City Bus from ${origin.label} to ${destAnchor.name}.`;
       } else {
         const km = usableKm || 5;
         const mrtFare = km <= 5 ? 20 : (km <= 10 ? 25 : (km <= 15 ? 35 : 45));
         bestMode = 'Taipei MRT + Short Walk';
-        bestDur = Math.max(14, Math.round(km * 2.6 + 9));
+        bestWalkMin = mrtInfo ? mrtInfo.walkFromOriginMin : 4;
+        bestMrtLines = mrtInfo ? mrtInfo.mrtLines : [MRT_LINE_META.R];
+        const linePathText = bestMrtLines.map(l => l.name).join(' → ');
+        bestDur = Math.max(14, Math.round(km * 2.5 + bestWalkMin + (mrtInfo ? mrtInfo.walkToDestMin : 4)));
         bestFare = `NT$${mrtFare}`;
-        bestSteps = `From ${origin.label}, ride Taipei MRT (every 3–5 min) toward ${destAnchor.name} + short walk.`;
+        bestSteps = mrtInfo
+          ? `~${bestWalkMin} min walk from ${origin.label} to ${mrtInfo.origStn} → ride ${linePathText} to ${mrtInfo.destStn} → ~${mrtInfo.walkToDestMin} min walk to ${destAnchor.name}.`
+          : `~${bestWalkMin} min walk to MRT → ride Taipei MRT toward ${destAnchor.name}.`;
         fastMode = 'Uber / Taxi (Direct)';
         fastDur = Math.max(8, Math.round(km * (isPeak ? 3.0 : 2.1) + 5));
         fastFare = `NT$${Math.round(85 + km * 26)}`;
@@ -2376,7 +2611,9 @@
           eta: formatClockMinutes(baseMin + bestDur),
           duration: `${bestDur} min`,
           fare: bestFare,
-          steps: bestSteps
+          steps: bestSteps,
+          mrtLines: bestMrtLines,
+          walkFromOriginMin: bestWalkMin
         },
         fastest: {
           badge: 'Fastest',
@@ -2394,9 +2631,68 @@
           eta: formatClockMinutes(baseMin + cheapDur),
           duration: `${cheapDur} min`,
           fare: cheapFare,
-          steps: cheapSteps
+          steps: cheapSteps,
+          mrtLines: cheapMrtLines,
+          walkFromOriginMin: cheapWalkMin
         }
       };
+    }
+
+    async function generateActivityTransitDataSmart(act, dayDate, useCurrentTime, originInfo) {
+      const localRes = generateActivityTransitData(act, dayDate, useCurrentTime, originInfo);
+      const apiKey = typeof getGeminiKey === 'function' ? getGeminiKey() : '';
+      if (!apiKey) return localRes;
+      try {
+        const prompt = `You are a Taiwan local transit expert. Give 3 realistic transit options for 3 passengers in Taiwan:
+Origin: ${localRes.originLabel}
+Destination: ${localRes.destLabel} (Activity: ${act.title || ''}${act.notes ? ', Notes: ' + act.notes : ''})
+Departure time: ${localRes.etd}
+Distance: ${localRes.distLabel || 'unknown'}
+
+Return ONLY valid JSON with keys "best", "fastest", "cheapest". Each must have:
+- "mode": short mode title (e.g. "Taipei MRT Red Line + Walk" or "Bus 108 Loop")
+- "durationMin": integer minutes
+- "fare": string in NT$ (e.g. "NT$20")
+- "steps": concise 1-sentence step-by-step directions with real station/bus numbers and walking time
+- "walkFromOriginMin": integer or null (only if MRT)
+- "mrtLineCodes": array of line codes from ["BR","R","G","O","BL","A"] or []`;
+        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-4-hydrogen:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ role: 'user', parts: [{ text: prompt }] }],
+            generationConfig: { responseMimeType: 'application/json', temperature: 0.2 }
+          })
+        });
+        if (!resp.ok) return localRes;
+        const data = await resp.json();
+        const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!txt) return localRes;
+        const parsed = JSON.parse(txt);
+        const baseMin = parseClockMinutes(localRes.etd) ?? 540;
+        const buildOpt = (badge, o, fallbackOpt) => {
+          if (!o || !o.mode) return fallbackOpt;
+          const dur = Math.max(5, Number(o.durationMin) || parseInt(fallbackOpt.duration, 10) || 20);
+          const lines = Array.isArray(o.mrtLineCodes) ? o.mrtLineCodes.map(c => MRT_LINE_META[c]).filter(Boolean) : fallbackOpt.mrtLines;
+          return {
+            badge,
+            mode: String(o.mode),
+            etd: localRes.etd,
+            eta: formatClockMinutes(baseMin + dur),
+            duration: `${dur} min`,
+            fare: String(o.fare || fallbackOpt.fare),
+            steps: String(o.steps || fallbackOpt.steps),
+            mrtLines: lines && lines.length ? lines : null,
+            walkFromOriginMin: o.walkFromOriginMin ? Number(o.walkFromOriginMin) : null
+          };
+        };
+        const best = buildOpt('Best Overall', parsed.best, localRes.best);
+        const fastest = buildOpt('Fastest', parsed.fastest, localRes.fastest);
+        const cheapest = buildOpt('Most Cost-Effective', parsed.cheapest, localRes.cheapest);
+        return { ...localRes, eta: best.eta, best, fastest, cheapest };
+      } catch (_) {
+        return localRes;
+      }
     }
 
     function parseActTimes(act) {
@@ -2652,111 +2948,311 @@
       list.innerHTML = `<div class="bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/10 rounded-2xl overflow-hidden">${rowsHtml}</div>`;
     }
 
+    const transitUiState = {
+      expandedLegs: null,
+      routeDetailsOpen: new Set(),
+      otherOptsOpen: new Set(),
+      openMenuKey: null
+    };
+
+    function formatTransitTimeRange(etd, eta) {
+      const clean = (s) => String(s || '').replace(/\s*(AM|PM)\b/gi, '').trim();
+      return `${clean(etd)} <span class="text-[#52525B] dark:text-slate-400 font-normal">to</span> ${clean(eta)}`;
+    }
+
+    function formatTransitTimeSummary(etd, eta) {
+      const clean = (s) => String(s || '').replace(/\s*(AM|PM)\b/gi, '').trim();
+      return `${clean(etd)} to ${clean(eta)}`;
+    }
+
+    function getTransitTagStyle(opt) {
+      const b = String((opt && opt.badge) || '').toLowerCase();
+      if (b.includes('fastest') || opt.type === 'fastest') {
+        return { cls: 'bg-orange-500/15 text-orange-800 dark:text-orange-300', icon: 'zap' };
+      }
+      if (b.includes('freq')) {
+        return { cls: 'bg-[#007AFF]/15 text-[#0056B3] dark:text-sky-300', icon: 'clock' };
+      }
+      if (b.includes('plan')) {
+        return { cls: 'bg-purple-500/15 text-purple-800 dark:text-purple-300', icon: 'calendar-check' };
+      }
+      return { cls: 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300', icon: 'check-circle-2' };
+    }
+
     function renderTransit() {
-      const dayPills = [{ id: 'all', label: 'All Legs' }, ...state.transit.map(t => ({ id: t.date, label: t.dayLabel }))];
-      const uniquePills = [];
-      const seen = new Set();
-      dayPills.forEach(p => { if (!seen.has(p.id)) { seen.add(p.id); uniquePills.push(p); } });
+      // Subtitle & single-line live weather
+      const subEl = document.getElementById('transit-subtitle');
+      if (subEl) subEl.textContent = `${state.transit.length} leg${state.transit.length === 1 ? '' : 's'} · 3 passengers · fares in NT$`;
+      const wLineEl = document.getElementById('transit-weather-line');
+      if (wLineEl) {
+        const tpe = weatherState.byCity.taipei?.daily?.['2026-12-15'];
+        const tnn = weatherState.byCity.tainan?.daily?.['2026-12-21'];
+        if (tpe || tnn) {
+          const parts = [];
+          if (tpe) parts.push(`Taipei ${tpe.min}–${tpe.max}°C`);
+          if (tnn) parts.push(`Tainan ${tnn.min}–${tnn.max}°C`);
+          wLineEl.textContent = parts.join(' · ');
+          wLineEl.classList.remove('hidden');
+        } else {
+          wLineEl.classList.add('hidden');
+        }
+      }
 
-      document.getElementById('transit-day-pills').innerHTML = uniquePills.map(p => {
-        const active = state.transitDayFilter === p.id;
-        return `<button data-tday="${p.id}" class="px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap border transition-colors ${
-          active ? 'bg-[#1D1D1F] text-white border-[#1D1D1F]' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
-        }">${esc(p.label)}</button>`;
-      }).join('');
-
-      document.querySelectorAll('.tfilter-btn').forEach(btn => {
-        const active = btn.dataset.tfilter === state.transitTypeFilter;
-        btn.className = `tfilter-btn px-2.5 py-1 text-xs font-medium rounded-md transition-colors ${
-          active ? 'bg-white text-[#1D1D1F] shadow-sm font-semibold' : 'text-slate-600 hover:text-[#1D1D1F]'
-        }`;
+      // Plan-style horizontally scrollable day cards (All + each transit date with weekday, day number, weather icon)
+      const dayCards = [{ id: 'all', weekday: 'All', dayNum: String(state.transit.length), icon: '🚆' }];
+      const seenDates = new Set();
+      state.transit.forEach(t => {
+        if (seenDates.has(t.date)) return;
+        seenDates.add(t.date);
+        const dayObj = state.days.find(d => d.date === t.date);
+        const weekday = dayObj ? dayObj.weekday : ((t.dayLabel.match(/\(([^)]+)\)/) || [])[1] || '');
+        const dayNum = (t.dayLabel.match(/\d+/) || [''])[0];
+        const cKey = DATE_CITY_MAP[t.date];
+        const fc = weatherState.byCity[cKey]?.daily?.[t.date];
+        const wIcon = fc ? wmoInfo(fc.code).icon : '⛅';
+        dayCards.push({ id: t.date, weekday, dayNum, icon: wIcon });
       });
+
+      document.getElementById('transit-day-pills').innerHTML = dayCards.map(c => {
+        const active = state.transitDayFilter === c.id;
+        return `
+          <button data-tday="${c.id}" class="min-w-[66px] snap-start shrink-0 flex flex-col items-center justify-center py-2.5 px-2 rounded-2xl border transition-all ${
+            active
+              ? 'bg-[#1D1D1F] dark:bg-white text-white dark:text-[#1D1D1F] border-[#1D1D1F] dark:border-white shadow-sm'
+              : 'bg-white dark:bg-[#1C1C1E] text-[#1D1D1F] dark:text-white border-black/[0.08] dark:border-white/10 hover:border-black/20'
+          }">
+            <span class="text-[11px] font-medium ${active ? 'text-white/75 dark:text-[#1D1D1F]/70' : 'text-[#52525B] dark:text-slate-400'}">${esc(c.weekday)}</span>
+            <span class="text-[20px] font-bold leading-tight mt-0.5 tabular-nums">${esc(c.dayNum)}</span>
+            <span class="text-[13px] leading-none mt-1">${c.icon}</span>
+          </button>`;
+      }).join('');
 
       const legs = state.transit.filter(l => state.transitDayFilter === 'all' || l.date === state.transitDayFilter);
       const container = document.getElementById('transit-legs-container');
       if (!legs.length) {
-        container.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">No transit legs found for this date.</div>`;
+        container.innerHTML = `<div class="transit-card bg-white dark:bg-[#1C1C1E] rounded-2xl p-8 text-center text-[14px] text-[#52525B] dark:text-slate-300">No transit legs found for this date.</div>`;
         return;
       }
 
+      // Default expanded leg: nearest upcoming date
+      if (transitUiState.expandedLegs === null) {
+        const todayIso = new Date().toISOString().slice(0, 10);
+        const upcoming = state.transit.find(l => l.date >= todayIso) || state.transit[0];
+        transitUiState.expandedLegs = new Set(upcoming ? [upcoming.id] : []);
+      }
+
       container.innerHTML = legs.map(leg => {
-        const opts = leg.options.filter(o => state.transitTypeFilter === 'all' || o.type === state.transitTypeFilter);
-        if (!opts.length) return '';
-        return `
-          <div class="liquid-glass rounded-3xl p-4 sm:p-5">
-            <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
-              <div>
-                <span class="text-xs font-bold text-[#007AFF] uppercase tracking-wide">${esc(leg.dayLabel)}</span>
-                <h3 class="text-base font-bold text-[#1D1D1F] mt-0.5">${esc(leg.route)}</h3>
+        const opts = leg.options || [];
+        const isExpanded = transitUiState.expandedLegs.has(leg.id) || state.transitDayFilter !== 'all';
+        const chosenIdx = opts.findIndex(o => o.type === leg.preferred);
+        const hasChosen = chosenIdx !== -1;
+        const chosenOpt = hasChosen ? opts[chosenIdx] : null;
+        const otherOpts = hasChosen ? opts.filter((_, i) => i !== chosenIdx) : opts;
+        const legMenuOpen = transitUiState.openMenuKey === `leg:${leg.id}`;
+
+        // Format date label as "Tue, Dec 15"
+        const dayMatch = leg.dayLabel.match(/^(.+?)\s*\(([^)]+)\)$/);
+        const dateHeader = dayMatch ? `${dayMatch[2]}, ${dayMatch[1]}` : leg.dayLabel;
+
+        // Collapsed card view
+        if (!isExpanded) {
+          const summaryOpt = chosenOpt || opts[0];
+          return `
+          <div class="transit-card bg-white dark:bg-[#1C1C1E] rounded-2xl p-4">
+            <button type="button" data-toggle-leg="${leg.id}" class="w-full text-left transit-tap rounded-xl -m-1 p-1 transition-colors">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0 flex-1">
+                  <div class="text-[12px] font-medium text-[#007AFF]">${esc(dateHeader)}</div>
+                  <h3 class="text-[17px] font-medium text-[#1D1D1F] dark:text-white leading-snug mt-0.5">${esc(leg.route)}</h3>
+                </div>
+                <span class="w-11 h-11 -mr-2 -mt-2 flex items-center justify-center shrink-0 text-[#52525B] dark:text-slate-400">
+                  <i data-lucide="chevron-down" class="w-4 h-4 transit-chevron"></i>
+                </span>
               </div>
-              <div class="flex items-center gap-1.5 shrink-0">
-                <button data-add-topt-leg="${leg.id}" class="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold text-[#007AFF] bg-[#007AFF]/10 hover:bg-[#007AFF]/15 border border-[#007AFF]/25 rounded-lg">
-                  <i data-lucide="plus" class="w-3 h-3"></i>
-                  <span>Add Option</span>
+              ${summaryOpt ? `
+                <div class="mt-3 rounded-xl bg-[#007AFF]/[0.07] dark:bg-[#007AFF]/[0.14] px-3.5 py-2.5 flex items-center gap-2.5">
+                  <i data-lucide="check-circle-2" class="w-4 h-4 text-[#007AFF] shrink-0"></i>
+                  <div class="min-w-0 flex-1">
+                    <div class="text-[14px] font-medium text-[#1D1D1F] dark:text-white leading-snug">${esc(summaryOpt.mode)}</div>
+                    <div class="text-[13px] text-[#52525B] dark:text-slate-300 mt-0.5 tabular-nums">${esc(formatTransitTimeSummary(summaryOpt.etd, summaryOpt.eta))} · ${esc(summaryOpt.fare)} · ${opts.length} option${opts.length === 1 ? '' : 's'}</div>
+                  </div>
+                </div>
+              ` : ''}
+            </button>
+          </div>`;
+        }
+
+        const routeKey = leg.id;
+        const routeOpen = transitUiState.routeDetailsOpen.has(routeKey);
+        const othersOpen = !hasChosen || transitUiState.otherOptsOpen.has(leg.id);
+
+        const renderOptionCard = (opt, realIdx, isChosen) => {
+          const tag = getTransitTagStyle(opt);
+          const optMenuKey = `opt:${leg.id}:${realIdx}`;
+          const optMenuOpen = transitUiState.openMenuKey === optMenuKey;
+
+          if (isChosen) {
+            return `
+            <div class="relative rounded-2xl bg-[#007AFF]/[0.07] dark:bg-[#007AFF]/[0.13] border border-[#007AFF]/35 p-3.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[12px] font-medium bg-[#1D1D1F] dark:bg-white text-white dark:text-[#1D1D1F]">
+                    <i data-lucide="check" class="w-3 h-3"></i>
+                    <span>Chosen</span>
+                  </span>
+                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[12px] font-medium ${tag.cls}">
+                    <i data-lucide="${tag.icon}" class="w-3 h-3"></i>
+                    <span>${esc(opt.badge)}</span>
+                  </span>
+                </div>
+                <div class="relative shrink-0">
+                  <button type="button" data-toggle-tmenu="${optMenuKey}" aria-label="Option actions" class="w-11 h-11 -mr-2 -my-2 flex items-center justify-center rounded-full text-[#52525B] dark:text-slate-300 transit-tap">
+                    <i data-lucide="more-horizontal" class="w-4 h-4"></i>
+                  </button>
+                  ${optMenuOpen ? `
+                    <div class="absolute right-0 top-9 w-44 bg-white dark:bg-[#2C2C2E] border border-black/[0.1] dark:border-white/15 rounded-xl shadow-xl p-1 z-30">
+                      <button type="button" data-edit-topt-leg="${leg.id}" data-edit-topt-idx="${realIdx}" class="w-full min-h-[44px] px-3 py-2 rounded-lg text-left text-[14px] font-medium text-[#1D1D1F] dark:text-white flex items-center gap-2 hover:bg-slate-100 dark:hover:bg-white/10">
+                        <i data-lucide="pencil" class="w-4 h-4 text-[#52525B] dark:text-slate-300"></i>
+                        <span>Edit option</span>
+                      </button>
+                      <button type="button" data-del-topt-leg="${leg.id}" data-del-topt-idx="${realIdx}" class="w-full min-h-[44px] px-3 py-2 rounded-lg text-left text-[14px] font-medium text-rose-600 dark:text-rose-400 flex items-center gap-2 hover:bg-rose-50 dark:hover:bg-rose-500/10">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        <span>Delete option</span>
+                      </button>
+                    </div>
+                  ` : ''}
+                </div>
+              </div>
+
+              <div class="text-[15px] font-medium text-[#1D1D1F] dark:text-white mt-2.5 leading-snug">${esc(opt.mode)}</div>
+
+              <div class="flex items-baseline justify-between gap-2 mt-2">
+                <div class="text-[20px] font-semibold text-[#1D1D1F] dark:text-white tabular-nums tracking-tight">${formatTransitTimeRange(opt.etd, opt.eta)}</div>
+                <div class="text-[13px] text-[#52525B] dark:text-slate-300 tabular-nums shrink-0">${esc(opt.duration)}</div>
+              </div>
+              <div class="text-[14px] text-[#52525B] dark:text-slate-300 mt-1 tabular-nums">${esc(opt.fare)}</div>
+
+              <div class="mt-2.5 pt-2 border-t border-[#007AFF]/15">
+                <button type="button" data-toggle-troute="${routeKey}" class="w-full min-h-[44px] -my-1 flex items-center justify-between text-[14px] font-medium text-[#007AFF] transit-tap rounded-lg px-1">
+                  <span>Route details</span>
+                  <i data-lucide="chevron-down" class="w-4 h-4 transit-chevron ${routeOpen ? 'open' : ''}"></i>
                 </button>
-                <button data-del-leg="${leg.id}" class="p-1.5 text-[#AAAAAA] hover:text-rose-600 hover:bg-rose-50 rounded-lg" title="Remove entire transit leg">
-                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                ${routeOpen ? `
+                  <div class="pt-2 pb-1 space-y-1.5 px-1">
+                    <p class="text-[14px] text-[#1D1D1F] dark:text-slate-200 leading-relaxed">${esc(opt.steps)}</p>
+                    ${opt.notes ? `<p class="text-[14px] text-[#52525B] dark:text-slate-400 leading-relaxed">${esc(opt.notes)}</p>` : ''}
+                  </div>
+                ` : ''}
+              </div>
+            </div>`;
+          }
+
+          // Compact card for other options
+          return `
+          <div class="relative transit-card bg-slate-50/70 dark:bg-white/[0.04] rounded-xl p-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[12px] font-medium ${tag.cls}">
+                <i data-lucide="${tag.icon}" class="w-3 h-3"></i>
+                <span>${esc(opt.badge)}</span>
+              </span>
+              <div class="relative shrink-0">
+                <button type="button" data-toggle-tmenu="${optMenuKey}" aria-label="Option actions" class="w-11 h-11 -mr-2 -my-2 flex items-center justify-center rounded-full text-[#52525B] dark:text-slate-300 transit-tap">
+                  <i data-lucide="more-horizontal" class="w-4 h-4"></i>
                 </button>
+                ${optMenuOpen ? `
+                  <div class="absolute right-0 top-9 w-44 bg-white dark:bg-[#2C2C2E] border border-black/[0.1] dark:border-white/15 rounded-xl shadow-xl p-1 z-30">
+                    <button type="button" data-edit-topt-leg="${leg.id}" data-edit-topt-idx="${realIdx}" class="w-full min-h-[44px] px-3 py-2 rounded-lg text-left text-[14px] font-medium text-[#1D1D1F] dark:text-white flex items-center gap-2 hover:bg-slate-100 dark:hover:bg-white/10">
+                      <i data-lucide="pencil" class="w-4 h-4 text-[#52525B] dark:text-slate-300"></i>
+                      <span>Edit option</span>
+                    </button>
+                    <button type="button" data-del-topt-leg="${leg.id}" data-del-topt-idx="${realIdx}" class="w-full min-h-[44px] px-3 py-2 rounded-lg text-left text-[14px] font-medium text-rose-600 dark:text-rose-400 flex items-center gap-2 hover:bg-rose-50 dark:hover:bg-rose-500/10">
+                      <i data-lucide="trash-2" class="w-4 h-4"></i>
+                      <span>Delete option</span>
+                    </button>
+                  </div>
+                ` : ''}
               </div>
             </div>
-            <div class="grid grid-cols-1 ${opts.length > 1 ? 'md:grid-cols-2' : ''} gap-3.5 mt-4">
-              ${opts.map(opt => {
-                const isPref = leg.preferred === opt.type;
-                const isFast = opt.type === 'fastest';
-                return `
-                  <div class="rounded-xl border p-4 flex flex-col justify-between transition-all ${
-                    isPref ? 'border-[#007AFF] bg-[#007AFF]/8 ring-1 ring-[#007AFF]/25' : 'border-slate-200 bg-slate-50/50'
-                  }">
-                    <div>
-                      <div class="flex items-center justify-between gap-2">
-                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${
-                          isFast ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'
-                        }">${esc(opt.badge)}</span>
-                        <div class="flex items-center gap-1">
-                          <button data-edit-topt-leg="${leg.id}" data-edit-topt-idx="${leg.options.indexOf(opt)}" class="p-1 text-[#AAAAAA] hover:text-slate-700 hover:bg-slate-200/70 rounded-md" title="Edit option">
-                            <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                          </button>
-                          <button data-del-topt-leg="${leg.id}" data-del-topt-idx="${leg.options.indexOf(opt)}" class="p-1 text-[#AAAAAA] hover:text-rose-600 hover:bg-rose-50 rounded-md" title="Remove option">
-                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                          </button>
-                          <button data-pref-leg="${leg.id}" data-pref-type="${opt.type}" class="text-[11px] font-semibold px-2 py-0.5 rounded-md border transition-colors ${
-                            isPref ? 'bg-[#007AFF] text-white border-[#007AFF]' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'
-                          }">
-                            ${isPref ? '✓ Chosen' : 'Choose'}
-                          </button>
-                        </div>
-                      </div>
-                      <div class="text-sm font-bold text-[#1D1D1F] mt-2.5">${esc(opt.mode)}</div>
 
-                      <!-- ETD -> ETA Banner -->
-                      <div class="mt-3 bg-white rounded-lg border border-slate-200 p-2.5 flex items-center justify-between gap-2">
-                        <div>
-                          <div class="text-[10px] font-semibold uppercase text-[#AAAAAA]">ETD</div>
-                          <div class="text-sm font-bold text-[#1D1D1F] tabular-nums">${esc(opt.etd)}</div>
-                        </div>
-                        <div class="flex-1 flex flex-col items-center px-2">
-                          <span class="text-[11px] font-semibold text-[#007AFF] tabular-nums">${esc(opt.duration)}</span>
-                          <div class="w-full h-px bg-slate-300 my-1"></div>
-                        </div>
-                        <div class="text-right">
-                          <div class="text-[10px] font-semibold uppercase text-[#AAAAAA]">ETA</div>
-                          <div class="text-sm font-bold text-[#1D1D1F] tabular-nums">${esc(opt.eta)}</div>
-                        </div>
-                      </div>
+            <div class="text-[15px] font-medium text-[#1D1D1F] dark:text-white mt-2 leading-snug">${esc(opt.mode)}</div>
+            <div class="flex items-baseline justify-between gap-2 mt-1.5">
+              <div class="text-[15px] font-medium text-[#1D1D1F] dark:text-white tabular-nums">${formatTransitTimeRange(opt.etd, opt.eta)}</div>
+              <div class="text-[13px] text-[#52525B] dark:text-slate-300 tabular-nums shrink-0">${esc(opt.duration)} · ${esc(opt.fare)}</div>
+            </div>
+            ${opt.notes || opt.steps ? `<p class="text-[14px] text-[#52525B] dark:text-slate-400 mt-1.5 leading-relaxed">${esc(opt.notes || opt.steps)}</p>` : ''}
 
-                      <div class="mt-2.5 text-xs text-slate-700 leading-relaxed"><span class="font-semibold">Route:</span> ${esc(opt.steps)}</div>
-                      ${opt.notes ? `<div class="mt-1.5 text-xs text-slate-500 leading-relaxed">${esc(opt.notes)}</div>` : ''}
-                    </div>
-                    <div class="mt-3 pt-2.5 border-t border-slate-200/70 flex items-center justify-between text-xs">
-                      <span class="text-slate-500 font-medium">Estimated Fare</span>
-                      <span class="font-bold text-[#1D1D1F] tabular-nums">${esc(opt.fare)}</span>
-                    </div>
-                  </div>
-                `;
-              }).join('')}
+            <div class="mt-3">
+              <button type="button" data-pref-leg="${leg.id}" data-pref-type="${esc(opt.type)}" class="w-full min-h-[44px] rounded-xl bg-white dark:bg-[#1C1C1E] border border-[#007AFF]/40 text-[#007AFF] text-[14px] font-medium hover:bg-[#007AFF]/10 transit-tap transition-colors">
+                Choose
+              </button>
+            </div>
+          </div>`;
+        };
+
+        return `
+        <div class="transit-card bg-white dark:bg-[#1C1C1E] rounded-2xl p-4">
+          <!-- Leg Card Header -->
+          <div class="flex items-start justify-between gap-2">
+            <button type="button" data-toggle-leg="${leg.id}" class="min-w-0 flex-1 text-left transit-tap rounded-xl -m-1 p-1 transition-colors">
+              <div class="text-[12px] font-medium text-[#007AFF]">${esc(dateHeader)}</div>
+              <h3 class="text-[17px] font-medium text-[#1D1D1F] dark:text-white leading-snug mt-0.5">${esc(leg.route)}</h3>
+            </button>
+            <div class="flex items-center shrink-0 relative">
+              ${state.transitDayFilter === 'all' ? `
+                <button type="button" data-toggle-leg="${leg.id}" aria-label="Collapse leg" class="w-11 h-11 -my-2 flex items-center justify-center rounded-full text-[#52525B] dark:text-slate-400 transit-tap">
+                  <i data-lucide="chevron-down" class="w-4 h-4 transit-chevron open"></i>
+                </button>
+              ` : ''}
+              <button type="button" data-toggle-tmenu="leg:${leg.id}" aria-label="Leg actions" class="w-11 h-11 -mr-2 -my-2 flex items-center justify-center rounded-full text-[#52525B] dark:text-slate-300 transit-tap">
+                <i data-lucide="more-horizontal" class="w-4 h-4"></i>
+              </button>
+              ${legMenuOpen ? `
+                <div class="absolute right-0 top-9 w-44 bg-white dark:bg-[#2C2C2E] border border-black/[0.1] dark:border-white/15 rounded-xl shadow-xl p-1 z-30">
+                  <button type="button" data-add-topt-leg="${leg.id}" class="w-full min-h-[44px] px-3 py-2 rounded-lg text-left text-[14px] font-medium text-[#1D1D1F] dark:text-white flex items-center gap-2 hover:bg-slate-100 dark:hover:bg-white/10">
+                    <i data-lucide="plus" class="w-4 h-4 text-[#007AFF]"></i>
+                    <span>Add option</span>
+                  </button>
+                  <button type="button" data-del-leg="${leg.id}" class="w-full min-h-[44px] px-3 py-2 rounded-lg text-left text-[14px] font-medium text-rose-600 dark:text-rose-400 flex items-center gap-2 hover:bg-rose-50 dark:hover:bg-rose-500/10">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    <span>Delete leg</span>
+                  </button>
+                </div>
+              ` : ''}
             </div>
           </div>
-        `;
+
+          <!-- Chosen Option or Prompt -->
+          <div class="mt-3 space-y-2.5">
+            ${chosenOpt ? renderOptionCard(chosenOpt, chosenIdx, true) : `
+              <div class="rounded-xl bg-amber-500/10 border border-amber-500/30 px-3.5 py-2.5 text-[14px] font-medium text-amber-800 dark:text-amber-300">
+                Choose an option
+              </div>
+            `}
+
+            ${otherOpts.length > 0 ? (hasChosen ? `
+              <div>
+                <button type="button" data-toggle-tothers="${leg.id}" class="w-full min-h-[44px] px-2 flex items-center justify-between text-[14px] font-medium text-[#1D1D1F] dark:text-slate-200 transit-tap rounded-xl">
+                  <span>${otherOpts.length} other option${otherOpts.length === 1 ? '' : 's'}</span>
+                  <i data-lucide="chevron-down" class="w-4 h-4 text-[#52525B] dark:text-slate-400 transit-chevron ${othersOpen ? 'open' : ''}"></i>
+                </button>
+                ${othersOpen ? `
+                  <div class="mt-2 space-y-2.5">
+                    ${otherOpts.map(o => renderOptionCard(o, opts.indexOf(o), false)).join('')}
+                  </div>
+                ` : ''}
+              </div>
+            ` : `
+              <div class="space-y-2.5">
+                ${otherOpts.map(o => renderOptionCard(o, opts.indexOf(o), false)).join('')}
+              </div>
+            `) : ''}
+
+            <button type="button" data-add-topt-leg="${leg.id}" class="w-full min-h-[44px] rounded-xl border border-dashed border-black/20 dark:border-white/25 text-[14px] font-medium text-[#007AFF] hover:bg-[#007AFF]/[0.05] transit-tap transition-colors flex items-center justify-center gap-1.5">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>Add option</span>
+            </button>
+          </div>
+        </div>`;
       }).join('');
     }
 
@@ -3213,9 +3709,42 @@
         return;
       }
 
-      const tfilterBtn = e.target.closest('.tfilter-btn');
-      if (tfilterBtn) {
-        state.transitTypeFilter = tfilterBtn.dataset.tfilter;
+      const toggleLegBtn = e.target.closest('[data-toggle-leg]');
+      if (toggleLegBtn) {
+        const lid = toggleLegBtn.dataset.toggleLeg;
+        if (!transitUiState.expandedLegs) transitUiState.expandedLegs = new Set();
+        if (transitUiState.expandedLegs.has(lid)) transitUiState.expandedLegs.delete(lid);
+        else transitUiState.expandedLegs.add(lid);
+        transitUiState.openMenuKey = null;
+        renderTransit();
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
+
+      const toggleTMenu = e.target.closest('[data-toggle-tmenu]');
+      if (toggleTMenu) {
+        const mk = toggleTMenu.dataset.toggleTmenu;
+        transitUiState.openMenuKey = transitUiState.openMenuKey === mk ? null : mk;
+        renderTransit();
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
+
+      const toggleTRoute = e.target.closest('[data-toggle-troute]');
+      if (toggleTRoute) {
+        const rk = toggleTRoute.dataset.toggleTroute;
+        if (transitUiState.routeDetailsOpen.has(rk)) transitUiState.routeDetailsOpen.delete(rk);
+        else transitUiState.routeDetailsOpen.add(rk);
+        renderTransit();
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
+
+      const toggleTOthers = e.target.closest('[data-toggle-tothers]');
+      if (toggleTOthers) {
+        const ok = toggleTOthers.dataset.toggleTothers;
+        if (transitUiState.otherOptsOpen.has(ok)) transitUiState.otherOptsOpen.delete(ok);
+        else transitUiState.otherOptsOpen.add(ok);
         renderTransit();
         if (window.lucide) lucide.createIcons();
         return;
@@ -3285,51 +3814,28 @@
 
       const delToptBtn = e.target.closest('[data-del-topt-leg]');
       if (delToptBtn) {
-        const legIdx = state.transit.findIndex(l => l.id === delToptBtn.dataset.delToptLeg);
-        if (legIdx !== -1) {
-          const leg = state.transit[legIdx];
-          const optIdx = delToptBtn.dataset.delToptIdx !== undefined ? Number(delToptBtn.dataset.delToptIdx) : leg.options.findIndex(o => o.type === delToptBtn.dataset.delToptType);
-          if (optIdx !== -1) {
-            const [removedOpt] = leg.options.splice(optIdx, 1);
-            state.deletedTransit.unshift({
-              kind: 'option',
-              legId: leg.id,
-              date: leg.date,
-              dayLabel: leg.dayLabel,
-              route: leg.route,
-              option: removedOpt,
-              deletedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-            });
-            if (!leg.options.length) {
-              state.transit.splice(legIdx, 1);
-            } else if (!leg.options.some(o => o.type === leg.preferred)) {
-              leg.preferred = leg.options[0].type;
-            }
-            saveState();
-            renderAll();
-            showToast('Moved to Removed Transit');
-          }
+        transitUiState.openMenuKey = null;
+        const leg = state.transit.find(l => l.id === delToptBtn.dataset.delToptLeg);
+        const optIdx = leg ? Number(delToptBtn.dataset.delToptIdx) : -1;
+        const opt = leg && leg.options[optIdx];
+        if (leg && opt) {
+          window.__pendingTransitDelete = { kind: 'option', legId: leg.id, optIdx };
+          document.getElementById('confirm-del-transit-heading').textContent = 'Remove Transit Option?';
+          document.getElementById('confirm-del-transit-msg').textContent = `Move "${opt.mode}" to Removed Transit?`;
+          openModal('modal-confirm-delete-transit');
         }
         return;
       }
 
       const delLegBtn = e.target.closest('[data-del-leg]');
       if (delLegBtn) {
+        transitUiState.openMenuKey = null;
         const leg = state.transit.find(l => l.id === delLegBtn.dataset.delLeg);
         if (leg) {
-          state.deletedTransit.unshift({
-            kind: 'leg',
-            legId: leg.id,
-            date: leg.date,
-            dayLabel: leg.dayLabel,
-            route: leg.route,
-            leg: JSON.parse(JSON.stringify(leg)),
-            deletedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-          });
-          state.transit = state.transit.filter(l => l.id !== leg.id);
-          saveState();
-          renderAll();
-          showToast('Moved leg to Removed Transit');
+          window.__pendingTransitDelete = { kind: 'leg', legId: leg.id };
+          document.getElementById('confirm-del-transit-heading').textContent = 'Delete Transit Leg?';
+          document.getElementById('confirm-del-transit-msg').textContent = `Move "${leg.route}" to Removed Transit?`;
+          openModal('modal-confirm-delete-transit');
         }
         return;
       }
@@ -3630,6 +4136,7 @@
     });
 
     document.getElementById('btn-deleted-transit').addEventListener('click', () => {
+      const tm = document.getElementById('transit-more-menu'); if (tm) tm.classList.add('hidden');
       renderDeletedTransitList();
       if (window.lucide) lucide.createIcons();
       openModal('modal-deleted-transit');
@@ -3703,7 +4210,7 @@
       };
       const origin = await getCurrentOriginSafe(state.selectedDate, document.getElementById('act-id').value);
       draftModalTransit.hideLinkedTransit = false;
-      draftModalTransit.customTransit = generateActivityTransitData(mockAct, state.selectedDate, false, origin);
+      draftModalTransit.customTransit = await generateActivityTransitDataSmart(mockAct, state.selectedDate, false, origin);
       updateModalTransitStatus(mockAct);
       showToast(origin.isGps ? `Generated from your GPS (${mockAct.slot})` : `Generated for ${mockAct.slot}`);
     });
@@ -3719,7 +4226,7 @@
       };
       const origin = await getCurrentOriginSafe(state.selectedDate, document.getElementById('act-id').value);
       draftModalTransit.hideLinkedTransit = false;
-      draftModalTransit.customTransit = generateActivityTransitData(mockAct, state.selectedDate, true, origin);
+      draftModalTransit.customTransit = await generateActivityTransitDataSmart(mockAct, state.selectedDate, true, origin);
       updateModalTransitStatus(mockAct);
       showToast(origin.isGps ? `Generated from GPS · ${draftModalTransit.customTransit.etd}` : `Generated for ${draftModalTransit.customTransit.etd}`);
     });
@@ -3785,6 +4292,93 @@
       showToast(id ? 'Activity updated' : 'Activity added');
     });
 
+    document.getElementById('btn-transit-more').addEventListener('click', (e) => {
+      e.stopPropagation();
+      document.getElementById('transit-more-menu').classList.toggle('hidden');
+    });
+    document.addEventListener('click', (e) => {
+      const tMenu = document.getElementById('transit-more-menu');
+      if (tMenu && !tMenu.classList.contains('hidden') && !e.target.closest('#btn-transit-more, #transit-more-menu')) {
+        tMenu.classList.add('hidden');
+      }
+      if (transitUiState.openMenuKey && !e.target.closest('[data-toggle-tmenu]')) {
+        transitUiState.openMenuKey = null;
+        if (state.activeTab === 'transit') {
+          renderTransit();
+          if (window.lucide) lucide.createIcons();
+        }
+      }
+    });
+    document.getElementById('btn-confirm-del-transit').addEventListener('click', () => {
+      const pending = window.__pendingTransitDelete;
+      window.__pendingTransitDelete = null;
+      closeModal('modal-confirm-delete-transit');
+      if (!pending) return;
+      if (pending.kind === 'option') {
+        const legIdx = state.transit.findIndex(l => l.id === pending.legId);
+        if (legIdx === -1) return;
+        const leg = state.transit[legIdx];
+        const [removedOpt] = leg.options.splice(pending.optIdx, 1);
+        if (!removedOpt) return;
+        const prevPref = leg.preferred;
+        const hadLeg = leg.options.length > 0;
+        const delEntry = {
+          kind: 'option',
+          legId: leg.id,
+          date: leg.date,
+          dayLabel: leg.dayLabel,
+          route: leg.route,
+          option: removedOpt,
+          deletedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        };
+        state.deletedTransit.unshift(delEntry);
+        if (!hadLeg) {
+          state.transit.splice(legIdx, 1);
+        } else if (!leg.options.some(o => o.type === leg.preferred)) {
+          leg.preferred = leg.options[0].type;
+        }
+        saveState();
+        renderAll();
+        showToast('Moved option to Removed Transit', () => {
+          const dIdx = state.deletedTransit.indexOf(delEntry);
+          if (dIdx !== -1) state.deletedTransit.splice(dIdx, 1);
+          let targetLeg = state.transit.find(l => l.id === pending.legId);
+          if (!targetLeg) {
+            targetLeg = { id: delEntry.legId, date: delEntry.date, dayLabel: delEntry.dayLabel, route: delEntry.route, preferred: prevPref, options: [] };
+            state.transit.splice(legIdx, 0, targetLeg);
+          }
+          targetLeg.options.splice(pending.optIdx, 0, removedOpt);
+          targetLeg.preferred = prevPref;
+          saveState();
+          renderAll();
+        });
+      } else if (pending.kind === 'leg') {
+        const legIdx = state.transit.findIndex(l => l.id === pending.legId);
+        const leg = legIdx !== -1 ? state.transit[legIdx] : null;
+        if (!leg) return;
+        const delEntry = {
+          kind: 'leg',
+          legId: leg.id,
+          date: leg.date,
+          dayLabel: leg.dayLabel,
+          route: leg.route,
+          leg: JSON.parse(JSON.stringify(leg)),
+          deletedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        };
+        state.deletedTransit.unshift(delEntry);
+        state.transit.splice(legIdx, 1);
+        saveState();
+        renderAll();
+        showToast('Moved leg to Removed Transit', () => {
+          const dIdx = state.deletedTransit.indexOf(delEntry);
+          if (dIdx !== -1) state.deletedTransit.splice(dIdx, 1);
+          state.transit.splice(legIdx, 0, delEntry.leg);
+          saveState();
+          renderAll();
+        });
+      }
+    });
+
     document.getElementById('btn-add-transit').addEventListener('click', () => {
       document.getElementById('form-transit').reset();
       const sel = document.getElementById('tr-date');
@@ -3808,7 +4402,7 @@
       const nextAct = day.activities.slice(idx + 1).find(a => !a.done && !/\bflight\b/i.test(a.title || ''));
       if (!nextAct || nextAct.hideLinkedTransit || nextAct.customTransit) return;
       const origin = await getCurrentOriginSafe(day.date, nextAct.id);
-      nextAct.customTransit = generateActivityTransitData(nextAct, day.date, true, origin);
+      nextAct.customTransit = await generateActivityTransitDataSmart(nextAct, day.date, true, origin);
       saveState();
       renderAll();
       const nextTitle = nextAct.title.replace(/\s*\(\d{1,2}:\d{2}[^)]*\)/g, '').trim();
@@ -3831,7 +4425,13 @@
             <span class="text-xs font-semibold text-[#1D1D1F] dark:text-white tabular-nums">${esc(opt.etd)} → ${esc(opt.eta)} · ${esc(opt.duration)}</span>
           </div>
           <div class="text-sm font-bold text-[#1D1D1F] dark:text-white mt-1">${esc(opt.mode)} <span class="font-semibold text-[#52525B] dark:text-slate-300">(${esc(opt.fare)})</span></div>
-          <p class="text-xs text-[#52525B] dark:text-slate-300 mt-1 leading-relaxed">${esc(opt.steps)}</p>
+          ${opt.mrtLines && opt.mrtLines.length ? `
+            <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+              ${opt.mrtLines.map((ln, li) => `${li > 0 ? '<span class="text-[10px] text-slate-400 font-bold">→</span>' : ''}<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold text-white" style="background:${ln.color};">${esc(ln.name)}</span>`).join('')}
+              ${opt.walkFromOriginMin ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-black/[0.06] dark:bg-white/10 text-[#1D1D1F] dark:text-slate-200">🚶 ${opt.walkFromOriginMin} min walk to MRT</span>` : ''}
+            </div>
+          ` : ''}
+          <p class="text-xs text-[#52525B] dark:text-slate-300 mt-1.5 leading-relaxed">${esc(opt.steps)}</p>
         </div>`;
       }).join('');
       const mapsLinkHtml = ct.mapsUrl ? `
@@ -3851,7 +4451,7 @@
       document.getElementById('modal-act-transit-sub').textContent = 'Checking your current location…';
       const origin = await getCurrentOriginSafe(state.selectedDate, act.id);
       act.hideLinkedTransit = false;
-      act.customTransit = generateActivityTransitData(act, state.selectedDate, true, origin);
+      act.customTransit = await generateActivityTransitDataSmart(act, state.selectedDate, true, origin);
       saveState();
       renderActTransitModal(act);
       renderCalendarAndDay();
