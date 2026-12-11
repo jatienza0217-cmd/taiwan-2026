@@ -5,17 +5,27 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Taiwan 2026 Trip Command Center · Dec 15–24</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script>tailwind.config = { darkMode: "class" };</script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ["Geist", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
+            mono: ["Geist Mono", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"]
+          }
+        }
+      }
+    };
+  </script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-app-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-auth-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-firestore-compat.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400..700&family=Geist:wght@400..700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --apple-bg: #F5F5F7;
@@ -23,6 +33,18 @@
       --apple-muted: #AAAAAA;
       --apple-blue: #007AFF;
       --band-clear: 0.75rem;
+      --glass-bg: rgba(255, 255, 255, 0.68);
+      --glass-border: rgba(255, 255, 255, 0.78);
+      --glass-shadow: 0 8px 32px rgba(29, 29, 31, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      --glass-blur: 24px;
+      --glass-sat: 180%;
+      --glass-subtle-bg: rgba(255, 255, 255, 0.54);
+      --glass-subtle-border: rgba(170, 170, 170, 0.28);
+      --glass-subtle-shadow: 0 4px 18px rgba(29, 29, 31, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      --glass-pill-bg: rgba(170, 170, 170, 0.16);
+      --glass-pill-border: rgba(255, 255, 255, 0.5);
+      --glass-thumb-bg: rgba(255, 255, 255, 0.88);
+      --glass-thumb-shadow: 0 4px 14px rgba(29, 29, 31, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.95);
     }
     html, body {
       height: 100lvh;
@@ -54,42 +76,42 @@
       padding-top: max(1.5rem, calc(env(safe-area-inset-top) + var(--band-clear)));
     }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Segoe UI', Roboto, sans-serif;
+      font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
       background-color: #F5F5F7;
       background-image:
-        radial-gradient(at 12% 8%, rgba(0, 122, 255, 0.09) 0px, transparent 48%),
-        radial-gradient(at 88% 14%, rgba(170, 170, 170, 0.16) 0px, transparent 45%),
-        radial-gradient(at 50% 92%, rgba(0, 122, 255, 0.06) 0px, transparent 52%);
+        radial-gradient(at 12% 8%, rgba(0, 122, 255, 0.11) 0px, transparent 48%),
+        radial-gradient(at 88% 14%, rgba(170, 170, 170, 0.18) 0px, transparent 45%),
+        radial-gradient(at 50% 92%, rgba(0, 122, 255, 0.08) 0px, transparent 52%);
       background-attachment: fixed;
       color: #1D1D1F;
       -webkit-font-smoothing: antialiased;
     }
+    code, pre, .font-mono {
+      font-family: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
     .liquid-glass {
-      background: rgba(255, 255, 255, 0.68);
-      backdrop-filter: blur(24px) saturate(180%);
-      -webkit-backdrop-filter: blur(24px) saturate(180%);
-      border: 1px solid rgba(255, 255, 255, 0.78);
-      box-shadow:
-        0 8px 32px rgba(29, 29, 31, 0.06),
-        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      background: var(--glass-bg);
+      backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
     }
     .liquid-glass-subtle {
-      background: rgba(255, 255, 255, 0.54);
-      backdrop-filter: blur(16px) saturate(160%);
-      -webkit-backdrop-filter: blur(16px) saturate(160%);
-      border: 1px solid rgba(170, 170, 170, 0.28);
-      box-shadow:
-        0 4px 18px rgba(29, 29, 31, 0.04),
-        inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      background: var(--glass-subtle-bg);
+      backdrop-filter: blur(calc(var(--glass-blur) * 0.68)) saturate(var(--glass-sat));
+      -webkit-backdrop-filter: blur(calc(var(--glass-blur) * 0.68)) saturate(var(--glass-sat));
+      border: 1px solid var(--glass-subtle-border);
+      box-shadow: var(--glass-subtle-shadow);
     }
     .liquid-pill-bar {
-      background: rgba(170, 170, 170, 0.16);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.5);
+      background: var(--glass-pill-bg);
+      backdrop-filter: blur(calc(var(--glass-blur) * 0.68));
+      -webkit-backdrop-filter: blur(calc(var(--glass-blur) * 0.68));
+      border: 1px solid var(--glass-pill-border);
       box-shadow: inset 0 1px 2px rgba(29, 29, 31, 0.05);
     }
     .tabular-nums {
+      font-family: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
       font-variant-numeric: tabular-nums;
     }
     .no-scrollbar::-webkit-scrollbar {
@@ -110,22 +132,18 @@
       color: #F5F5F7;
     }
     html.dark .liquid-glass {
-      background: rgba(29, 29, 31, 0.72);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      box-shadow:
-        0 8px 32px rgba(0, 0, 0, 0.45),
-        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
     }
     html.dark .liquid-glass-subtle {
-      background: rgba(29, 29, 31, 0.56);
-      border: 1px solid rgba(255, 255, 255, 0.10);
-      box-shadow:
-        0 4px 18px rgba(0, 0, 0, 0.35),
-        inset 0 1px 0 rgba(255, 255, 255, 0.10);
+      background: var(--glass-subtle-bg);
+      border: 1px solid var(--glass-subtle-border);
+      box-shadow: var(--glass-subtle-shadow);
     }
     html.dark .liquid-pill-bar {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.10);
+      background: var(--glass-pill-bg);
+      border: 1px solid var(--glass-pill-border);
     }
     html.dark .bg-white { background-color: rgba(36, 36, 38, 0.88) !important; }
     html.dark .bg-slate-50, html.dark .bg-slate-50\/50, html.dark .bg-slate-50\/70, html.dark .bg-slate-50\/80 {
@@ -160,10 +178,8 @@
       left: 6px;
       width: calc((100% - 12px) / 4);
       border-radius: 9999px;
-      background: rgba(255, 255, 255, 0.88);
-      box-shadow:
-        0 4px 14px rgba(29, 29, 31, 0.10),
-        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      background: var(--glass-thumb-bg);
+      box-shadow: var(--glass-thumb-shadow);
       transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), scale 0.2s ease;
       pointer-events: none;
       z-index: 0;
@@ -201,10 +217,8 @@
       background: rgba(255, 255, 255, 0.96);
     }
     html.dark #nav-glass-thumb {
-      background: rgba(255, 255, 255, 0.16);
-      box-shadow:
-        0 4px 16px rgba(0, 0, 0, 0.45),
-        inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      background: var(--glass-thumb-bg);
+      box-shadow: var(--glass-thumb-shadow);
     }
 
     .hero-slide {
@@ -235,9 +249,52 @@
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    .page-enter-right { animation: pageEnterRight 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; }
-    .page-enter-left { animation: pageEnterLeft 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; }
-    .page-enter-gentle { animation: pageFadeGentle 0.24s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .page-enter-right { animation: pageEnterRight 250ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .page-enter-left { animation: pageEnterLeft 250ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .page-enter-gentle { animation: pageFadeGentle 220ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+    /* Motion System: Ease-out, 200-300ms, Staggered Lists, 0.96 Press + Spring Back, Origin Menus */
+    @keyframes listItemIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .stagger-item {
+      animation: listItemIn 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-delay: calc(min(var(--stagger-i, 0), 10) * 26ms);
+    }
+    @keyframes menuPopOpen {
+      from { opacity: 0; transform: scale(0.86) translateY(-4px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .menu-origin-tr {
+      transform-origin: top right;
+      animation: menuPopOpen 210ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .menu-origin-tl {
+      transform-origin: top left;
+      animation: menuPopOpen 210ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes modalPopIn {
+      from { opacity: 0; transform: scale(0.96) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-pop-in {
+      animation: modalPopIn 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    button:not(.no-press), [role="button"]:not(.no-press), .btn-press {
+      transition:
+        transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1),
+        background-color 200ms cubic-bezier(0.22, 1, 0.36, 1),
+        color 200ms cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 200ms cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 200ms cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    button:not(.no-press):not(:disabled):active, [role="button"]:not(.no-press):active, .btn-press:active {
+      transform: scale(0.96);
+      transition-duration: 90ms;
+      transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    }
 
     /* 120Hz GPU-Composited Continuous Scroll-Compact Bottom Dock (all tabs always visible) */
     .bottom-dock {
@@ -246,11 +303,11 @@
       will-change: transform, opacity;
     }
     #nav-glass-thumb {
-      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), scale 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), scale 200ms cubic-bezier(0.34, 1.56, 0.64, 1);
       will-change: transform;
     }
     #nav-glass-thumb.dragging {
-      transition: scale 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transition: scale 180ms cubic-bezier(0.34, 1.56, 0.64, 1);
       scale: 1.07;
     }
   </style>
@@ -287,7 +344,7 @@
             <button id="btn-more-menu" class="w-9 h-9 inline-flex items-center justify-center text-[#1D1D1F] dark:text-white hover:bg-black/[0.06] dark:hover:bg-white/10 rounded-full transition-colors" title="Settings & Options" aria-label="Settings & Options">
               <i data-lucide="more-horizontal" class="w-[19px] h-[19px]"></i>
             </button>
-            <div id="more-menu-dropdown" class="hidden absolute right-0 mt-2 w-52 liquid-glass rounded-2xl p-1.5 shadow-xl z-50 space-y-0.5">
+            <div id="more-menu-dropdown" class="hidden menu-origin-tr absolute right-0 mt-2 w-52 liquid-glass rounded-2xl p-1.5 shadow-xl z-50 space-y-0.5">
               <button id="btn-open-ai" class="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-[#1D1D1F] dark:text-white hover:bg-[#007AFF]/10 rounded-xl transition-colors text-left" title="Open Hydrogen AI Assistant">
                 <i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#007AFF] shrink-0"></i>
                 <span>AI Assistant</span>
@@ -298,6 +355,13 @@
                   <span>Theme</span>
                 </span>
                 <span id="theme-label" class="text-[11px] font-semibold text-[#007AFF]">Auto</span>
+              </button>
+              <button id="btn-glass-settings" class="w-full flex items-center justify-between gap-2 px-3 py-2 text-xs font-medium text-[#1D1D1F] dark:text-white hover:bg-[#007AFF]/10 rounded-xl transition-colors text-left" title="Adjust Liquid Glass translucency & tint">
+                <span class="flex items-center gap-2.5">
+                  <i data-lucide="droplets" class="w-3.5 h-3.5 text-[#007AFF] shrink-0"></i>
+                  <span>Liquid Glass</span>
+                </span>
+                <span id="glass-preset-label" class="text-[11px] font-semibold text-[#007AFF]">Classic</span>
               </button>
               <div class="h-px bg-black/[0.06] dark:bg-white/10 my-1"></div>
               <button id="btn-export-state" class="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-[#1D1D1F] dark:text-white hover:bg-[#007AFF]/10 rounded-xl transition-colors text-left">
@@ -419,7 +483,7 @@
             <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
             <span id="plan-filter-dot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#007AFF]"></span>
           </button>
-          <div id="plan-filter-popover" class="hidden absolute right-0 top-11 w-48 bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/10 rounded-2xl shadow-xl p-1.5 z-40">
+          <div id="plan-filter-popover" class="hidden menu-origin-tr absolute right-0 top-11 w-48 bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/10 rounded-2xl shadow-xl p-1.5 z-40">
             <div id="category-filters" class="flex flex-col gap-0.5"></div>
           </div>
         </div>
@@ -433,29 +497,28 @@
 
     <!-- TAB 2: TRANSPORTATION (MATCHES PLAN TAB TOP LAYOUT) -->
     <section id="view-transit" class="hidden space-y-4">
-      <!-- Sticky Plan-Style Date Card Strip -->
-      <div class="sticky top-0 z-20 -mx-3.5 px-3.5 sm:-mx-6 sm:px-6 pt-1 pb-2 bg-[#F5F5F7]/90 dark:bg-[#000000]/85 backdrop-blur-md">
-        <div id="transit-day-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar snap-x snap-mandatory"></div>
+      <!-- Compact Horizontal Date Strip (No outer background box, matching Plan Tab) -->
+      <div class="relative">
+        <div id="transit-day-pills" class="flex gap-2 overflow-x-auto no-scrollbar snap-x py-0.5"></div>
       </div>
 
-      <!-- Header Row (Matching Plan Tab) -->
-      <div class="relative flex items-center justify-between gap-2 px-0.5">
+      <!-- Day Header (Title for the day + weather line + action buttons, matching Plan Tab) -->
+      <div class="relative flex items-start justify-between gap-3 pt-1 pb-2 border-b border-black/[0.06] dark:border-white/10">
         <div class="min-w-0 flex-1">
-          <h2 class="text-[22px] sm:text-[24px] font-bold text-[#1D1D1F] dark:text-white tracking-tight leading-tight">Transit</h2>
-          <p id="transit-subtitle" class="text-[13px] text-[#52525B] dark:text-slate-400 mt-0.5 tabular-nums">0 legs · 3 passengers · fares in NT$</p>
-          <p id="transit-weather-line" class="hidden text-[12px] text-[#52525B] dark:text-slate-400 mt-0.5 truncate"></p>
+          <h2 id="transit-day-title" class="text-[22px] sm:text-[24px] font-bold text-[#1D1D1F] dark:text-white tracking-tight leading-tight">Arrival &amp; Yongkang St</h2>
+          <p id="transit-weather-line" class="text-[13px] text-[#52525B] dark:text-slate-300 mt-1 leading-snug"></p>
         </div>
-        <div class="flex items-center gap-2 shrink-0">
-          <button id="btn-add-transit" aria-label="Add Transit Leg" class="w-10 h-10 rounded-full bg-[#1D1D1F] dark:bg-white text-white dark:text-[#1D1D1F] flex items-center justify-center shadow-sm active:scale-95 transition-transform">
-            <i data-lucide="plus" class="w-5 h-5"></i>
+        <div class="flex items-center gap-1.5 shrink-0 pt-0.5">
+          <button id="btn-add-transit" aria-label="Add Transit Leg" class="w-9 h-9 rounded-full bg-[#1D1D1F] dark:bg-white text-white dark:text-[#1D1D1F] flex items-center justify-center shadow-sm active:scale-95 transition-transform">
+            <i data-lucide="plus" class="w-4 h-4"></i>
           </button>
-          <button id="btn-transit-more" aria-label="Transit actions" class="w-10 h-10 rounded-full bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/10 text-[#1D1D1F] dark:text-white flex items-center justify-center transit-tap transition-colors">
+          <button id="btn-transit-more" aria-label="Transit actions" class="w-9 h-9 rounded-full bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/10 text-[#1D1D1F] dark:text-white flex items-center justify-center transit-tap transition-colors">
             <i data-lucide="more-horizontal" class="w-4 h-4"></i>
           </button>
         </div>
 
         <!-- Transit Header ••• Popover -->
-        <div id="transit-more-menu" class="hidden absolute right-0 top-12 w-60 bg-white dark:bg-[#1C1C1E] border border-black/[0.1] dark:border-white/15 rounded-2xl shadow-xl p-1.5 z-40">
+        <div id="transit-more-menu" class="hidden menu-origin-tr absolute right-0 top-12 w-60 bg-white dark:bg-[#1C1C1E] border border-black/[0.1] dark:border-white/15 rounded-2xl shadow-xl p-1.5 z-40">
           <button id="btn-auto-best-transit" class="w-full min-h-[44px] px-3 py-2 rounded-xl text-left text-[14px] font-medium text-[#1D1D1F] dark:text-white flex items-center gap-2.5 transit-tap hover:bg-slate-100 dark:hover:bg-white/10">
             <i data-lucide="sparkles" class="w-4 h-4 text-[#007AFF] shrink-0"></i>
             <span>Auto-Select Best Options</span>
@@ -473,30 +536,61 @@
       <div id="transit-legs-container" class="space-y-3"></div>
     </section>
 
-    <!-- TAB 3: INTERACTIVE MAP -->
+    <!-- TAB 3: GOOGLE MAPS -->
     <section id="view-map" class="hidden space-y-4">
-      <div class="liquid-glass rounded-3xl p-4 sm:p-5">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+      <div class="liquid-glass rounded-3xl p-4 sm:p-5 space-y-3.5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
-            <h2 class="text-lg font-bold text-[#1D1D1F]">Taiwan Trip Map</h2>
-            <p class="text-xs text-slate-500 mt-0.5">Tap any pin to see trip days and stops across Taiwan.</p>
+            <h2 class="text-lg font-bold text-[#1D1D1F] dark:text-white tracking-tight">Google Maps</h2>
+            <p id="gmap-subtitle" class="text-xs text-[#52525B] dark:text-slate-400 mt-0.5">All planned places automatically pinned from your itinerary.</p>
           </div>
           <div class="flex items-center gap-2 flex-wrap">
             <div class="liquid-pill-bar p-1 rounded-full flex items-center gap-1">
               <button id="btn-map-street" class="px-3 py-1 text-xs font-semibold rounded-full bg-white text-[#1D1D1F] shadow-sm">Map</button>
               <button id="btn-map-hybrid" class="px-3 py-1 text-xs font-medium rounded-full text-slate-600">Satellite</button>
             </div>
-            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full liquid-glass-subtle text-xs font-medium text-[#1D1D1F] cursor-pointer">
-              <input id="toggle-map-transit" type="checkbox" checked class="rounded text-[#007AFF]" />
-              <span>Transit Route</span>
-            </label>
-            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full liquid-glass-subtle text-xs font-medium text-[#1D1D1F] cursor-pointer">
-              <input id="toggle-map-flight" type="checkbox" checked class="rounded text-[#007AFF]" />
-              <span>Flight Route</span>
-            </label>
+            <a id="btn-open-gmaps-app" href="https://www.google.com/maps/search/?api=1&query=Taiwan" target="_blank" rel="noopener noreferrer" class="btn-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#007AFF] text-white text-xs font-semibold hover:bg-[#0062CC] shadow-sm">
+              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+              <span>Open in Google Maps</span>
+            </a>
           </div>
         </div>
-        <div id="taiwan-map" class="w-full rounded-2xl overflow-hidden border border-slate-200" style="height: 440px;"></div>
+
+        <!-- Day Filter Strip -->
+        <div id="gmap-day-strip" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+
+        <!-- Quick Pin Strip -->
+        <div id="gmap-pin-strip" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
+        <div id="taiwan-map" class="w-full rounded-2xl overflow-hidden border border-black/[0.08] dark:border-white/10 bg-slate-100 dark:bg-[#1C1C1E]" style="height: 390px;">
+          <iframe id="gmap-iframe" title="Taiwan Trip Google Map" class="w-full h-full border-0" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade" src="about:blank"></iframe>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 pt-1">
+          <div class="min-w-0">
+            <div id="gmap-selected-title" class="text-[15px] font-semibold text-[#1D1D1F] dark:text-white truncate">Taiwan Trip Overview</div>
+            <div id="gmap-selected-info" class="text-xs text-[#52525B] dark:text-slate-400 mt-0.5">Select any planned pin below to focus on Google Maps</div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0 flex-wrap">
+            <a id="gmap-day-route-btn" href="https://www.google.com/maps/search/?api=1&query=Taiwan" target="_blank" rel="noopener noreferrer" class="btn-press hidden inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl liquid-glass-subtle text-xs font-semibold text-[#1D1D1F] dark:text-white hover:bg-white/80">
+              <i data-lucide="route" class="w-3.5 h-3.5 text-[#007AFF]"></i>
+              <span>All Day Pins Route</span>
+            </a>
+            <a id="gmap-directions-btn" href="https://www.google.com/maps/dir/?api=1&destination=25.0663,121.5335&travelmode=transit" target="_blank" rel="noopener noreferrer" class="btn-press inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl liquid-glass-subtle text-xs font-semibold text-[#007AFF] hover:bg-[#007AFF]/10">
+              <i data-lucide="navigation" class="w-3.5 h-3.5"></i>
+              <span>Transit Directions</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Automatically Pinned Planned Places List -->
+      <div class="liquid-glass rounded-3xl p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-[15px] font-semibold text-[#1D1D1F] dark:text-white">Planned Places</h3>
+          <span id="gmap-pin-count" class="text-xs font-mono font-semibold text-[#007AFF]">0 pins</span>
+        </div>
+        <div id="gmap-planned-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
       </div>
     </section>
 
@@ -1056,6 +1150,63 @@
       <div class="flex justify-end gap-2 mt-5">
         <button data-close="modal-confirm-delete-transit" class="min-h-[44px] px-4 py-2 text-[14px] font-medium text-[#52525B] dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10 rounded-xl">Cancel</button>
         <button id="btn-confirm-del-transit" class="min-h-[44px] px-4 py-2 text-[14px] font-medium text-white bg-rose-600 hover:bg-rose-700 rounded-xl">Remove</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Liquid Glass Appearance Settings -->
+  <div id="modal-glass-settings" class="fixed inset-0 bg-[#1D1D1F]/45 z-50 hidden items-center justify-center p-4 safe-modal-pad">
+    <div class="liquid-glass rounded-3xl max-w-sm w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-[17px] font-semibold text-[#1D1D1F] dark:text-white">Liquid Glass</h3>
+          <p class="text-xs text-[#52525B] dark:text-slate-400 mt-0.5">Adjust translucency and glass tint.</p>
+        </div>
+        <button data-close="modal-glass-settings" class="p-1.5 text-[#AAAAAA] hover:text-slate-600 rounded-lg">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Live Preview Swatch -->
+      <div class="relative rounded-2xl overflow-hidden p-3.5 border border-black/[0.08] dark:border-white/10" style="background: linear-gradient(135deg, #007AFF 0%, #5AC8FA 48%, #AF52DE 100%);">
+        <div class="liquid-glass rounded-xl p-3 flex items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-semibold text-[#1D1D1F] dark:text-white">Taiwan 2026</div>
+            <div class="text-[11px] font-mono text-[#52525B] dark:text-slate-300 mt-0.5">DEC 15 · 06:45 AM</div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full liquid-glass-subtle text-[11px] font-semibold text-[#007AFF]">Preview</span>
+        </div>
+      </div>
+
+      <!-- Quick Presets -->
+      <div class="grid grid-cols-4 gap-1.5" id="glass-preset-btns">
+        <button type="button" data-glass-preset="classic" class="min-h-[38px] px-2 py-1.5 rounded-xl text-xs font-semibold border transition-colors">Classic</button>
+        <button type="button" data-glass-preset="translucent" class="min-h-[38px] px-2 py-1.5 rounded-xl text-xs font-semibold border transition-colors">Translucent</button>
+        <button type="button" data-glass-preset="tinted" class="min-h-[38px] px-2 py-1.5 rounded-xl text-xs font-semibold border transition-colors">Tinted</button>
+        <button type="button" data-glass-preset="clear" class="min-h-[38px] px-2 py-1.5 rounded-xl text-xs font-semibold border transition-colors">Clear</button>
+      </div>
+
+      <!-- Sliders -->
+      <div class="space-y-3 pt-1">
+        <div>
+          <div class="flex items-center justify-between text-xs font-medium text-[#1D1D1F] dark:text-white mb-1.5">
+            <span>Translucency</span>
+            <span id="glass-translucency-val" class="font-mono text-[#007AFF] font-semibold">32%</span>
+          </div>
+          <input id="glass-translucency-slider" type="range" min="10" max="85" step="1" class="w-full accent-[#007AFF] cursor-pointer" />
+        </div>
+        <div>
+          <div class="flex items-center justify-between text-xs font-medium text-[#1D1D1F] dark:text-white mb-1.5">
+            <span>Blue Tint</span>
+            <span id="glass-tint-val" class="font-mono text-[#007AFF] font-semibold">0%</span>
+          </div>
+          <input id="glass-tint-slider" type="range" min="0" max="60" step="1" class="w-full accent-[#007AFF] cursor-pointer" />
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between pt-1">
+        <button type="button" id="btn-glass-reset" class="min-h-[40px] px-3 py-1.5 text-xs font-semibold text-[#52525B] dark:text-slate-300 hover:bg-black/[0.05] dark:hover:bg-white/10 rounded-xl">Reset</button>
+        <button type="button" data-close="modal-glass-settings" class="min-h-[40px] px-4 py-1.5 text-xs font-semibold text-white bg-[#007AFF] hover:bg-[#0062CC] rounded-xl">Done</button>
       </div>
     </div>
   </div>
@@ -1644,6 +1795,12 @@
       const el = document.getElementById(id);
       el.classList.remove('hidden');
       el.classList.add('flex');
+      const card = el.firstElementChild;
+      if (card) {
+        card.classList.remove('modal-pop-in');
+        void card.offsetWidth;
+        card.classList.add('modal-pop-in');
+      }
     }
 
     function resetMobileZoom() {
@@ -2920,7 +3077,7 @@ Return ONLY valid JSON with keys "best", "fastest", "cheapest". Each must have:
         }
 
         return `
-        <div data-drag-id="${a.id}" class="act-card relative overflow-hidden select-none">
+        <div data-drag-id="${a.id}" class="act-card stagger-item relative overflow-hidden select-none" style="--stagger-i:${idx};">
           <!-- Swipe-to-reveal Delete Action -->
           <div class="act-swipe-actions absolute inset-y-0 right-0 flex items-stretch z-0 opacity-0 pointer-events-none transition-opacity duration-150">
             <button type="button" data-del-act="${a.id}" style="width:80px;" class="act-del-btn bg-rose-600 text-white flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold">
@@ -2980,26 +3137,8 @@ Return ONLY valid JSON with keys "best", "fastest", "cheapest". Each must have:
     }
 
     function renderTransit() {
-      // Subtitle & single-line live weather
-      const subEl = document.getElementById('transit-subtitle');
-      if (subEl) subEl.textContent = `${state.transit.length} leg${state.transit.length === 1 ? '' : 's'} · 3 passengers · fares in NT$`;
-      const wLineEl = document.getElementById('transit-weather-line');
-      if (wLineEl) {
-        const tpe = weatherState.byCity.taipei?.daily?.['2026-12-15'];
-        const tnn = weatherState.byCity.tainan?.daily?.['2026-12-21'];
-        if (tpe || tnn) {
-          const parts = [];
-          if (tpe) parts.push(`Taipei ${tpe.min}–${tpe.max}°C`);
-          if (tnn) parts.push(`Tainan ${tnn.min}–${tnn.max}°C`);
-          wLineEl.textContent = parts.join(' · ');
-          wLineEl.classList.remove('hidden');
-        } else {
-          wLineEl.classList.add('hidden');
-        }
-      }
-
-      // Plan-style horizontally scrollable day cards (All + each transit date with weekday, day number, weather icon)
-      const dayCards = [{ id: 'all', weekday: 'All', dayNum: String(state.transit.length), icon: '🚆' }];
+      // Plan-style horizontally scrollable day cards (no "All" option, matching Plan tab)
+      const dayCards = [];
       const seenDates = new Set();
       state.transit.forEach(t => {
         if (seenDates.has(t.date)) return;
@@ -3012,6 +3151,22 @@ Return ONLY valid JSON with keys "best", "fastest", "cheapest". Each must have:
         const wIcon = fc ? wmoInfo(fc.code).icon : '⛅';
         dayCards.push({ id: t.date, weekday, dayNum, icon: wIcon });
       });
+
+      if (dayCards.length && (!state.transitDayFilter || state.transitDayFilter === 'all' || !seenDates.has(state.transitDayFilter))) {
+        state.transitDayFilter = dayCards[0].id;
+      }
+
+      const activeDayObj = state.days.find(d => d.date === state.transitDayFilter) || state.days[0];
+      const titleEl = document.getElementById('transit-day-title');
+      if (titleEl) titleEl.textContent = activeDayObj ? activeDayObj.headline : 'Transit';
+      const wLineEl = document.getElementById('transit-weather-line');
+      if (wLineEl && activeDayObj) {
+        const cKey = DATE_CITY_MAP[activeDayObj.date];
+        const fc = weatherState.byCity[cKey]?.daily?.[activeDayObj.date];
+        wLineEl.textContent = fc
+          ? `${wmoInfo(fc.code).icon} ${fc.min}–${fc.max}°C${fc.rain !== null ? ` · ${fc.rain}% rain` : ''}`
+          : (activeDayObj.city || '');
+      }
 
       document.getElementById('transit-day-pills').innerHTML = dayCards.map(c => {
         const active = state.transitDayFilter === c.id;
@@ -3110,7 +3265,7 @@ Return ONLY valid JSON with keys "best", "fastest", "cheapest". Each must have:
                     <i data-lucide="more-horizontal" class="w-4 h-4"></i>
                   </button>
                   ${optMenuOpen ? `
-                    <div class="absolute right-0 top-9 w-44 bg-white dark:bg-[#2C2C2E] border border-black/[0.1] dark:border-white/15 rounded-xl shadow-xl p-1 z-30">
+                    <div class="menu-origin-tr absolute right-0 top-9 w-44 bg-white dark:bg-[#2C2C2E] border border-black/[0.1] dark:border-white/15 rounded-xl shadow-xl p-1 z-30">
                       <button type="button" data-edit-topt-leg="${leg.id}" data-edit-topt-idx="${realIdx}" class="w-full min-h-[44px] px-3 py-2 rounded-lg text-left text-[14px] font-medium text-[#1D1D1F] dark:text-white flex items-center gap-2 hover:bg-slate-100 dark:hover:bg-white/10">
                         <i data-lucide="pencil" class="w-4 h-4 text-[#52525B] dark:text-slate-300"></i>
                         <span>Edit option</span>
@@ -3189,8 +3344,9 @@ Return ONLY valid JSON with keys "best", "fastest", "cheapest". Each must have:
           </div>`;
         };
 
+        const legStaggerIdx = legs.indexOf(leg);
         return `
-        <div class="transit-card bg-white dark:bg-[#1C1C1E] rounded-2xl p-4">
+        <div class="transit-card stagger-item bg-white dark:bg-[#1C1C1E] rounded-2xl p-4" style="--stagger-i:${legStaggerIdx};">
           <!-- Leg Card Header -->
           <div class="flex items-start justify-between gap-2">
             <button type="button" data-toggle-leg="${leg.id}" class="min-w-0 flex-1 text-left transit-tap rounded-xl -m-1 p-1 transition-colors">
@@ -3284,8 +3440,8 @@ Return ONLY valid JSON with keys "best", "fastest", "cheapest". Each must have:
         Pending: 'bg-amber-100 text-amber-800'
       };
 
-      grid.innerHTML = filtered.map(doc => `
-        <div class="liquid-glass rounded-3xl p-4 flex flex-col justify-between">
+      grid.innerHTML = filtered.map((doc, dIdx) => `
+        <div class="liquid-glass stagger-item rounded-3xl p-4 flex flex-col justify-between" style="--stagger-i:${dIdx};">
           <div>
             <div class="flex items-start justify-between gap-2">
               <div>
@@ -3412,6 +3568,7 @@ Return ONLY valid JSON with keys "best", "fastest", "cheapest". Each must have:
       renderDocs();
       renderDeletedList();
       renderDeletedTransitList();
+      if (typeof renderMapPinStrip === 'function') renderMapPinStrip();
       if (window.lucide) lucide.createIcons();
     }
 
@@ -5353,6 +5510,105 @@ Return ONLY valid JSON with keys "best", "fastest", "cheapest". Each must have:
       try { return localStorage.getItem(THEME_KEY) || 'auto'; } catch (e) { return 'auto'; }
     }
 
+    const GLASS_KEY = 'taiwan_2026_glass';
+    const GLASS_PRESETS = {
+      classic: { label: 'Classic', translucency: 32, tint: 0 },
+      translucent: { label: 'Translucent', translucency: 58, tint: 4 },
+      tinted: { label: 'Tinted', translucency: 54, tint: 36 },
+      clear: { label: 'Clear', translucency: 76, tint: 10 }
+    };
+
+    function getGlassPref() {
+      try {
+        const raw = localStorage.getItem(GLASS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            preset: parsed.preset || 'custom',
+            translucency: Math.min(85, Math.max(10, Number(parsed.translucency ?? 32))),
+            tint: Math.min(60, Math.max(0, Number(parsed.tint ?? 0)))
+          };
+        }
+      } catch (e) {}
+      return { preset: 'classic', ...GLASS_PRESETS.classic };
+    }
+
+    function saveGlassPref(pref) {
+      try { localStorage.setItem(GLASS_KEY, JSON.stringify(pref)); } catch (e) {}
+    }
+
+    function applyGlassSettings() {
+      const pref = getGlassPref();
+      const isDark = document.documentElement.classList.contains('dark');
+      const alpha = Math.max(0.14, Math.min(0.90, 1 - (pref.translucency / 100)));
+      const subtleAlpha = Math.max(0.10, alpha - 0.14);
+      const t = pref.tint / 100;
+      const root = document.documentElement.style;
+
+      if (isDark) {
+        const r = Math.round(29 * (1 - t) + 12 * t);
+        const g = Math.round(29 * (1 - t) + 74 * t);
+        const b = Math.round(31 * (1 - t) + 168 * t);
+        const br = Math.round(255 * (1 - t * 0.5) + 90 * (t * 0.5));
+        const bg = Math.round(255 * (1 - t * 0.5) + 200 * (t * 0.5));
+        const bb = 255;
+        root.setProperty('--glass-bg', `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(2)})`);
+        root.setProperty('--glass-subtle-bg', `rgba(${r}, ${g}, ${b}, ${subtleAlpha.toFixed(2)})`);
+        root.setProperty('--glass-border', `rgba(${br}, ${bg}, ${bb}, ${(0.12 + t * 0.22).toFixed(2)})`);
+        root.setProperty('--glass-subtle-border', `rgba(${br}, ${bg}, ${bb}, ${(0.10 + t * 0.18).toFixed(2)})`);
+        root.setProperty('--glass-shadow', `0 8px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(${br}, ${bg}, ${bb}, ${(0.14 + t * 0.16).toFixed(2)})`);
+        root.setProperty('--glass-subtle-shadow', `0 4px 18px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(${br}, ${bg}, ${bb}, 0.10)`);
+        root.setProperty('--glass-pill-bg', `rgba(${br}, ${bg}, ${bb}, ${(0.08 + t * 0.10).toFixed(2)})`);
+        root.setProperty('--glass-pill-border', `rgba(${br}, ${bg}, ${bb}, ${(0.10 + t * 0.14).toFixed(2)})`);
+        root.setProperty('--glass-thumb-bg', `rgba(${br}, ${bg}, ${bb}, ${(0.16 + t * 0.16).toFixed(2)})`);
+        root.setProperty('--glass-thumb-shadow', `0 4px 16px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(${br}, ${bg}, ${bb}, 0.28)`);
+      } else {
+        const r = Math.round(255 * (1 - t) + 198 * t);
+        const g = Math.round(255 * (1 - t) + 226 * t);
+        const b = 255;
+        const br = Math.round(255 * (1 - t * 0.45) + 140 * (t * 0.45));
+        const bg = Math.round(255 * (1 - t * 0.2) + 210 * (t * 0.2));
+        const bb = 255;
+        root.setProperty('--glass-bg', `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(2)})`);
+        root.setProperty('--glass-subtle-bg', `rgba(${r}, ${g}, ${b}, ${subtleAlpha.toFixed(2)})`);
+        root.setProperty('--glass-border', `rgba(${br}, ${bg}, ${bb}, ${(0.76 + t * 0.14).toFixed(2)})`);
+        root.setProperty('--glass-subtle-border', `rgba(${Math.round(170 * (1 - t) + 0 * t)}, ${Math.round(170 * (1 - t) + 122 * t)}, ${Math.round(170 * (1 - t) + 255 * t)}, ${(0.28 + t * 0.24).toFixed(2)})`);
+        root.setProperty('--glass-shadow', `0 8px 32px rgba(29, 29, 31, ${(0.06 + (1 - alpha) * 0.04).toFixed(2)}), inset 0 1px 0 rgba(255, 255, 255, 0.92)`);
+        root.setProperty('--glass-subtle-shadow', `0 4px 18px rgba(29, 29, 31, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.85)`);
+        root.setProperty('--glass-pill-bg', `rgba(${Math.round(170 * (1 - t) + 0 * t)}, ${Math.round(170 * (1 - t) + 122 * t)}, ${Math.round(170 * (1 - t) + 255 * t)}, ${(0.16 + t * 0.08).toFixed(2)})`);
+        root.setProperty('--glass-pill-border', `rgba(255, 255, 255, ${(0.50 + t * 0.25).toFixed(2)})`);
+        root.setProperty('--glass-thumb-bg', `rgba(${Math.round(255 * (1 - t * 0.25) + 225 * (t * 0.25))}, ${Math.round(255 * (1 - t * 0.12) + 240 * (t * 0.12))}, 255, ${(0.88 - (pref.translucency - 32) * 0.002).toFixed(2)})`);
+        root.setProperty('--glass-thumb-shadow', `0 4px 14px rgba(29, 29, 31, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.95)`);
+      }
+
+      const blurPx = Math.round(20 + (pref.translucency / 85) * 14);
+      const satPct = Math.round(170 + pref.tint * 1.1);
+      root.setProperty('--glass-blur', `${blurPx}px`);
+      root.setProperty('--glass-sat', `${satPct}%`);
+
+      const presetLbl = document.getElementById('glass-preset-label');
+      if (presetLbl) {
+        presetLbl.textContent = GLASS_PRESETS[pref.preset] ? GLASS_PRESETS[pref.preset].label : `${pref.translucency}%`;
+      }
+      const tSlider = document.getElementById('glass-translucency-slider');
+      const tVal = document.getElementById('glass-translucency-val');
+      const tintSlider = document.getElementById('glass-tint-slider');
+      const tintVal = document.getElementById('glass-tint-val');
+      if (tSlider) tSlider.value = pref.translucency;
+      if (tVal) tVal.textContent = `${pref.translucency}%`;
+      if (tintSlider) tintSlider.value = pref.tint;
+      if (tintVal) tintVal.textContent = `${pref.tint}%`;
+
+      document.querySelectorAll('[data-glass-preset]').forEach(btn => {
+        const active = btn.dataset.glassPreset === pref.preset;
+        btn.className = `min-h-[38px] px-2 py-1.5 rounded-xl text-xs font-semibold border transition-colors ${
+          active
+            ? 'bg-[#007AFF] text-white border-[#007AFF]'
+            : 'bg-white/60 dark:bg-white/10 text-[#1D1D1F] dark:text-slate-200 border-black/10 dark:border-white/15 hover:bg-white/90'
+        }`;
+      });
+    }
+
     function applyTheme() {
       const pref = getThemePref();
       const useDark = pref === 'dark' || (pref === 'auto' && mediaDark && mediaDark.matches);
@@ -5361,6 +5617,7 @@ Return ONLY valid JSON with keys "best", "fastest", "cheapest". Each must have:
       const icon = document.getElementById('theme-icon');
       if (lbl) lbl.textContent = pref === 'auto' ? 'Auto' : (pref === 'dark' ? 'Dark' : 'Light');
       if (icon) icon.setAttribute('data-lucide', pref === 'auto' ? 'monitor' : (pref === 'dark' ? 'moon' : 'sun'));
+      applyGlassSettings();
       if (window.lucide) lucide.createIcons();
     }
 
@@ -5395,75 +5652,251 @@ Return ONLY valid JSON with keys "best", "fastest", "cheapest". Each must have:
       showToast('Copied to clipboard');
     }
 
-    // --- INTERACTIVE LEAFLET MAP (ARCGIS KEYLESS TILES) ---
-    let leafletMap = null;
-    let mapTileLayer = null;
-    let mapTransitLayer = null;
-    let mapFlightLayer = null;
-    let mapStyle = 'street';
+    // --- LIQUID GLASS SETTINGS HANDLERS ---
+    document.getElementById('btn-glass-settings').addEventListener('click', () => {
+      document.getElementById('more-menu-dropdown').classList.add('hidden');
+      applyGlassSettings();
+      openModal('modal-glass-settings');
+    });
+    document.getElementById('glass-preset-btns').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-glass-preset]');
+      if (!btn) return;
+      const key = btn.dataset.glassPreset;
+      const preset = GLASS_PRESETS[key];
+      if (!preset) return;
+      saveGlassPref({ preset: key, translucency: preset.translucency, tint: preset.tint });
+      applyGlassSettings();
+    });
+    document.getElementById('glass-translucency-slider').addEventListener('input', (e) => {
+      const cur = getGlassPref();
+      saveGlassPref({ preset: 'custom', translucency: Number(e.target.value), tint: cur.tint });
+      applyGlassSettings();
+    });
+    document.getElementById('glass-tint-slider').addEventListener('input', (e) => {
+      const cur = getGlassPref();
+      saveGlassPref({ preset: 'custom', translucency: cur.translucency, tint: Number(e.target.value) });
+      applyGlassSettings();
+    });
+    document.getElementById('btn-glass-reset').addEventListener('click', () => {
+      saveGlassPref({ preset: 'classic', ...GLASS_PRESETS.classic });
+      applyGlassSettings();
+      showToast('Liquid Glass reset to Classic');
+    });
 
-    const TAIWAN_PINS = [
-      { name: 'TPE Taoyuan Airport (T2)', coords: [25.0797, 121.2342], info: 'Dec 15 Arrival (BR262) · Dec 24 Departure (BR261)' },
-      { name: 'HUB Hotel-Songshan Airport', coords: [25.0630, 121.5335], info: 'Dec 15–21 Base · Taipei Half Marathon' },
-      { name: 'Yangmingshan & Beitou', coords: [25.1772, 121.5476], info: 'Dec 16 · Xiaoyoukeng → Qingtiangang → Thermal Valley' },
-      { name: 'Keelung Harbor & Heping Island', coords: [25.1592, 121.7634], info: 'Dec 18 · Zhengbin Color Houses & Raohe Night Market' },
-      { name: 'Hotel Brown (Tainan)', coords: [22.9935, 120.2035], info: 'Dec 21–24 Base · Chimei Museum & Anping Fort' },
-      { name: 'Cijin Island (Kaohsiung)', coords: [22.6138, 120.2667], info: 'Dec 22 · Local Train 3131 + Gushan Ferry' },
-      { name: 'Alishan National Forest', coords: [23.5105, 120.8027], info: 'Dec 23 · Train 3116 + Bus 7322C & Forest Railway' }
-    ];
+    // --- GOOGLE MAPS EMBED & AUTO-PINNED PLANNED PLACES ---
+    let mapStyle = 'street';
+    let mapDayFilter = 'all';
+    let selectedMapPinIdx = 0;
+    let mapInitialized = false;
+
+    function getPlannedMapPins(dayFilter = 'all') {
+      const pins = [];
+      const seen = new Set();
+      const daysPool = dayFilter === 'all' ? state.days : state.days.filter(d => d.date === dayFilter);
+      const skipRe = /^(sleep|rest|pack|early sleep|check out|depart hotel|head back)/i;
+
+      daysPool.forEach(day => {
+        const shortDay = day.label ? day.label.split('·')[0].trim() : day.date;
+        (day.activities || []).forEach(act => {
+          const rawTitle = String(act.title || '').replace(/^\d{1,2}:\d{2}\s*(?:AM|PM)?\s*[—\-–·:]?\s*/i, '').trim();
+          if (!rawTitle || skipRe.test(rawTitle)) return;
+          const anchor = inferDestinationAnchorStrict(act);
+          const city = anchor ? anchor.city : (day.city || 'Taiwan');
+          const cleanName = rawTitle.split('+')[0].split('(')[0].trim();
+          const dedupKey = `${dayFilter === 'all' ? '' : day.date + ':'}${cleanName.toLowerCase()}`;
+          if (seen.has(dedupKey)) return;
+          seen.add(dedupKey);
+
+          const coords = anchor ? [anchor.lat, anchor.lon] : (city.toLowerCase().includes('tainan') ? [22.9985, 120.2070] : [25.0663, 121.5335]);
+          const query = anchor && cleanName.toLowerCase().includes('hub hotel')
+            ? 'HUB Hotel Songshan Airport, No. 485 Songjiang Rd, Taipei'
+            : (anchor && cleanName.toLowerCase().includes('hotel brown')
+              ? 'Hotel Brown, No. 173 Sec 2 Zhongyi Rd, Tainan'
+              : `${cleanName}, ${city}, Taiwan`);
+
+          pins.push({
+            label: cleanName.length > 20 ? cleanName.slice(0, 19) + '…' : cleanName,
+            name: rawTitle,
+            dayLabel: shortDay,
+            date: day.date,
+            city,
+            category: act.category || 'Activity',
+            query,
+            coords,
+            zoom: 15,
+            info: `${shortDay} · ${act.notes || city}`
+          });
+        });
+      });
+
+      if (dayFilter === 'all') {
+        return [
+          {
+            label: 'All Taiwan',
+            name: 'Taiwan Trip Overview',
+            dayLabel: 'Dec 15–24',
+            date: 'all',
+            city: 'Taiwan',
+            category: 'Overview',
+            query: 'Taiwan',
+            coords: [23.85, 120.95],
+            zoom: 7,
+            info: `${pins.length} planned places pinned across Taipei, Yangmingshan, Keelung, Tainan, Kaohsiung & Alishan`
+          },
+          ...pins
+        ];
+      }
+      return pins;
+    }
+
+    function updateGoogleMapFrame() {
+      const iframe = document.getElementById('gmap-iframe');
+      if (!iframe) return;
+      const pins = getPlannedMapPins(mapDayFilter);
+      if (selectedMapPinIdx >= pins.length) selectedMapPinIdx = 0;
+      const pin = pins[selectedMapPinIdx] || pins[0];
+      if (!pin) return;
+
+      const tParam = mapStyle === 'hybrid' ? 'k' : 'm';
+      const q = encodeURIComponent(pin.query || `${pin.coords[0]},${pin.coords[1]}`);
+      iframe.src = `https://maps.google.com/maps?q=${q}&z=${pin.zoom || 15}&t=${tParam}&output=embed`;
+
+      const titleEl = document.getElementById('gmap-selected-title');
+      const infoEl = document.getElementById('gmap-selected-info');
+      const openBtn = document.getElementById('btn-open-gmaps-app');
+      const dirBtn = document.getElementById('gmap-directions-btn');
+      const routeBtn = document.getElementById('gmap-day-route-btn');
+      if (titleEl) titleEl.textContent = pin.name;
+      if (infoEl) infoEl.textContent = pin.info;
+      if (openBtn) openBtn.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(pin.query || `${pin.coords[0]},${pin.coords[1]}`)}`;
+      if (dirBtn) dirBtn.href = `https://www.google.com/maps/dir/?api=1&destination=${pin.coords[0]},${pin.coords[1]}&travelmode=transit`;
+
+      if (routeBtn) {
+        const routeStops = pins.filter(p => p.date !== 'all').slice(0, 9);
+        if (routeStops.length >= 2) {
+          routeBtn.classList.remove('hidden');
+          routeBtn.href = `https://www.google.com/maps/dir/${routeStops.map(s => encodeURIComponent(s.query)).join('/')}`;
+        } else {
+          routeBtn.classList.add('hidden');
+        }
+      }
+    }
+
+    function renderMapPinStrip() {
+      const dayStrip = document.getElementById('gmap-day-strip');
+      const strip = document.getElementById('gmap-pin-strip');
+      const list = document.getElementById('gmap-planned-list');
+      const countEl = document.getElementById('gmap-pin-count');
+
+      if (dayStrip) {
+        const allCount = getPlannedMapPins('all').length - 1;
+        const dayBtns = [
+          `<button type="button" data-gmap-day="all" class="px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap border shrink-0 ${
+            mapDayFilter === 'all'
+              ? 'bg-[#007AFF] text-white border-[#007AFF] shadow-sm'
+              : 'liquid-glass-subtle text-[#1D1D1F] dark:text-slate-200'
+          }">All (${allCount})</button>`
+        ];
+        state.days.forEach(d => {
+          const shortLbl = d.label ? d.label.split('·')[0].replace(/^[A-Za-z]+,\s*/, '').trim() : d.date.slice(5);
+          const active = mapDayFilter === d.date;
+          dayBtns.push(`<button type="button" data-gmap-day="${d.date}" class="px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap border shrink-0 ${
+            active
+              ? 'bg-[#007AFF] text-white border-[#007AFF] shadow-sm'
+              : 'liquid-glass-subtle text-[#1D1D1F] dark:text-slate-200'
+          }">${esc(shortLbl)}</button>`);
+        });
+        dayStrip.innerHTML = dayBtns.join('');
+      }
+
+      const pins = getPlannedMapPins(mapDayFilter);
+      if (selectedMapPinIdx >= pins.length) selectedMapPinIdx = 0;
+
+      if (strip) {
+        strip.innerHTML = pins.map((p, idx) => {
+          const active = idx === selectedMapPinIdx;
+          const badge = p.date === 'all' ? '' : `${idx + (mapDayFilter === 'all' ? 0 : 1)}. `;
+          return `<button type="button" data-gmap-pin="${idx}" class="px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap border shrink-0 ${
+            active
+              ? 'bg-[#1D1D1F] dark:bg-white text-white dark:text-[#1D1D1F] border-[#1D1D1F] dark:border-white shadow-sm'
+              : 'liquid-glass-subtle text-[#1D1D1F] dark:text-slate-200 hover:bg-white/80'
+          }">${esc(badge + p.label)}</button>`;
+        }).join('');
+      }
+
+      const actualPins = pins.filter(p => p.date !== 'all');
+      if (countEl) countEl.textContent = `${actualPins.length} pin${actualPins.length === 1 ? '' : 's'}`;
+
+      if (list) {
+        list.innerHTML = pins.map((p, idx) => {
+          if (p.date === 'all') return '';
+          const active = idx === selectedMapPinIdx;
+          const pinNum = mapDayFilter === 'all' ? idx : idx + 1;
+          return `
+            <button type="button" data-gmap-pin-card="${idx}" class="stagger-item text-left p-3 rounded-2xl border flex items-start gap-2.5 ${
+              active
+                ? 'bg-[#007AFF]/10 border-[#007AFF]/50'
+                : 'bg-white/70 dark:bg-white/[0.06] border-black/[0.08] dark:border-white/10 hover:bg-white dark:hover:bg-white/10'
+            }" style="--stagger-i:${pinNum - 1};">
+              <span class="w-6 h-6 rounded-full ${active ? 'bg-[#007AFF] text-white' : 'bg-[#1D1D1F] dark:bg-white text-white dark:text-[#1D1D1F]'} text-[11px] font-mono font-bold flex items-center justify-center shrink-0 mt-0.5">${pinNum}</span>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[13px] font-semibold text-[#1D1D1F] dark:text-white truncate">${esc(p.name)}</span>
+                  <span class="text-[10px] font-mono font-semibold text-[#007AFF] shrink-0">${esc(p.dayLabel)}</span>
+                </div>
+                <div class="text-[11px] text-[#52525B] dark:text-slate-400 truncate mt-0.5">${esc(p.city)} · ${esc(p.category)}</div>
+              </div>
+            </button>`;
+        }).join('');
+      }
+    }
 
     function setMapTiles(mode) {
-      if (!leafletMap || !window.L) return;
       mapStyle = mode;
-      if (mapTileLayer) leafletMap.removeLayer(mapTileLayer);
-      const url = mode === 'hybrid'
-        ? 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
-        : 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}';
-      mapTileLayer = L.tileLayer(url, { attribution: 'Tiles © Esri' }).addTo(leafletMap);
       document.getElementById('btn-map-street').className = mode === 'street'
         ? 'px-3 py-1 text-xs font-semibold rounded-full bg-white text-[#1D1D1F] shadow-sm'
         : 'px-3 py-1 text-xs font-medium rounded-full text-slate-600';
       document.getElementById('btn-map-hybrid').className = mode === 'hybrid'
         ? 'px-3 py-1 text-xs font-semibold rounded-full bg-white text-[#1D1D1F] shadow-sm'
         : 'px-3 py-1 text-xs font-medium rounded-full text-slate-600';
+      if (mapInitialized) updateGoogleMapFrame();
     }
 
     function initOrRefreshMap() {
-      const container = document.getElementById('taiwan-map');
-      if (!container || !window.L) return;
-      if (!leafletMap) {
-        leafletMap = L.map('taiwan-map').setView([23.85, 120.95], 7);
-        setMapTiles('street');
-        TAIWAN_PINS.forEach(p => {
-          L.marker(p.coords).addTo(leafletMap).bindPopup(`<strong>${esc(p.name)}</strong><br/><span style="font-size:12px">${esc(p.info)}</span>`);
-        });
-        mapTransitLayer = L.polyline([
-          [25.0630, 121.5335],
-          [22.9935, 120.2035],
-          [22.6138, 120.2667],
-          [23.5105, 120.8027]
-        ], { color: '#007AFF', weight: 3.5, opacity: 0.85 }).addTo(leafletMap);
-        mapFlightLayer = L.polyline([
-          [14.5086, 121.0194],
-          [25.0797, 121.2342]
-        ], { color: '#1D1D1F', weight: 2.5, dashArray: '6, 8', opacity: 0.7 }).addTo(leafletMap);
-      } else {
-        leafletMap.invalidateSize();
+      renderMapPinStrip();
+      if (!mapInitialized) {
+        mapInitialized = true;
+        updateGoogleMapFrame();
       }
+      if (window.lucide) lucide.createIcons();
     }
 
+    document.getElementById('gmap-day-strip').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-gmap-day]');
+      if (!btn) return;
+      mapDayFilter = btn.dataset.gmapDay || 'all';
+      selectedMapPinIdx = 0;
+      renderMapPinStrip();
+      updateGoogleMapFrame();
+    });
+    document.getElementById('gmap-pin-strip').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-gmap-pin]');
+      if (!btn) return;
+      selectedMapPinIdx = Number(btn.dataset.gmapPin) || 0;
+      renderMapPinStrip();
+      updateGoogleMapFrame();
+    });
+    document.getElementById('gmap-planned-list').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-gmap-pin-card]');
+      if (!btn) return;
+      selectedMapPinIdx = Number(btn.dataset.gmapPinCard) || 0;
+      renderMapPinStrip();
+      updateGoogleMapFrame();
+      const mapEl = document.getElementById('taiwan-map');
+      if (mapEl) mapEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
     document.getElementById('btn-map-street').addEventListener('click', () => setMapTiles('street'));
     document.getElementById('btn-map-hybrid').addEventListener('click', () => setMapTiles('hybrid'));
-    document.getElementById('toggle-map-transit').addEventListener('change', (e) => {
-      if (!leafletMap || !mapTransitLayer) return;
-      if (e.target.checked) mapTransitLayer.addTo(leafletMap);
-      else leafletMap.removeLayer(mapTransitLayer);
-    });
-    document.getElementById('toggle-map-flight').addEventListener('change', (e) => {
-      if (!leafletMap || !mapFlightLayer) return;
-      if (e.target.checked) mapFlightLayer.addTo(leafletMap);
-      else leafletMap.removeLayer(mapFlightLayer);
-    });
 
 
     // --- GENTLE TAB TRANSITION + DRAG NAV + SWIPE ACROSS PAGES ---
