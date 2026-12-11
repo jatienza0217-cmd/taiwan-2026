@@ -2375,7 +2375,7 @@
     };
 
     const TAIPEI_MRT_STATIONS = [
-      { name: 'Xingtian Temple', lines: ['O'], lat: 25.0589, lon: 121.5333 },
+      { name: 'Xingtian Temple', lines: ['O'], lat: 25.0615, lon: 121.5333 },
       { name: 'Zhongshan Elementary', lines: ['O'], lat: 25.0626, lon: 121.5266 },
       { name: 'Songjiang Nanjing', lines: ['G', 'O'], lat: 25.0520, lon: 121.5331 },
       { name: 'Zhongshan Jr. High', lines: ['BR'], lat: 25.0608, lon: 121.5442 },
@@ -2828,16 +2828,27 @@
       const apiKey = typeof getGeminiKey === 'function' ? getGeminiKey() : '';
       if (!apiKey) return localRes;
       try {
-        const prompt = `You are a Taiwan local transit expert. Give 3 realistic transit options for 3 passengers in Taiwan:
-Origin: ${localRes.originLabel}
-Destination: ${localRes.destLabel} (Activity: ${act.title || ''}${act.notes ? ', Notes: ' + act.notes : ''})
+        const destAnchor = inferDestinationAnchor(act, dayDate);
+        const origCoordStr = originInfo && originInfo.lat ? `${originInfo.lat.toFixed(4)}, ${originInfo.lon.toFixed(4)}` : 'unknown';
+        const destCoordStr = destAnchor && destAnchor.lat ? `${destAnchor.lat.toFixed(4)}, ${destAnchor.lon.toFixed(4)}` : 'unknown';
+        const distNum = parseFloat(String(localRes.distLabel || '').replace(/[^0-9.]/g, '')) || 0;
+        const baselineHint = localRes.best ? `Verified local baseline for Best Overall: ${localRes.best.mode} — ${localRes.best.steps}` : '';
+
+        const prompt = `You are a Taiwan local transit expert. Give 3 realistic, non-absurd transit options for 3 passengers in Taiwan:
+Origin: ${localRes.originLabel} (coords: ${origCoordStr})
+Destination: ${localRes.destLabel} (coords: ${destCoordStr}; Activity: ${act.title || ''}${act.notes ? ', Notes: ' + act.notes : ''})
 Departure time: ${localRes.etd}
 Distance: ${localRes.distLabel || 'unknown'}
+Important geography facts:
+- "HUB Hotel-Songshan Airport" is located at No. 485 Songjiang Rd (Zhongshan District), ~5-6 min walk from Xingtian Temple MRT (Orange Line O) and Zhongshan Elementary MRT (Orange Line O). It is NOT at Songshan Airport (BR13).
+- Always prefer a direct 0-transfer MRT line over a 2-line transfer whenever a direct line connects origin and destination (e.g., Xingtian Temple -> Dongmen on Orange Line O for Yongkang St / Daan).
+- Never recommend HSR for trips under 40 km.
+${baselineHint}
 
 Return ONLY valid JSON with keys "best", "fastest", "cheapest". Each must have:
-- "mode": short mode title (e.g. "Taipei MRT Red Line + Walk" or "Bus 108 Loop")
+- "mode": short mode title (e.g. "Taipei MRT Orange Line (O) + Walk" or "Bus 108 Loop")
 - "durationMin": integer minutes
-- "fare": string in NT$ (e.g. "NT$20")
+- "fare": string in NT$ (e.g. "NT$20/pax")
 - "steps": concise 1-sentence step-by-step directions with real station/bus numbers and walking time
 - "walkFromOriginMin": integer or null (only if MRT)
 - "mrtLineCodes": array of line codes from ["BR","R","G","O","BL","A"] or []`;
@@ -2846,7 +2857,7 @@ Return ONLY valid JSON with keys "best", "fastest", "cheapest". Each must have:
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             contents: [{ role: 'user', parts: [{ text: prompt }] }],
-            generationConfig: { responseMimeType: 'application/json', temperature: 0.2 }
+            generationConfig: { responseMimeType: 'application/json', temperature: 0.1 }
           })
         });
         if (!resp.ok) return localRes;
@@ -2857,8 +2868,16 @@ Return ONLY valid JSON with keys "best", "fastest", "cheapest". Each must have:
         const baseMin = parseClockMinutes(localRes.etd) ?? 540;
         const buildOpt = (badge, o, fallbackOpt) => {
           if (!o || !o.mode) return fallbackOpt;
-          const dur = Math.max(5, Number(o.durationMin) || parseInt(fallbackOpt.duration, 10) || 20);
+          const modeLower = String(o.mode).toLowerCase();
+          const stepsLower = String(o.steps || '').toLowerCase();
+          if (distNum > 0 && distNum < 40 && (modeLower.includes('hsr') || stepsLower.includes('hsr'))) {
+            return fallbackOpt;
+          }
           const lines = Array.isArray(o.mrtLineCodes) ? o.mrtLineCodes.map(c => MRT_LINE_META[c]).filter(Boolean) : fallbackOpt.mrtLines;
+          if (fallbackOpt.mrtLines && fallbackOpt.mrtLines.length === 1 && lines && lines.length > 1) {
+            return fallbackOpt;
+          }
+          const dur = Math.max(5, Number(o.durationMin) || parseInt(fallbackOpt.duration, 10) || 20);
           return {
             badge,
             mode: String(o.mode),
