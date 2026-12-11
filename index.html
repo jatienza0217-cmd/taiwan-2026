@@ -2160,6 +2160,7 @@
             <span class="text-[13px] text-[#1D1D1F] dark:text-slate-200 leading-snug"><strong class="font-semibold">Pack:</strong> ${escHtml(tipText)}</span>
           </div>
         </button>`;
+      try { if (window.lucide) lucide.createIcons(); } catch (_) {}
     }
 
     function renderHomeNextJourney() {
@@ -2355,6 +2356,10 @@
     }
 
     function getActivityRefMinutes(act) {
+      if (act && act.time) {
+        const directTime = parseClockMinutes(act.time);
+        if (directTime !== null) return directTime;
+      }
       const parsed = parseClockMinutes(`${act.title || ''} ${act.notes || ''}`);
       if (parsed !== null) return parsed;
       const slotCenters = { Morning: 8 * 60 + 30, Lunch: 12 * 60 + 15, Afternoon: 14 * 60 + 30, Dinner: 18 * 60 + 30 };
@@ -3674,16 +3679,17 @@ Return ONLY valid JSON with keys "best", "fastest", "cheapest". Each must have:
     }
 
     function renderAll() {
-      renderTabs();
-      renderHomeNextJourney();
-      renderHomeDaySummary();
-      renderCalendarAndDay();
-      renderTransit();
-      renderDocs();
-      renderDeletedList();
-      renderDeletedTransitList();
-      if (typeof renderMapPinStrip === 'function') renderMapPinStrip();
-      if (window.lucide) lucide.createIcons();
+      const safeRun = (fn) => { try { if (typeof fn === 'function') fn(); } catch (e) { console.error(e); } };
+      safeRun(renderTabs);
+      safeRun(renderHomeNextJourney);
+      safeRun(renderHomeDaySummary);
+      safeRun(renderCalendarAndDay);
+      safeRun(renderTransit);
+      safeRun(renderDocs);
+      safeRun(renderDeletedList);
+      safeRun(renderDeletedTransitList);
+      if (typeof renderMapPinStrip === 'function') safeRun(renderMapPinStrip);
+      try { if (window.lucide) lucide.createIcons(); } catch (e) { console.error(e); }
     }
 
     // --- EVENT DELEGATION & HANDLERS ---
@@ -4603,6 +4609,7 @@ Return ONLY valid JSON with keys "best", "fastest", "cheapest". Each must have:
       if (statusEl) statusEl.textContent = 'Locating…';
       const mockAct = {
         slot: document.getElementById('act-slot').value,
+        time: document.getElementById('act-time')?.value.trim() || '',
         category: document.getElementById('act-category').value,
         title: document.getElementById('act-title').value.trim(),
         notes: document.getElementById('act-notes').value.trim()
@@ -4616,7 +4623,8 @@ Return ONLY valid JSON with keys "best", "fastest", "cheapest". Each must have:
         draftModalTransit.customTransit.isCustomMapsUrl = true;
       }
       updateModalTransitStatus(mockAct);
-      showToast(origin.isGps ? `Generated from your GPS (${mockAct.slot})` : `Generated for ${mockAct.slot}`);
+      const timeTag = draftModalTransit.customTransit?.etd || mockAct.slot;
+      showToast(origin.isGps ? `Generated from GPS · ${timeTag}` : `Generated for ${timeTag}`);
     });
 
     document.getElementById('btn-act-gen-now-transit').addEventListener('click', async () => {
@@ -4624,6 +4632,7 @@ Return ONLY valid JSON with keys "best", "fastest", "cheapest". Each must have:
       if (statusEl) statusEl.textContent = 'Locating…';
       const mockAct = {
         slot: document.getElementById('act-slot').value,
+        time: document.getElementById('act-time')?.value.trim() || '',
         category: document.getElementById('act-category').value,
         title: document.getElementById('act-title').value.trim(),
         notes: document.getElementById('act-notes').value.trim()
