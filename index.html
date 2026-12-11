@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Taiwan 2026 Trip Command Center · Dec 15–24</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script>tailwind.config = { darkMode: "class" };</script>
@@ -22,6 +22,35 @@
       --apple-ink: #1D1D1F;
       --apple-muted: #AAAAAA;
       --apple-blue: #007AFF;
+      --band-clear: 2.25rem;
+    }
+    html, body {
+      height: 100lvh;
+      min-height: 100lvh;
+      overflow: hidden;
+      margin: 0;
+      padding: 0;
+    }
+    #app-scroll {
+      position: fixed;
+      inset: 0;
+      height: 100lvh;
+      min-height: 100lvh;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
+      display: flex;
+      flex-direction: column;
+      padding-top: max(1.5rem, calc(env(safe-area-inset-top) + var(--band-clear)));
+    }
+    @media (min-width: 640px) {
+      #app-scroll {
+        padding-top: 0;
+      }
+    }
+    .safe-modal-pad {
+      padding-top: max(1.5rem, calc(env(safe-area-inset-top) + var(--band-clear)));
     }
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Segoe UI', Roboto, sans-serif;
@@ -199,12 +228,13 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
-  <!-- iOS-style tap-top-to-scroll-up zone -->
-  <div id="ios-tap-top-zone" title="Tap to scroll to top" class="fixed top-0 left-0 right-0 h-4 z-50 cursor-pointer"></div>
-  <!-- Header -->
-  <header class="liquid-glass border-b border-white/70 relative z-30 pt-[env(safe-area-inset-top,0px)]">
-    <div class="max-w-6xl mx-auto px-3.5 sm:px-6 pt-7 pb-2.5 sm:py-3 space-y-2.5">
+<body class="flex flex-col">
+  <!-- Invisible, non-blurred tap-top-to-scroll-up zone on mobile -->
+  <div id="top-scroll-zone" title="Tap to scroll to top" class="fixed top-0 inset-x-0 z-50 cursor-pointer sm:hidden" style="height: calc(env(safe-area-inset-top, 20px) + 28px);"></div>
+  <div id="app-scroll">
+  <!-- Header (normal document flow, no backdrop-filter blur) -->
+  <header class="bg-white/85 dark:bg-[#1C1C1E]/90 border-b border-black/[0.06] dark:border-white/10 relative z-30">
+    <div class="max-w-6xl mx-auto px-3.5 sm:px-6 py-2.5 sm:py-3 space-y-2.5">
       <!-- Top Row: Brand + Quick Actions (Works on iPhone 17 Pro & Desktop) -->
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0 flex-1 overflow-hidden">
@@ -515,6 +545,7 @@
       <div id="docs-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
     </section>
   </main>
+  </div><!-- /#app-scroll -->
 
   <!-- Bottom Liquid Glass Navigation Dock (Draggable across tabs) -->
   <div class="bottom-dock fixed bottom-[max(14px,calc(env(safe-area-inset-bottom,0px)-16px))] sm:bottom-4 left-1/2 z-40 w-[calc(100%-24px)] max-w-lg px-1">
@@ -549,7 +580,7 @@
   </button>
 
   <!-- Modal: Add / Edit Activity -->
-  <div id="modal-activity" class="fixed inset-0 bg-[#1D1D1F]/50 z-50 hidden items-center justify-center p-4">
+  <div id="modal-activity" class="fixed inset-0 bg-[#1D1D1F]/50 z-50 hidden items-center justify-center p-4 safe-modal-pad">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl">
       <div class="flex items-center justify-between pb-3 border-b border-slate-100">
         <h3 id="modal-activity-title" class="text-base font-bold text-[#1D1D1F]">Add Activity</h3>
@@ -597,7 +628,7 @@
   </div>
 
   <!-- Modal: Add Transit Leg -->
-  <div id="modal-transit" class="fixed inset-0 bg-[#1D1D1F]/50 z-50 hidden items-center justify-center p-4">
+  <div id="modal-transit" class="fixed inset-0 bg-[#1D1D1F]/50 z-50 hidden items-center justify-center p-4 safe-modal-pad">
     <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-xl max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between pb-3 border-b border-slate-100">
         <h3 class="text-base font-bold text-[#1D1D1F]">Add Custom Transit Leg</h3>
@@ -654,7 +685,7 @@
   </div>
 
   <!-- Modal: Edit / Add Transit Option -->
-  <div id="modal-edit-transit-opt" class="fixed inset-0 bg-[#1D1D1F]/50 z-50 hidden items-center justify-center p-4">
+  <div id="modal-edit-transit-opt" class="fixed inset-0 bg-[#1D1D1F]/50 z-50 hidden items-center justify-center p-4 safe-modal-pad">
     <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-xl max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between pb-3 border-b border-slate-100">
         <h3 id="modal-topt-title" class="text-base font-bold text-[#1D1D1F]">Edit Transit Option</h3>
@@ -717,7 +748,7 @@
   </div>
 
   <!-- Modal: Add / Edit Document -->
-  <div id="modal-doc" class="fixed inset-0 bg-[#1D1D1F]/50 z-50 hidden items-center justify-center p-4">
+  <div id="modal-doc" class="fixed inset-0 bg-[#1D1D1F]/50 z-50 hidden items-center justify-center p-4 safe-modal-pad">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl">
       <div class="flex items-center justify-between pb-3 border-b border-slate-100">
         <h3 id="modal-doc-title" class="text-base font-bold text-[#1D1D1F]">Add Document</h3>
@@ -773,7 +804,7 @@
   </div>
 
   <!-- Modal: Rename Attachment Label -->
-  <div id="modal-rename-file" class="fixed inset-0 bg-[#1D1D1F]/50 z-50 hidden items-center justify-center p-4">
+  <div id="modal-rename-file" class="fixed inset-0 bg-[#1D1D1F]/50 z-50 hidden items-center justify-center p-4 safe-modal-pad">
     <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl">
       <div class="flex items-center justify-between pb-3 border-b border-slate-100">
         <h3 class="text-base font-bold text-[#1D1D1F]">Rename Attachment Label</h3>
@@ -797,7 +828,7 @@
   </div>
 
   <!-- Modal: File Preview -->
-  <div id="modal-preview" class="fixed inset-0 bg-[#1D1D1F]/70 z-50 hidden items-center justify-center p-4">
+  <div id="modal-preview" class="fixed inset-0 bg-[#1D1D1F]/70 z-50 hidden items-center justify-center p-4 safe-modal-pad">
     <div class="bg-white rounded-2xl max-w-3xl w-full p-4 sm:p-5 shadow-2xl max-h-[90vh] flex flex-col">
       <div class="flex items-center justify-between pb-3 border-b border-slate-100">
         <h3 id="preview-title" class="text-sm sm:text-base font-bold text-[#1D1D1F] truncate pr-4">Document Preview</h3>
@@ -816,7 +847,7 @@
   </div>
 
   <!-- Modal: Recently Deleted Activities -->
-  <div id="modal-deleted" class="fixed inset-0 bg-[#1D1D1F]/50 z-50 hidden items-center justify-center p-4">
+  <div id="modal-deleted" class="fixed inset-0 bg-[#1D1D1F]/50 z-50 hidden items-center justify-center p-4 safe-modal-pad">
     <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-xl max-h-[85vh] flex flex-col">
       <div class="flex items-center justify-between pb-3 border-b border-slate-100">
         <div>
@@ -836,7 +867,7 @@
   </div>
 
   <!-- Modal: Removed Transit Options -->
-  <div id="modal-deleted-transit" class="fixed inset-0 bg-[#1D1D1F]/50 z-50 hidden items-center justify-center p-4">
+  <div id="modal-deleted-transit" class="fixed inset-0 bg-[#1D1D1F]/50 z-50 hidden items-center justify-center p-4 safe-modal-pad">
     <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-xl max-h-[85vh] flex flex-col">
       <div class="flex items-center justify-between pb-3 border-b border-slate-100">
         <div>
@@ -856,7 +887,7 @@
   </div>
 
   <!-- Modal: Hotel Stays Details (Image 4 Inspiration) -->
-  <div id="modal-stays" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-4">
+  <div id="modal-stays" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-4 safe-modal-pad">
     <div class="bg-white rounded-3xl max-w-lg w-full p-5 shadow-2xl max-h-[88vh] overflow-y-auto space-y-4">
       <div class="flex items-center justify-between pb-3 border-b border-slate-100">
         <div>
@@ -923,7 +954,7 @@
   </div>
 
   <!-- Modal: Reset Confirmation -->
-  <div id="modal-reset" class="fixed inset-0 bg-[#1D1D1F]/50 z-50 hidden items-center justify-center p-4">
+  <div id="modal-reset" class="fixed inset-0 bg-[#1D1D1F]/50 z-50 hidden items-center justify-center p-4 safe-modal-pad">
     <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl">
       <h3 class="text-base font-bold text-[#1D1D1F]">Reset Trip Data?</h3>
       <p class="text-xs sm:text-sm text-slate-600 mt-1.5">This restores the default Dec 15–24 itinerary, transit options, and document checklist. Uploaded files in IndexedDB will also be cleared.</p>
@@ -941,7 +972,7 @@
 
 
   <!-- AI Chat Drawer -->
-  <div id="ai-drawer" class="fixed inset-0 z-50 hidden justify-end bg-[#1D1D1F]/40">
+  <div id="ai-drawer" class="fixed inset-0 z-50 hidden justify-end bg-[#1D1D1F]/40 safe-modal-pad sm:pt-0">
     <div class="bg-white w-full sm:w-[420px] h-full flex flex-col shadow-2xl">
       <!-- Drawer Header -->
       <div class="px-4 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
@@ -4174,17 +4205,19 @@
 
   <script>
     (function initScrollBehaviors() {
+      const scroller = document.getElementById('app-scroll');
       const dock = document.querySelector('.bottom-dock');
       const downHint = document.getElementById('scroll-down-hint');
-      const topZone = document.getElementById('ios-tap-top-zone');
+      const topZone = document.getElementById('top-scroll-zone');
       const header = document.querySelector('header');
-      let lastY = window.scrollY;
+      let lastY = scroller ? scroller.scrollTop : 0;
       let ticking = false;
 
       function updateScrollUI() {
-        const y = window.scrollY;
-        const docHeight = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
-        const maxScroll = Math.max(0, docHeight - window.innerHeight);
+        const y = scroller ? scroller.scrollTop : window.scrollY;
+        const maxScroll = scroller
+          ? Math.max(0, scroller.scrollHeight - scroller.clientHeight)
+          : Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
 
         if (dock) {
           const dy = y - lastY;
@@ -4217,7 +4250,8 @@
       }
       window.__updateScrollUI = updateScrollUI;
 
-      window.addEventListener('scroll', () => {
+      const scrollTarget = scroller || window;
+      scrollTarget.addEventListener('scroll', () => {
         if (!ticking) {
           ticking = true;
           requestAnimationFrame(updateScrollUI);
@@ -4228,14 +4262,22 @@
 
       if (downHint) {
         downHint.addEventListener('click', () => {
-          const docHeight = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
-          const maxScroll = Math.max(0, docHeight - window.innerHeight);
-          window.scrollTo({ top: maxScroll, behavior: 'smooth' });
+          if (scroller) {
+            const maxScroll = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
+            scroller.scrollTo({ top: maxScroll, behavior: 'smooth' });
+          } else {
+            const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+            window.scrollTo({ top: maxScroll, behavior: 'smooth' });
+          }
         });
       }
 
       function scrollToTop() {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (scroller) {
+          scroller.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
       }
       if (topZone) topZone.addEventListener('click', scrollToTop);
       if (header) {
