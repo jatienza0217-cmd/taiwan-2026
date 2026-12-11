@@ -31,11 +31,12 @@
       margin: 0;
       padding: 0;
     }
+    #app-scroll > main {
+      padding-bottom: max(96px, calc(env(safe-area-inset-bottom, 0px) + 72px));
+    }
     #app-scroll {
       position: fixed;
       inset: 0;
-      height: 100lvh;
-      min-height: 100lvh;
       overflow-y: auto;
       overflow-x: hidden;
       -webkit-overflow-scrolling: touch;
@@ -301,7 +302,7 @@
   </header>
 
   <!-- Main Content -->
-  <main class="max-w-6xl w-full mx-auto px-3.5 sm:px-6 pt-4 pb-[max(92px,calc(env(safe-area-inset-bottom,0px)+58px))] sm:pt-6 sm:pb-[88px]">
+  <main class="max-w-6xl w-full mx-auto px-3.5 sm:px-6 pt-4 sm:pt-6">
     <!-- TAB 0: HOME / OVERVIEW -->
     <section id="view-home">
       <!-- Top ~1/4 Hero Slideshow of Taiwan (5 Photos) -->
