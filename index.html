@@ -22,7 +22,7 @@
       --apple-ink: #1D1D1F;
       --apple-muted: #AAAAAA;
       --apple-blue: #007AFF;
-      --band-clear: 2.25rem;
+      --band-clear: 0.75rem;
     }
     html, body {
       height: 100lvh;
@@ -40,12 +40,12 @@
       overflow-x: hidden;
       -webkit-overflow-scrolling: touch;
       overscroll-behavior-y: contain;
-      display: flex;
-      flex-direction: column;
-      padding-top: max(1.5rem, calc(env(safe-area-inset-top) + var(--band-clear)));
+    }
+    .header-safe-top {
+      padding-top: max(1.25rem, calc(env(safe-area-inset-top) + var(--band-clear)));
     }
     @media (min-width: 640px) {
-      #app-scroll {
+      .header-safe-top {
         padding-top: 0;
       }
     }
@@ -167,6 +167,12 @@
       pointer-events: none;
       z-index: 0;
     }
+    .act-card {
+      touch-action: pan-y;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
     #nav-glass-thumb.dragging {
       transition: scale 0.15s ease;
       transform-origin: center;
@@ -233,7 +239,7 @@
   <div id="top-scroll-zone" title="Tap to scroll to top" class="fixed top-0 inset-x-0 z-50 cursor-pointer sm:hidden" style="height: calc(env(safe-area-inset-top, 20px) + 28px);"></div>
   <div id="app-scroll">
   <!-- Header (normal document flow, no backdrop-filter blur) -->
-  <header class="bg-white/85 dark:bg-[#1C1C1E]/90 border-b border-black/[0.06] dark:border-white/10 relative z-30">
+  <header class="header-safe-top bg-white/85 dark:bg-[#1C1C1E]/90 border-b border-black/[0.06] dark:border-white/10 relative z-30">
     <div class="max-w-6xl mx-auto px-3.5 sm:px-6 py-2.5 sm:py-3 space-y-2.5">
       <!-- Top Row: Brand + Quick Actions (Works on iPhone 17 Pro & Desktop) -->
       <div class="flex items-center justify-between gap-2">
@@ -291,7 +297,7 @@
   </header>
 
   <!-- Main Content -->
-  <main class="flex-1 max-w-6xl w-full mx-auto px-3.5 sm:px-6 pt-4 pb-[72px] sm:pt-6 sm:pb-[74px]">
+  <main class="max-w-6xl w-full mx-auto px-3.5 sm:px-6 pt-4 pb-[max(74px,calc(env(safe-area-inset-bottom,0px)+40px))] sm:pt-6 sm:pb-[76px]">
     <!-- TAB 0: HOME / OVERVIEW -->
     <section id="view-home">
       <!-- Top ~1/4 Hero Slideshow of Taiwan (5 Photos) -->
@@ -318,7 +324,7 @@
       </div>
 
       <!-- Fluid Edge-to-Edge Overlapping Sheet -->
-      <div class="relative z-30 -mt-6 sm:mt-5 -mx-3.5 sm:mx-0 rounded-t-[28px] sm:rounded-none bg-[#F5F5F7] dark:bg-[#0B0B0D] sm:bg-transparent sm:dark:bg-transparent px-3.5 sm:px-0 pt-5 sm:pt-0 space-y-5 shadow-[0_-8px_24px_rgba(0,0,0,0.08)] sm:shadow-none">
+      <div class="relative z-30 -mt-6 sm:mt-5 -mx-3.5 sm:mx-0 -mb-[max(74px,calc(env(safe-area-inset-bottom,0px)+40px))] pb-[max(74px,calc(env(safe-area-inset-bottom,0px)+40px))] sm:mb-0 sm:pb-0 rounded-t-[28px] sm:rounded-none bg-[#F5F5F7] dark:bg-[#0B0B0D] sm:bg-transparent sm:dark:bg-transparent px-3.5 sm:px-0 pt-5 sm:pt-0 space-y-5 shadow-[0_-8px_24px_rgba(0,0,0,0.08)] sm:shadow-none">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           <!-- Left Column: Single Enclosed Stats Box + Unboxed Trip Essentials -->
           <div class="lg:col-span-6 space-y-5">
@@ -396,53 +402,47 @@
       </div>
     </section>
 
-    <!-- TAB 1: CALENDAR & ITINERARY -->
-    <section id="view-itinerary" class="space-y-6">
-      <!-- 10-Day Interactive Calendar Grid -->
-      <div class="liquid-glass rounded-3xl p-4 sm:p-5">
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="text-sm font-bold text-[#1D1D1F] uppercase tracking-wider">December 2026 Calendar</h2>
-          <span id="overall-progress-text" class="text-xs font-medium text-slate-500 tabular-nums">0/0 tasks done</span>
-        </div>
-        <div id="calendar-grid" class="flex sm:grid sm:grid-cols-5 gap-2.5 overflow-x-auto sm:overflow-visible no-scrollbar snap-x pb-1 sm:pb-0"></div>
+    <!-- TAB 1: CALENDAR & ITINERARY (Clean Timeline System) -->
+    <section id="view-itinerary" class="space-y-4">
+      <!-- Compact Horizontal Date Strip (No outer box) -->
+      <div class="relative">
+        <div id="calendar-grid" class="flex sm:grid sm:grid-cols-10 gap-2 overflow-x-auto sm:overflow-visible no-scrollbar snap-x py-0.5"></div>
+        <button id="cal-scroll-left" type="button" aria-label="Scroll calendar left" style="opacity:0;" class="sm:hidden absolute left-0.5 top-1/2 -translate-y-1/2 z-10 w-7 h-7 rounded-full liquid-glass shadow-md flex items-center justify-center text-[#1D1D1F] dark:text-white transition-opacity duration-300 pointer-events-none">
+          <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
+        </button>
+        <button id="cal-scroll-right" type="button" aria-label="Scroll calendar right" style="opacity:0;" class="sm:hidden absolute right-0.5 top-1/2 -translate-y-1/2 z-10 w-7 h-7 rounded-full liquid-glass shadow-md flex items-center justify-center text-[#1D1D1F] dark:text-white transition-opacity duration-300 pointer-events-none">
+          <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+        </button>
       </div>
 
-      <!-- Selected Day Itinerary -->
-      <div class="liquid-glass rounded-3xl p-4 sm:p-6">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-slate-100">
-          <div>
-            <div class="flex items-center gap-2 flex-wrap">
-              <span id="day-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-[#007AFF] text-white">Day 1</span>
-              <h2 id="day-title" class="text-lg sm:text-xl font-bold text-[#1D1D1F]">Tue, Dec 15 · Taipei Arrival</h2>
-            </div>
-            <div class="flex items-center gap-2 flex-wrap mt-1">
-              <p id="day-subtitle" class="text-xs sm:text-sm text-slate-500">Base: HUB Hotel-Songshan Airport</p>
-              <span id="day-weather-pill" class="hidden text-xs font-medium px-2 py-0.5 rounded-full bg-sky-50 text-sky-800 border border-sky-200 tabular-nums"></span>
-            </div>
-          </div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <button id="btn-recently-deleted" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-lg transition-colors">
-              <i data-lucide="history" class="w-3.5 h-3.5"></i>
-              <span>Recently Deleted</span>
-              <span id="deleted-count-badge" class="hidden px-1.5 py-0.2 text-[10px] font-bold rounded-full bg-rose-100 text-rose-700 tabular-nums">0</span>
-            </button>
-            <button id="btn-jump-transit" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#007AFF] bg-[#007AFF]/10 hover:bg-[#007AFF]/15 border border-[#007AFF]/25 rounded-lg transition-colors">
-              <i data-lucide="route" class="w-3.5 h-3.5"></i>
-              <span>Day Transit</span>
-            </button>
-            <button id="btn-add-activity" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-[#1D1D1F] hover:bg-[#2C2C2E] rounded-lg transition-colors">
-              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-              <span>Add Activity</span>
-            </button>
+      <!-- Day Header (Title once + 1 muted line + single Filter icon) -->
+      <div class="flex items-start justify-between gap-3 pt-1 pb-2 border-b border-black/[0.06] dark:border-white/10">
+        <div class="min-w-0 flex-1">
+          <h2 id="day-title" class="text-[22px] sm:text-[24px] font-bold text-[#1D1D1F] dark:text-white tracking-tight leading-tight">Arrival &amp; Yongkang St</h2>
+          <p id="day-meta-line" class="text-[13px] text-[#52525B] dark:text-slate-300 mt-1 leading-snug">Base: HUB Hotel-Songshan Airport</p>
+        </div>
+        <div class="relative flex items-center gap-1.5 shrink-0 pt-0.5">
+          <button id="btn-jump-transit" class="w-9 h-9 rounded-full bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/10 flex items-center justify-center text-[#007AFF] hover:bg-[#007AFF]/10 transition-colors" title="Day Transit">
+            <i data-lucide="route" class="w-4 h-4"></i>
+          </button>
+          <button id="btn-recently-deleted" class="relative w-9 h-9 rounded-full bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/10 flex items-center justify-center text-[#52525B] dark:text-slate-300 hover:text-[#1D1D1F] transition-colors" title="Recently Deleted">
+            <i data-lucide="history" class="w-4 h-4"></i>
+            <span id="deleted-count-badge" class="hidden absolute -top-1 -right-1 min-w-[16px] h-4 px-1 text-[10px] font-bold rounded-full bg-rose-600 text-white flex items-center justify-center tabular-nums">0</span>
+          </button>
+          <button id="btn-plan-filter" type="button" class="relative w-9 h-9 rounded-full bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/10 flex items-center justify-center text-[#1D1D1F] dark:text-white hover:bg-slate-50 transition-colors" title="Filter activities">
+            <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+            <span id="plan-filter-dot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#007AFF]"></span>
+          </button>
+          <div id="plan-filter-popover" class="hidden absolute right-0 top-11 w-48 bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/10 rounded-2xl shadow-xl p-1.5 z-40">
+            <div id="category-filters" class="flex flex-col gap-0.5"></div>
           </div>
         </div>
-
-        <!-- Category Filters -->
-        <div id="category-filters" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-3"></div>
-
-        <!-- Activities List -->
-        <div id="activities-list" class="space-y-3 mt-1"></div>
       </div>
+
+      <!-- Timeline Activities List -->
+      <div id="activities-list" class="space-y-3 pt-1"></div>
+
+
     </section>
 
     <!-- TAB 2: TRANSPORTATION (BEST VS FASTEST WITH ETD & ETA) -->
@@ -579,6 +579,11 @@
     <i data-lucide="chevron-down" class="w-5 h-5"></i>
   </button>
 
+  <!-- Floating '+' Add Activity Button fixed on right above nav bar (Plan Page only) -->
+  <button id="btn-add-activity" type="button" aria-label="Add Activity" style="opacity:0.42;" class="hidden fixed bottom-[max(72px,calc(env(safe-area-inset-bottom,0px)+38px))] sm:bottom-[72px] right-4 sm:right-6 z-30 w-11 h-11 rounded-full liquid-glass flex items-center justify-center shadow-lg text-[#1D1D1F] dark:text-white hover:opacity-100 active:scale-95 transition-all duration-200">
+    <i data-lucide="plus" class="w-5 h-5"></i>
+  </button>
+
   <!-- Modal: Add / Edit Activity -->
   <div id="modal-activity" class="fixed inset-0 bg-[#1D1D1F]/50 z-50 hidden items-center justify-center p-4 safe-modal-pad">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl">
@@ -593,7 +598,7 @@
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Time Slot</label>
-            <select id="act-slot" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl">
+            <select id="act-slot" class="w-full px-3 py-2 text-base sm:text-sm border border-slate-200 rounded-xl">
               <option value="Morning">Morning</option>
               <option value="Lunch">Lunch</option>
               <option value="Afternoon">Afternoon</option>
@@ -602,10 +607,11 @@
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Category</label>
-            <select id="act-category" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl">
+            <select id="act-category" class="w-full px-3 py-2 text-base sm:text-sm border border-slate-200 rounded-xl">
               <option value="Attraction">Attraction</option>
               <option value="Food">Food</option>
               <option value="Transportation">Transportation</option>
+              <option value="Accommodation">Accommodation</option>
               <option value="Taipei Marathon">Taipei Marathon</option>
               <option value="Shopping">Shopping</option>
             </select>
@@ -613,17 +619,73 @@
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Activity Title</label>
-          <input id="act-title" type="text" required placeholder="e.g., Chimei Museum Tour" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+          <input id="act-title" type="text" required placeholder="e.g., Chimei Museum Tour" class="w-full px-3 py-2 text-base sm:text-sm border border-slate-200 rounded-xl" />
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Notes / Time / Location</label>
-          <textarea id="act-notes" rows="3" placeholder="Optional ETD/ETA, address, or reminders" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl"></textarea>
+          <textarea id="act-notes" rows="3" placeholder="Optional ETD/ETA, address, or reminders" class="w-full px-3 py-2 text-base sm:text-sm border border-slate-200 rounded-xl"></textarea>
+        </div>
+        <div class="flex flex-col gap-2 pt-1">
+          <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+            <input id="act-is-todo" type="checkbox" class="w-4 h-4 rounded border-slate-300 text-[#007AFF] focus:ring-[#007AFF]" />
+            <span class="text-xs font-medium text-slate-700">Show checklist checkbox on timeline</span>
+          </label>
+          <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+            <input id="act-done" type="checkbox" class="w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
+            <span class="text-xs font-medium text-slate-700">Completed (mark as done)</span>
+          </label>
+        </div>
+        <div class="pt-2 border-t border-slate-100 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-slate-700">Transport Options</span>
+            <span id="act-transit-status" class="text-[11px] font-medium text-slate-500 truncate max-w-[190px]">None</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" id="btn-act-gen-slot-transit" class="inline-flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-semibold text-[#007AFF] bg-[#007AFF]/10 hover:bg-[#007AFF]/15 rounded-lg transition-colors">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+              <span>From Time Slot</span>
+            </button>
+            <button type="button" id="btn-act-gen-now-transit" class="inline-flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-semibold text-emerald-700 bg-emerald-500/15 hover:bg-emerald-500/20 rounded-lg transition-colors">
+              <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+              <span>Current Time</span>
+            </button>
+            <button type="button" id="btn-act-remove-transit" class="inline-flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-semibold text-rose-600 bg-rose-500/10 hover:bg-rose-500/15 rounded-lg transition-colors">
+              <i data-lucide="x" class="w-3.5 h-3.5"></i>
+              <span>Remove</span>
+            </button>
+          </div>
         </div>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" data-close="modal-activity" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">Cancel</button>
           <button type="submit" class="px-4 py-2 text-xs font-semibold text-white bg-[#007AFF] hover:bg-[#0062CC] rounded-xl">Save Activity</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Modal: Activity Transport Options -->
+  <div id="modal-act-transit" class="fixed inset-0 bg-[#1D1D1F]/50 z-50 hidden items-center justify-center p-4 safe-modal-pad">
+    <div class="bg-white dark:bg-[#1C1C1E] rounded-2xl max-w-md w-full p-5 shadow-xl max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-white/10">
+        <div>
+          <h3 id="modal-act-transit-title" class="text-base font-bold text-[#1D1D1F] dark:text-white">Transport Options</h3>
+          <p id="modal-act-transit-sub" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5"></p>
+        </div>
+        <button data-close="modal-act-transit" class="p-1 text-[#AAAAAA] hover:text-slate-600 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="modal-act-transit-body" class="space-y-3 mt-4"></div>
+      <div class="flex items-center justify-between gap-2 pt-4 mt-4 border-t border-slate-100 dark:border-white/10">
+        <button type="button" id="btn-modal-act-transit-remove" class="px-3 py-2 text-xs font-semibold text-rose-600 bg-rose-500/10 hover:bg-rose-500/15 rounded-xl">Remove</button>
+        <div class="flex items-center gap-2">
+          <button type="button" id="btn-modal-act-transit-now" class="inline-flex items-center gap-1 px-3 py-2 text-xs font-semibold text-emerald-700 bg-emerald-500/15 hover:bg-emerald-500/20 rounded-xl">
+            <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+            <span>Refresh for Now</span>
+          </button>
+          <button type="button" data-close="modal-act-transit" class="px-3.5 py-2 text-xs font-semibold text-white bg-[#1D1D1F] dark:bg-white dark:text-[#1D1D1F] rounded-xl">Done</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -965,6 +1027,18 @@
     </div>
   </div>
 
+  <!-- Modal: Delete Activity Confirmation -->
+  <div id="modal-confirm-delete-act" class="fixed inset-0 bg-[#1D1D1F]/50 z-50 hidden items-center justify-center p-4 safe-modal-pad">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl">
+      <h3 class="text-base font-bold text-[#1D1D1F]">Delete Activity?</h3>
+      <p class="text-xs sm:text-sm text-slate-600 mt-1.5">Move <span id="confirm-del-act-title" class="font-semibold text-[#1D1D1F]"></span> to Recently Deleted?</p>
+      <div class="flex justify-end gap-2 mt-5">
+        <button data-close="modal-confirm-delete-act" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">Cancel</button>
+        <button id="btn-confirm-del-act" class="px-4 py-2 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-xl">Delete</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Hidden File Input for Docs -->
   <input id="hidden-file-input" type="file" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.txt" class="hidden" />
   <input id="hidden-import-input" type="file" accept=".json,application/json" class="hidden" />
@@ -1048,7 +1122,7 @@
         activities: [
           { id: 'd1-1', slot: 'Morning', category: 'Transportation', title: 'Flight BR262 MNL T1 → TPE T2 (03:40 AM – 06:00 AM)', notes: 'Withdraw cash (defer conversion), load EasyCards, Taiwan Arrival Card online.', done: false },
           { id: 'd1-2', slot: 'Morning', category: 'Transportation', title: 'Purple Line MRT to Taipei Main + Uber to HUB Hotel', notes: 'Drop bags / check-in HUB Hotel-Songshan Airport, then bfast at Soft Power.', done: false },
-          { id: 'd1-3', slot: 'Lunch', category: 'Attraction', title: 'Rest @ HUB Hotel', notes: 'Recharge after red-eye flight.', done: false },
+          { id: 'd1-3', slot: 'Lunch', category: 'Accommodation', title: 'Rest @ HUB Hotel', notes: 'Recharge after red-eye flight.', done: false },
           { id: 'd1-4', slot: 'Afternoon', category: 'Food', title: 'Yongkang Street + Daan Park', notes: 'Yongkang Beef Noodles, Tian Jin Onion Pancake, Din Tai Fung Xinsheng, L\'Atelier Lotus.', done: false },
           { id: 'd1-5', slot: 'Dinner', category: 'Food', title: 'Pick up HSR tickets + Katsuya', notes: 'Verify HSR vouchers before leaving Taipei Main.', done: false }
         ]
@@ -1181,7 +1255,7 @@
         headline: 'Return Flight BR261',
         hotel: 'Check-out Hotel Brown by 11:00 AM',
         activities: [
-          { id: 'd10-1', slot: 'Morning', category: 'Attraction', title: 'Pack & Check out Hotel Brown (by 11:00 AM)', notes: 'Last-minute Tainan snacks or pasalubong.', done: false },
+          { id: 'd10-1', slot: 'Morning', category: 'Accommodation', title: 'Pack & Check out Hotel Brown (by 11:00 AM)', notes: 'Last-minute Tainan snacks or pasalubong.', done: false },
           { id: 'd10-2', slot: 'Afternoon', category: 'Transportation', title: 'HSR Tainan → Taoyuan HSR + Airport MRT to TPE T2', notes: 'Arrive TPE T2 by 5:30 PM (3 hrs prior).', done: false },
           { id: 'd10-3', slot: 'Dinner', category: 'Transportation', title: 'Flight BR261 TPE T2 → MNL NAIA T1 (ETD 20:30 → ETA 22:50)', notes: '', done: false }
         ]
@@ -1531,7 +1605,24 @@
       el.classList.add('flex');
     }
 
+    function resetMobileZoom() {
+      try {
+        if (document.activeElement && typeof document.activeElement.blur === 'function') {
+          document.activeElement.blur();
+        }
+        const vp = document.querySelector('meta[name="viewport"]');
+        if (vp) {
+          vp.setAttribute('content', 'width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover');
+          clearTimeout(window.__vpResetTimer);
+          window.__vpResetTimer = setTimeout(() => {
+            vp.setAttribute('content', 'width=device-width, initial-scale=1, viewport-fit=cover');
+          }, 350);
+        }
+      } catch (_) {}
+    }
+
     function closeModal(id) {
+      resetMobileZoom();
       const el = document.getElementById(id);
       el.classList.add('hidden');
       el.classList.remove('flex');
@@ -1906,7 +1997,7 @@
               <div class="min-w-0">
                 <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-[#007AFF]/10 text-[#007AFF]">${esc(current.act.category)}</span>
                 <div class="text-sm font-bold text-[#1D1D1F] mt-1.5">${esc(current.act.title)}</div>
-                ${current.act.notes ? `<p class="text-xs text-slate-500 mt-1 line-clamp-2">${esc(current.act.notes)}</p>` : ''}
+                ${current.act.notes ? `<p class="text-xs text-slate-500 mt-1 line-clamp-3">${esc(current.act.notes)}</p>` : ''}
               </div>
               <button data-complete-home-act="${current.day.date}|${current.act.id}" class="px-2.5 py-1 rounded-full bg-[#007AFF] hover:bg-[#0062CC] text-white font-semibold text-[11px] shrink-0 transition-colors">✓ Done</button>
             </div>
@@ -1915,11 +2006,16 @@
 
       const bottomTwoHtml = `
         <div class="grid grid-cols-2 gap-2.5">
-          <button ${prevDone ? `data-jump-day="${prevDone.day.date}"` : ''} class="text-left liquid-glass-subtle rounded-2xl p-3 hover:border-[#007AFF]/40 transition-colors">
-            <div class="text-[10px] font-semibold text-emerald-600 uppercase">Recently Done</div>
-            <div class="text-xs font-bold text-[#1D1D1F] truncate mt-0.5">${prevDone ? esc(prevDone.act.title) : 'None yet'}</div>
-            <div class="text-[10px] text-slate-500 truncate mt-0.5">${prevDone ? `${esc(prevDone.day.shortDate)} · ${esc(prevDone.act.slot)}` : 'Check off an activity'}</div>
-          </button>
+          <div class="liquid-glass-subtle rounded-2xl p-3 min-w-0 flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-1.5">
+              <span class="text-[10px] font-semibold text-emerald-600 uppercase">Recently Done</span>
+              ${prevDone ? `<button type="button" data-undo-done="${prevDone.day.date}|${prevDone.act.id}" class="px-2 py-0.5 rounded-full text-[10px] font-semibold text-[#007AFF] bg-[#007AFF]/10 hover:bg-[#007AFF]/20 transition-colors shrink-0">Undo</button>` : ''}
+            </div>
+            <button type="button" ${prevDone ? `data-jump-day="${prevDone.day.date}"` : ''} class="text-left min-w-0 mt-0.5">
+              <div class="text-xs font-bold text-[#1D1D1F] truncate">${prevDone ? esc(prevDone.act.title) : 'None yet'}</div>
+              <div class="text-[10px] text-slate-500 truncate mt-0.5">${prevDone ? `${esc(prevDone.day.shortDate)} · ${esc(prevDone.act.slot)}` : 'Check off an activity'}</div>
+            </button>
+          </div>
           <button ${afterNext ? `data-jump-day="${afterNext.day.date}"` : ''} class="text-left liquid-glass-subtle rounded-2xl p-3 hover:border-[#007AFF]/40 transition-colors">
             <div class="text-[10px] font-semibold text-[#007AFF] uppercase">What's Next</div>
             <div class="text-xs font-bold text-[#1D1D1F] truncate mt-0.5">${afterNext ? esc(afterNext.act.title) : 'End of itinerary'}</div>
@@ -1940,6 +2036,8 @@
       });
       document.getElementById('view-home').classList.toggle('hidden', state.activeTab !== 'home');
       document.getElementById('view-itinerary').classList.toggle('hidden', state.activeTab !== 'itinerary');
+      const addFabBtn = document.getElementById('btn-add-activity');
+      if (addFabBtn) addFabBtn.classList.toggle('hidden', state.activeTab !== 'itinerary');
       document.getElementById('view-transit').classList.toggle('hidden', state.activeTab !== 'transit');
       document.getElementById('view-map').classList.toggle('hidden', state.activeTab !== 'map');
       document.getElementById('view-docs').classList.toggle('hidden', state.activeTab !== 'docs');
@@ -1950,161 +2048,464 @@
       const readyCount = state.docs.filter(d => d.status !== 'Pending' || getDocFiles(d).length > 0).length;
       document.getElementById('docs-badge').textContent = `${readyCount}/${state.docs.length}`;
       if (window.__updateScrollUI) setTimeout(window.__updateScrollUI, 60);
+      if (window.__updateCalArrows) setTimeout(window.__updateCalArrows, 60);
+    }
+
+    function parseClockMinutes(str) {
+      if (!str) return null;
+      const m = String(str).match(/(\d{1,2}):(\d{2})\s*(AM|PM)?/i);
+      if (!m) return null;
+      let h = parseInt(m[1], 10);
+      const min = parseInt(m[2], 10);
+      const ap = m[3] ? m[3].toUpperCase() : '';
+      if (ap === 'PM' && h < 12) h += 12;
+      if (ap === 'AM' && h === 12) h = 0;
+      return h * 60 + min;
+    }
+
+    function formatClockMinutes(totalMin) {
+      const norm = ((Math.round(totalMin) % 1440) + 1440) % 1440;
+      const h24 = Math.floor(norm / 60);
+      const m = norm % 60;
+      const ap = h24 >= 12 ? 'PM' : 'AM';
+      const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+      return `${String(h12).padStart(2, '0')}:${String(m).padStart(2, '0')} ${ap}`;
+    }
+
+    function getActivityRefMinutes(act) {
+      const parsed = parseClockMinutes(`${act.title || ''} ${act.notes || ''}`);
+      if (parsed !== null) return parsed;
+      const slotCenters = { Morning: 8 * 60 + 30, Lunch: 12 * 60 + 15, Afternoon: 14 * 60 + 30, Dinner: 18 * 60 + 30 };
+      return slotCenters[act.slot] ?? (10 * 60);
+    }
+
+    function doesLegMatchActTime(leg, act) {
+      if (!leg || !leg.options || !leg.options.length) return false;
+      const pref = leg.options.find(o => o.type === leg.preferred) || leg.options[0];
+      const legMin = parseClockMinutes(pref && pref.etd);
+      if (legMin === null) return true;
+      const actMin = getActivityRefMinutes(act);
+      return Math.abs(legMin - actMin) <= 150;
+    }
+
+    const TAIWAN_GEO_ANCHORS = [
+      { name: 'HUB Hotel-Songshan Airport', keys: ['hub hotel', 'songshan airport', 'tsa'], lat: 25.0601, lon: 121.5528, city: 'Taipei' },
+      { name: 'Taipei Main Station', keys: ['taipei main', 'katsuya', 'hsr ticket'], lat: 25.0478, lon: 121.5170, city: 'Taipei' },
+      { name: 'Taoyuan Airport (TPE)', keys: ['taoyuan', 'tpe', 'airport'], lat: 25.0797, lon: 121.2342, city: 'Taoyuan' },
+      { name: 'Yongkang St / Daan', keys: ['yongkang', 'daan', 'din tai fung', 'soft power'], lat: 25.0330, lon: 121.5295, city: 'Taipei' },
+      { name: 'Xinyi / Taipei 101', keys: ['101', 'xinyi', 'breeze', 'marathon', 'city hall'], lat: 25.0339, lon: 121.5645, city: 'Taipei' },
+      { name: 'Ximending', keys: ['ximen', 'red house'], lat: 25.0422, lon: 121.5081, city: 'Taipei' },
+      { name: 'Raohe / Songshan', keys: ['raohe', 'wufenpu', 'songshan'], lat: 25.0504, lon: 121.5775, city: 'Taipei' },
+      { name: 'Beitou / Xinbeitou', keys: ['beitou', 'thermal valley', 'hot spring'], lat: 25.1369, lon: 121.5026, city: 'Taipei' },
+      { name: 'Yangmingshan', keys: ['yangmingshan', 'xiaoyoukeng', 'qingtiangang'], lat: 25.1774, lon: 121.5476, city: 'Taipei' },
+      { name: 'Jiufen', keys: ['jiufen', 'a-mei'], lat: 25.1099, lon: 121.8452, city: 'New Taipei' },
+      { name: 'Shifen', keys: ['shifen', 'waterfall'], lat: 25.0423, lon: 121.7764, city: 'New Taipei' },
+      { name: 'Hotel Brown (Tainan)', keys: ['hotel brown', 'tainan', 'shennong', 'anping', 'chimei'], lat: 22.9985, lon: 120.2070, city: 'Tainan' },
+      { name: 'Tainan HSR Station', keys: ['tainan hsr'], lat: 22.9249, lon: 120.2857, city: 'Tainan' },
+      { name: 'Cijin / Kaohsiung', keys: ['cijin', 'kaohsiung', 'pier-2', 'zuoying'], lat: 22.6134, lon: 120.2662, city: 'Kaohsiung' },
+      { name: 'Alishan / Chiayi', keys: ['alishan', 'chiayi'], lat: 23.5105, lon: 120.8028, city: 'Chiayi' }
+    ];
+
+    function haversineKm(lat1, lon1, lat2, lon2) {
+      const toRad = d => d * Math.PI / 180;
+      const R = 6371;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function nearestTaiwanAnchor(lat, lon) {
+      let best = null, bestDist = Infinity;
+      for (const a of TAIWAN_GEO_ANCHORS) {
+        const d = haversineKm(lat, lon, a.lat, a.lon);
+        if (d < bestDist) { bestDist = d; best = a; }
+      }
+      return { anchor: best, distKm: bestDist };
+    }
+
+    function inferDestinationAnchor(act, dayDate) {
+      const txt = `${act.title || ''} ${act.notes || ''}`.toLowerCase();
+      for (const a of TAIWAN_GEO_ANCHORS) {
+        if (a.keys.some(k => txt.includes(k))) return a;
+      }
+      return dayDate >= '2026-12-21' ? TAIWAN_GEO_ANCHORS[11] : TAIWAN_GEO_ANCHORS[1];
+    }
+
+    function getCurrentOriginSafe(dayDate) {
+      const fallbackAnchor = dayDate >= '2026-12-21' ? TAIWAN_GEO_ANCHORS[11] : TAIWAN_GEO_ANCHORS[0];
+      const fallback = {
+        lat: fallbackAnchor.lat,
+        lon: fallbackAnchor.lon,
+        label: `${fallbackAnchor.name} (base hotel)`,
+        isGps: false
+      };
+      if (!navigator.geolocation) return Promise.resolve(fallback);
+      return new Promise((resolve) => {
+        let settled = false;
+        const done = (val) => { if (!settled) { settled = true; resolve(val); } };
+        const timer = setTimeout(() => done(fallback), 4000);
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            clearTimeout(timer);
+            const lat = pos.coords.latitude;
+            const lon = pos.coords.longitude;
+            const near = nearestTaiwanAnchor(lat, lon);
+            const inTaiwan = near.distKm <= 35;
+            const label = inTaiwan
+              ? (near.distKm < 0.8 ? `Near ${near.anchor.name}` : `${near.distKm.toFixed(1)} km from ${near.anchor.name}`)
+              : `Current GPS (${lat.toFixed(3)}, ${lon.toFixed(3)})`;
+            done({ lat, lon, label, isGps: true, inTaiwan });
+          },
+          () => { clearTimeout(timer); done(fallback); },
+          { enableHighAccuracy: false, timeout: 3800, maximumAge: 60000 }
+        );
+      });
+    }
+
+    function generateActivityTransitData(act, dayDate, useCurrentTime, originInfo) {
+      let baseMin;
+      if (useCurrentTime) {
+        const now = new Date();
+        baseMin = Math.ceil((now.getHours() * 60 + now.getMinutes() + 5) / 5) * 5;
+      } else {
+        baseMin = getActivityRefMinutes(act);
+      }
+      const txt = `${act.title || ''} ${act.notes || ''}`;
+      const isTainan = dayDate >= '2026-12-21';
+      const isLateNight = baseMin >= 23 * 60 + 30 || baseMin < 6 * 60;
+      const isPeak = (baseMin >= 7 * 60 + 30 && baseMin <= 9 * 60 + 30) || (baseMin >= 17 * 60 + 30 && baseMin <= 19 * 60 + 30);
+
+      const destAnchor = inferDestinationAnchor(act, dayDate);
+      const origin = originInfo || {
+        lat: (isTainan ? TAIWAN_GEO_ANCHORS[11] : TAIWAN_GEO_ANCHORS[0]).lat,
+        lon: (isTainan ? TAIWAN_GEO_ANCHORS[11] : TAIWAN_GEO_ANCHORS[0]).lon,
+        label: isTainan ? 'Hotel Brown (Tainan)' : 'HUB Hotel-Songshan Airport',
+        isGps: false
+      };
+      const rawKm = haversineKm(origin.lat, origin.lon, destAnchor.lat, destAnchor.lon);
+      const usableKm = (origin.isGps && rawKm > 450) ? null : Math.max(0.8, rawKm);
+      const distLabel = usableKm !== null ? `${usableKm.toFixed(1)} km` : '';
+
+      let bestMode, bestDur, bestFare, bestSteps;
+      let fastMode, fastDur, fastFare, fastSteps;
+
+      if (/(hsr|high speed)/i.test(txt) || (usableKm && usableKm > 80)) {
+        bestMode = 'HSR / TRA Intercity';
+        bestDur = usableKm ? Math.max(45, Math.round(usableKm * 0.48 + 20)) : 105;
+        bestFare = 'NT$1,350';
+        bestSteps = `Head from ${origin.label} to nearest HSR/TRA station → board next train toward ${destAnchor.name}.`;
+        fastMode = 'Uber + HSR Express';
+        fastDur = Math.max(35, bestDur - 18);
+        fastFare = 'NT$1,500+';
+        fastSteps = `Uber straight to HSR station → direct Express train → Uber to ${destAnchor.name}.`;
+      } else if (/(taoyuan|tpe|airport)/i.test(txt)) {
+        if (isLateNight) {
+          bestMode = 'Kuo-Kuang 1819 Night Bus';
+          bestDur = 55;
+          bestFare = 'NT$135';
+          bestSteps = `From ${origin.label}, catch 24h Airport Bus 1819 (hourly overnight) to ${destAnchor.name}.`;
+          fastMode = 'Uber / Airport Taxi';
+          fastDur = 38;
+          fastFare = 'NT$1,150';
+          fastSteps = `Direct overnight highway ride from ${origin.label} via National Freeway 1.`;
+        } else {
+          bestMode = 'Taoyuan Airport MRT (Express)';
+          bestDur = 36;
+          bestFare = 'NT$160';
+          bestSteps = `Transfer from ${origin.label} to Purple Express MRT (every 15 min) → ${destAnchor.name}.`;
+          fastMode = 'Uber / Private Transfer';
+          fastDur = isPeak ? 50 : 40;
+          fastFare = 'NT$1,200';
+          fastSteps = `Direct door-to-door ride from ${origin.label}; ideal with luggage.`;
+        }
+      } else if (isLateNight) {
+        const km = usableKm || 5;
+        bestMode = 'Night Bus / YouBike + Walk';
+        bestDur = Math.max(15, Math.round(km * 4 + 10));
+        bestFare = 'NT$15–30';
+        bestSteps = `MRT closes around 00:00; from ${origin.label}, use night bus or YouBike 2.0 toward ${destAnchor.name}.`;
+        fastMode = 'Uber / 55688 Taxi';
+        fastDur = Math.max(8, Math.round(km * 2.2 + 5));
+        fastFare = `NT$${Math.round(95 + km * 28)}`;
+        fastSteps = `Direct late-night door-to-door ride from ${origin.label} (includes NT$20 night surcharge).`;
+      } else if (isTainan) {
+        const km = usableKm || 4;
+        bestMode = 'Tainan Bus / YouBike 2.0';
+        bestDur = Math.max(12, Math.round(km * 3.5 + 8));
+        bestFare = 'NT$18';
+        bestSteps = `From ${origin.label}, tap EasyCard on Tainan City Bus or ride YouBike 2.0 to ${destAnchor.name}.`;
+        fastMode = 'Uber / Taxi (3 Pax)';
+        fastDur = Math.max(7, Math.round(km * (isPeak ? 2.6 : 1.9) + 4));
+        fastFare = `NT$${Math.round(85 + km * 25)}`;
+        fastSteps = `Direct curb-to-curb ride from ${origin.label} — splits cleanly across 3 passengers.`;
+      } else {
+        const km = usableKm || 5;
+        const mrtFare = km <= 5 ? 20 : (km <= 10 ? 25 : (km <= 15 ? 35 : 45));
+        bestMode = 'Taipei MRT + Short Walk';
+        bestDur = Math.max(14, Math.round(km * 2.6 + 9));
+        bestFare = `NT$${mrtFare}`;
+        bestSteps = `From ${origin.label}, ride Taipei MRT (every 3–5 min) toward ${destAnchor.name} + short walk.`;
+        fastMode = 'Uber / Taxi (3 Pax)';
+        fastDur = Math.max(8, Math.round(km * (isPeak ? 3.0 : 2.1) + 5));
+        fastFare = `NT$${Math.round(85 + km * 26)}`;
+        fastSteps = `Direct door-to-door pickup from ${origin.label} to ${destAnchor.name}.`;
+      }
+
+      const destQuery = `${destAnchor.name}, Taiwan`;
+      const mapsUrl = origin.isGps
+        ? `https://www.google.com/maps/dir/?api=1&origin=${origin.lat},${origin.lon}&destination=${encodeURIComponent(destQuery)}&travelmode=transit`
+        : `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destQuery)}&travelmode=transit`;
+
+      const etdStr = formatClockMinutes(baseMin);
+      return {
+        generatedAt: useCurrentTime ? 'Current Time' : (act.slot || 'Time Slot'),
+        originLabel: origin.label,
+        destLabel: destAnchor.name,
+        distLabel,
+        isGps: Boolean(origin.isGps),
+        mapsUrl,
+        etd: etdStr,
+        eta: formatClockMinutes(baseMin + bestDur),
+        best: {
+          badge: 'Best Value',
+          mode: bestMode,
+          etd: etdStr,
+          eta: formatClockMinutes(baseMin + bestDur),
+          duration: `${bestDur} min`,
+          fare: bestFare,
+          steps: bestSteps
+        },
+        fastest: {
+          badge: 'Fastest',
+          mode: fastMode,
+          etd: etdStr,
+          eta: formatClockMinutes(baseMin + fastDur),
+          duration: `${fastDur} min`,
+          fare: fastFare,
+          steps: fastSteps
+        }
+      };
+    }
+
+    function parseActTimes(act) {
+      const text = `${act.title || ''} ${act.notes || ''}`;
+      const range = text.match(/(\d{1,2}:\d{2})(?:\s*(?:AM|PM))?\s*[–\-→]\s*(\d{1,2}:\d{2})(?:\s*(?:AM|PM))?/i);
+      if (range) return { start: range[1].padStart(5, '0'), end: range[2].padStart(5, '0') };
+      const single = text.match(/\b(\d{1,2}:\d{2})(?:\s*(AM|PM))?\b/i);
+      if (single) return { start: single[1].padStart(5, '0'), end: '' };
+      const slotMap = { Morning: 'AM', Lunch: '12:00', Afternoon: 'PM', Dinner: 'Eve' };
+      return { start: slotMap[act.slot] || '', end: '' };
     }
 
     function renderCalendarAndDay() {
-      let totalTasks = 0;
-      let doneTasks = 0;
-      state.days.forEach(d => {
-        totalTasks += d.activities.length;
-        doneTasks += d.activities.filter(a => a.done).length;
-      });
-      document.getElementById('overall-progress-text').textContent = `${doneTasks}/${totalTasks} activities done`;
-
       const grid = document.getElementById('calendar-grid');
       grid.innerHTML = state.days.map(d => {
         const isSelected = d.date === state.selectedDate;
-        const dayDone = d.activities.filter(a => a.done).length;
-        const dayTotal = d.activities.length;
-        const pct = dayTotal ? Math.round((dayDone / dayTotal) * 100) : 0;
-        const isRace = d.date === '2026-12-20';
+        const dayNumOnly = d.shortDate.replace(/[^0-9]/g, '');
+        const cKey = DATE_CITY_MAP[d.date];
+        const fc = weatherState.byCity[cKey]?.daily?.[d.date];
+        const wIcon = fc ? wmoInfo(fc.code).icon : '⛅';
         return `
-          <button data-select-date="${d.date}" class="min-w-[142px] sm:min-w-0 snap-start shrink-0 text-left p-3 rounded-2xl border transition-all ${
+          <button data-select-date="${d.date}" class="min-w-[66px] sm:min-w-0 snap-start shrink-0 flex flex-col items-center justify-center py-2.5 px-2 rounded-2xl border transition-all ${
             isSelected
-              ? 'border-[#007AFF] bg-[#007AFF]/8 ring-2 ring-[#007AFF]/20'
-              : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50'
+              ? 'bg-[#1D1D1F] dark:bg-white text-white dark:text-[#1D1D1F] border-[#1D1D1F] dark:border-white shadow-sm'
+              : 'bg-white dark:bg-[#1C1C1E] text-[#1D1D1F] dark:text-white border-black/[0.08] dark:border-white/10 hover:border-black/20'
           }">
-            <div class="flex items-center justify-between">
-              <span class="text-[11px] font-bold uppercase ${isSelected ? 'text-[#007AFF]' : 'text-[#AAAAAA]'}">Day ${d.dayNum} · ${d.weekday}</span>
-              ${isRace ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">21K</span>' : ''}
-            </div>
-            <div class="text-sm font-bold text-[#1D1D1F] mt-0.5">${d.shortDate}</div>
-            <div class="flex items-center justify-between gap-1 mt-0.5">
-              <span class="text-xs font-medium text-slate-600 truncate">${esc(d.city)}</span>
-              ${(() => {
-                const cKey = DATE_CITY_MAP[d.date];
-                const fc = weatherState.byCity[cKey]?.daily?.[d.date];
-                if (!fc) return '';
-                return `<span class="text-[10px] font-semibold text-sky-700 whitespace-nowrap tabular-nums">${wmoInfo(fc.code).icon} ${fc.min}–${fc.max}°</span>`;
-              })()}
-            </div>
-            <div class="mt-2 flex items-center gap-1.5">
-              <div class="flex-1 h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                <div class="h-full bg-[#007AFF] rounded-full" style="width:${pct}%"></div>
-              </div>
-              <span class="text-[10px] text-slate-500 tabular-nums">${dayDone}/${dayTotal}</span>
-            </div>
+            <span class="text-[11px] font-medium ${isSelected ? 'text-white/75 dark:text-[#1D1D1F]/70' : 'text-[#52525B] dark:text-slate-400'}">${d.weekday}</span>
+            <span class="text-[20px] font-bold leading-tight mt-0.5 tabular-nums">${dayNumOnly}</span>
+            <span class="text-[13px] leading-none mt-1">${wIcon}</span>
           </button>
         `;
       }).join('');
+      if (window.__updateCalArrows) requestAnimationFrame(window.__updateCalArrows);
 
       const day = state.days.find(d => d.date === state.selectedDate) || state.days[0];
-      document.getElementById('day-badge').textContent = `Day ${day.dayNum}`;
-      document.getElementById('day-title').textContent = `${day.weekday}, ${day.shortDate} · ${day.headline}`;
-      document.getElementById('day-subtitle').textContent = `Base: ${day.hotel}`;
-      const wPill = document.getElementById('day-weather-pill');
+      document.getElementById('day-title').textContent = day.headline;
+
+      // Single muted weather/city line (Base info removed per user preference)
       const cKey = DATE_CITY_MAP[day.date];
       const cityObj = weatherState.byCity[cKey];
       const fc = cityObj?.daily?.[day.date];
+      const metaEl = document.getElementById('day-meta-line');
       if (fc) {
-        const info = wmoInfo(fc.code);
-        const rainTxt = fc.rain !== null ? ` · ${fc.rain}% rain` : '';
-        wPill.textContent = `${cityObj.name}: ${info.icon} ${info.label} ${fc.min}°–${fc.max}°C${rainTxt}`;
-        wPill.classList.remove('hidden');
+        metaEl.textContent = `${wmoInfo(fc.code).icon} ${fc.min}–${fc.max}°C${fc.rain !== null ? ` · ${fc.rain}% rain` : ''}`;
       } else {
-        wPill.classList.add('hidden');
+        metaEl.textContent = day.city || '';
       }
 
-      const cats = ['All', 'Transportation', 'Food', 'Attraction', 'Taipei Marathon', 'Shopping'];
+      const CATEGORY_META = {
+        All: { icon: 'layers', cls: 'bg-slate-500/15 text-slate-600 dark:text-slate-300' },
+        Transportation: { icon: 'train-front', cls: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' },
+        Accommodation: { icon: 'bed-double', cls: 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-400' },
+        Food: { icon: 'utensils', cls: 'bg-amber-500/15 text-amber-600 dark:text-amber-400' },
+        Attraction: { icon: 'map-pin', cls: 'bg-[#007AFF]/15 text-[#007AFF]' },
+        'Taipei Marathon': { icon: 'trophy', cls: 'bg-rose-500/15 text-rose-600 dark:text-rose-400' },
+        Shopping: { icon: 'shopping-bag', cls: 'bg-violet-500/15 text-violet-600 dark:text-violet-400' }
+      };
+
+      const cats = ['All', 'Transportation', 'Accommodation', 'Food', 'Attraction', 'Taipei Marathon', 'Shopping'];
       document.getElementById('category-filters').innerHTML = cats.map(c => {
         const active = state.categoryFilter === c;
-        return `<button data-cat-filter="${c}" class="px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap border transition-colors ${
-          active ? 'bg-[#1D1D1F] text-white border-[#1D1D1F]' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
-        }">${c}</button>`;
+        const meta = CATEGORY_META[c] || CATEGORY_META.Attraction;
+        return `<button data-cat-filter="${c}" class="w-full text-left px-2.5 py-2 rounded-xl text-[13px] font-medium transition-colors flex items-center justify-between gap-2 ${
+          active ? 'bg-[#007AFF]/10 text-[#007AFF] font-semibold' : 'text-[#1D1D1F] dark:text-white hover:bg-slate-100 dark:hover:bg-white/10'
+        }"><span class="flex items-center gap-2.5"><span class="w-6 h-6 rounded-lg ${meta.cls} flex items-center justify-center shrink-0"><i data-lucide="${meta.icon}" class="w-3.5 h-3.5"></i></span><span>${c}</span></span>${active ? '<i data-lucide="check" class="w-3.5 h-3.5 text-[#007AFF]"></i>' : ''}</button>`;
       }).join('');
+      const filterDot = document.getElementById('plan-filter-dot');
+      if (filterDot) filterDot.classList.toggle('hidden', state.categoryFilter === 'All');
 
       const filtered = day.activities.filter(a => state.categoryFilter === 'All' || a.category === state.categoryFilter);
       const list = document.getElementById('activities-list');
       if (!filtered.length) {
-        list.innerHTML = `<div class="text-center py-8 text-sm text-slate-500 bg-slate-50 rounded-xl border border-dashed border-slate-200">No activities match this filter for ${day.shortDate}.</div>`;
+        list.innerHTML = `<div class="text-center py-8 text-sm text-[#52525B] dark:text-slate-300 bg-white dark:bg-[#1C1C1E] rounded-2xl border border-black/[0.08] dark:border-white/10">No activities match this filter for ${day.shortDate}.</div>`;
         return;
       }
 
-      const slotColors = {
-        Morning: 'bg-sky-50 text-sky-700 border-sky-200',
-        Lunch: 'bg-amber-50 text-amber-700 border-amber-200',
-        Afternoon: 'bg-indigo-50 text-indigo-700 border-indigo-200',
-        Dinner: 'bg-rose-50 text-rose-700 border-rose-200'
-      };
-
       const dayLegs = state.transit.filter(t => t.date === day.date);
+      const nextTodoIdx = filtered.findIndex(a => !a.done);
       list.innerHTML = filtered.map((a, idx) => {
+        const times = parseActTimes(a);
+        const isLast = idx === filtered.length - 1;
         const isFlight = /\bflight\b/i.test(a.title);
+        const isHotel = a.category === 'Accommodation' || (/^(rest @|pack & check out|check-?in)/i.test(a.title) && a.category !== 'Transportation');
+        const isTodo = Boolean(a.isTodo);
         const isTransitAct = !isFlight && (a.category === 'Transportation' || /\b(hsr|train|bus|ferry|uber|mrt)\b/i.test(a.title));
-        const linkedLeg = (isTransitAct && !a.hideLinkedTransit && dayLegs.length) ? dayLegs[0] : null;
-        const bestOpt = linkedLeg ? (linkedLeg.options.find(o => o.type === linkedLeg.preferred) || linkedLeg.options[0]) : null;
-        return `
-        <div draggable="true" data-drag-id="${a.id}" class="act-card relative flex items-start gap-2.5 p-3.5 rounded-2xl border transition-all ${a.done ? 'bg-slate-50/80 border-slate-200 opacity-75' : 'bg-white border-slate-200 hover:border-slate-300'}">
-          <div class="flex flex-col items-center gap-0.5 pt-0.5 shrink-0">
-            <span class="cursor-grab active:cursor-grabbing text-slate-300 hover:text-slate-500" title="Drag to reorder">
-              <i data-lucide="grip-vertical" class="w-4 h-4"></i>
-            </span>
-          </div>
-          <input type="checkbox" data-toggle-act="${a.id}" ${a.done ? 'checked' : ''} class="mt-1 w-4 h-4 rounded border-slate-300 text-teal-600 focus:ring-[#007AFF] cursor-pointer shrink-0" />
-          <div class="flex-1 min-w-0">
-            <div class="flex items-center gap-2 flex-wrap">
-              <span class="w-5 h-5 rounded-full bg-[#007AFF]/10 text-[#007AFF] inline-flex items-center justify-center shrink-0">
-                <i data-lucide="${a.category === 'Transportation' ? 'train-front' : (a.category === 'Food' ? 'utensils' : (a.category === 'Taipei Marathon' ? 'trophy' : (a.category === 'Shopping' ? 'shopping-bag' : 'map-pin')))}" class="w-3 h-3"></i>
-              </span>
-              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md border ${slotColors[a.slot] || 'bg-slate-100 text-slate-700'}">${esc(a.slot)}</span>
-              <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">${esc(a.category)}</span>
-            </div>
-            <div class="text-sm font-semibold text-[#1D1D1F] mt-1.5 ${a.done ? 'line-through text-slate-500' : ''}">${esc(a.title)}</div>
-            ${a.notes ? `<p class="text-xs text-slate-500 mt-1 leading-relaxed">${esc(a.notes)}</p>` : ''}
-            ${bestOpt ? `
-              <div class="mt-2.5 p-2.5 rounded-lg bg-[#007AFF]/8 border border-[#007AFF]/25 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <div class="min-w-0">
-                  <div class="flex items-center gap-1.5 flex-wrap">
-                    <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-[#007AFF] text-white">Best Option</span>
-                    <span class="text-xs font-semibold text-[#1D1D1F] truncate">${esc(bestOpt.mode)}</span>
+        const matchingDayLeg = (isTransitAct && !a.hideLinkedTransit) ? (dayLegs.find(l => doesLegMatchActTime(l, a)) || null) : null;
+        const customTransit = (!a.hideLinkedTransit && a.customTransit) ? a.customTransit : null;
+        const linkedLeg = customTransit ? null : matchingDayLeg;
+        const bestOpt = customTransit
+          ? customTransit.best
+          : (linkedLeg ? (linkedLeg.options.find(o => o.type === linkedLeg.preferred) || linkedLeg.options[0]) : null);
+
+        const effectiveCat = isHotel ? 'Accommodation' : (a.category || 'Attraction');
+        const catMeta = CATEGORY_META[effectiveCat] || CATEGORY_META.Attraction;
+        const iconName = catMeta.icon;
+        const iconStyle = catMeta.cls;
+
+        let cardBodyHtml = '';
+        if (isFlight) {
+          const flMatch = a.title.match(/BR\d+/i);
+          const flCode = flMatch ? flMatch[0].toUpperCase() : 'Flight';
+          const isReturn = /TPE.*MNL/i.test(a.title);
+          const fromCode = isReturn ? 'TPE' : 'MNL';
+          const fromCity = isReturn ? 'Taipei' : 'Manila';
+          const toCode = isReturn ? 'MNL' : 'TPE';
+          const toCity = isReturn ? 'Manila' : 'Taipei';
+          const termTxt = isReturn ? 'T2 to T1' : 'T1 to T2';
+          const todoItems = (a.notes || '').split(',').map(s => s.replace(/\.$/, '').trim()).filter(Boolean);
+          cardBodyHtml = `
+            <div class="p-4">
+              <div class="flex items-center justify-between text-[12px] text-[#52525B] dark:text-slate-300 font-medium">
+                <span>${esc(flCode)} · ${termTxt}</span>
+                <span class="tabular-nums">2h 20m</span>
+              </div>
+              <div class="flex items-center justify-between gap-3 mt-1.5">
+                <div>
+                  <div class="text-[22px] font-bold text-[#1D1D1F] dark:text-white tracking-tight leading-none">${fromCode}</div>
+                  <div class="text-[12px] text-[#52525B] dark:text-slate-300 mt-1">${fromCity}</div>
+                </div>
+                <div class="flex-1 flex items-center gap-2 px-1">
+                  <div class="flex-1 border-t border-dashed border-slate-300 dark:border-white/20"></div>
+                  <i data-lucide="plane" class="w-4 h-4 text-[#007AFF] shrink-0"></i>
+                  <div class="flex-1 border-t border-dashed border-slate-300 dark:border-white/20"></div>
+                </div>
+                <div class="text-right">
+                  <div class="text-[22px] font-bold text-[#1D1D1F] dark:text-white tracking-tight leading-none">${toCode}</div>
+                  <div class="text-[12px] text-[#52525B] dark:text-slate-300 mt-1">${toCity}</div>
+                </div>
+              </div>
+              ${todoItems.length ? `
+                <div class="mt-3.5 pt-3 border-t border-black/[0.06] dark:border-white/10 space-y-2.5">
+                  ${todoItems.map((item, subIdx) => {
+                    const subDone = Boolean(a.todoChecks && a.todoChecks[subIdx]);
+                    return `
+                    <label class="flex items-start gap-2.5 cursor-pointer" data-stop-card-tap="1">
+                      <input type="checkbox" data-toggle-subtodo="${a.id}" data-sub-idx="${subIdx}" ${subDone ? 'checked' : ''} class="mt-0.5 w-4 h-4 rounded border-slate-300 text-[#007AFF] focus:ring-[#007AFF] shrink-0" />
+                      <span class="text-[13px] text-[#1D1D1F] dark:text-slate-100 leading-snug ${subDone ? 'line-through opacity-60' : ''}">${esc(item)}</span>
+                    </label>
+                  `; }).join('')}
+                </div>
+              ` : ''}
+            </div>`;
+        } else {
+          const cleanTitle = a.title.replace(/\s*\(\d{1,2}:\d{2}[^)]*\)/g, '').trim();
+          const noteItems = isTodo && a.notes
+            ? a.notes.split(',').map(s => s.replace(/\.$/, '').trim()).filter(Boolean)
+            : [];
+          const hasMultiTodo = isTodo && noteItems.length > 1;
+          const noteText = !hasMultiTodo ? (a.notes ? a.notes : (bestOpt ? `${bestOpt.mode} · ${bestOpt.fare}` : '')) : '';
+          cardBodyHtml = `
+            <div class="p-3.5">
+              <div class="flex items-center gap-3">
+                ${isTodo && !hasMultiTodo ? `
+                  <input type="checkbox" data-toggle-act="${a.id}" ${a.done ? 'checked' : ''} data-stop-card-tap="1" class="w-4 h-4 rounded border-slate-300 text-[#007AFF] focus:ring-[#007AFF] cursor-pointer shrink-0" />
+                ` : `
+                  <div class="w-10 h-10 rounded-xl ${iconStyle} flex items-center justify-center shrink-0">
+                    <i data-lucide="${iconName}" class="w-5 h-5"></i>
                   </div>
-                  <div class="text-[11px] text-slate-600 mt-0.5 tabular-nums">ETD ${esc(bestOpt.etd)} → ETA ${esc(bestOpt.eta)} · ${esc(bestOpt.fare)}</div>
+                `}
+                <div class="flex-1 min-w-0">
+                  <div class="text-[15px] sm:text-[16px] font-semibold text-[#1D1D1F] dark:text-white leading-snug ${a.done ? 'line-through opacity-60' : ''}">${esc(cleanTitle)}</div>
+                  ${noteText ? `<p class="text-[13px] text-[#52525B] dark:text-slate-300 mt-0.5 leading-snug line-clamp-2">${esc(noteText)}</p>` : ''}
+                  ${!hasMultiTodo && bestOpt ? `
+                    <button type="button" ${customTransit ? `data-open-act-transit="${a.id}"` : `data-open-leg-date="${day.date}"`} data-stop-card-tap="1" class="mt-1.5 inline-flex items-center gap-1 text-[12px] font-semibold text-[#007AFF] hover:underline">
+                      <span>Transit options (${esc(bestOpt.etd)} → ${esc(bestOpt.eta)})</span>
+                      <i data-lucide="chevron-right" class="w-3 h-3"></i>
+                    </button>
+                  ` : ''}
                 </div>
-                <div class="flex items-center gap-1 shrink-0 self-start sm:self-center">
-                  <button data-edit-topt-leg="${linkedLeg.id}" data-edit-topt-type="${bestOpt.type}" class="p-1 text-[#007AFF] hover:bg-[#007AFF]/15 rounded-md" title="Edit transit suggestion"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
-                  <button data-unlink-act-transit="${a.id}" class="p-1 text-[#AAAAAA] hover:text-rose-600 hover:bg-rose-50 rounded-md" title="Hide transit suggestion for this activity"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
-                  <button data-open-leg-date="${day.date}" class="text-[11px] font-semibold text-[#007AFF] bg-white hover:bg-[#007AFF]/15 border border-[#007AFF]/25 px-2.5 py-1 rounded-md">View Options →</button>
+                <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
+              </div>
+              ${hasMultiTodo ? `
+                <div class="mt-3 pt-2.5 border-t border-black/[0.06] dark:border-white/10 space-y-2">
+                  ${noteItems.map((item, subIdx) => {
+                    const subDone = Boolean(a.todoChecks && a.todoChecks[subIdx]);
+                    return `
+                    <label class="flex items-start gap-2.5 cursor-pointer" data-stop-card-tap="1">
+                      <input type="checkbox" data-toggle-subtodo="${a.id}" data-sub-idx="${subIdx}" ${subDone ? 'checked' : ''} class="mt-0.5 w-4 h-4 rounded border-slate-300 text-[#007AFF] focus:ring-[#007AFF] cursor-pointer shrink-0" />
+                      <span class="text-[13px] text-[#1D1D1F] dark:text-slate-100 leading-snug ${subDone ? 'line-through opacity-60' : ''}">${esc(item)}</span>
+                    </label>
+                  `; }).join('')}
                 </div>
-              </div>
-            ` : (isTransitAct && a.hideLinkedTransit && dayLegs.length ? `
-              <div class="mt-2">
-                <button data-relink-act-transit="${a.id}" class="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 hover:text-[#007AFF] bg-slate-50 hover:bg-[#007AFF]/10 border border-slate-200 px-2 py-0.5 rounded-md">
-                  <i data-lucide="link" class="w-3 h-3"></i>
-                  <span>Show linked transit option</span>
-                </button>
-              </div>
-            ` : (isTransitAct && !dayLegs.length ? `
-              <div class="mt-2 flex items-center gap-2">
-                <button data-gen-transit-act="${a.id}" class="inline-flex items-center gap-1 text-[11px] font-semibold text-[#007AFF] bg-[#007AFF]/10 hover:bg-[#007AFF]/15 border border-[#007AFF]/25 px-2.5 py-1 rounded-md">
-                  <i data-lucide="sparkles" class="w-3 h-3"></i>
-                  <span>Auto-Generate Best Transit Option</span>
-                </button>
-              </div>
-            ` : ''))}
+                ${bestOpt ? `
+                  <button type="button" ${customTransit ? `data-open-act-transit="${a.id}"` : `data-open-leg-date="${day.date}"`} data-stop-card-tap="1" class="mt-2.5 inline-flex items-center gap-1 text-[12px] font-semibold text-[#007AFF] hover:underline">
+                    <span>Transit options (${esc(bestOpt.etd)} → ${esc(bestOpt.eta)})</span>
+                    <i data-lucide="chevron-right" class="w-3 h-3"></i>
+                  </button>
+                ` : ''}
+              ` : ''}
+            </div>`;
+        }
+
+        return `
+        <div class="flex items-stretch gap-2.5">
+          <!-- Left Timeline Column -->
+          <div class="w-[46px] shrink-0 flex flex-col items-end pt-3 text-right select-none">
+            <span class="text-[13px] font-semibold text-[#1D1D1F] dark:text-white tabular-nums leading-none">${esc(times.start)}</span>
+            ${times.end ? `<span class="text-[11px] text-[#52525B] dark:text-slate-400 tabular-nums mt-1 leading-none">${esc(times.end)}</span>` : ''}
           </div>
-          <div class="flex items-center gap-0.5 shrink-0">
-            <button data-move-act="${a.id}" data-dir="-1" class="p-1 text-[#AAAAAA] hover:text-slate-700 hover:bg-slate-100 rounded-lg ${idx === 0 ? 'opacity-30 pointer-events-none' : ''}" title="Move up">
-              <i data-lucide="chevron-up" class="w-3.5 h-3.5"></i>
-            </button>
-            <button data-move-act="${a.id}" data-dir="1" class="p-1 text-[#AAAAAA] hover:text-slate-700 hover:bg-slate-100 rounded-lg ${idx === filtered.length - 1 ? 'opacity-30 pointer-events-none' : ''}" title="Move down">
-              <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
-            </button>
-            <button data-edit-act="${a.id}" class="p-1.5 text-[#AAAAAA] hover:text-slate-700 hover:bg-slate-100 rounded-lg" title="Edit">
-              <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-            </button>
-            <button data-del-act="${a.id}" class="p-1.5 text-[#AAAAAA] hover:text-rose-600 hover:bg-rose-50 rounded-lg" title="Delete">
-              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-            </button>
+          <div class="flex flex-col items-center pt-3.5 shrink-0">
+            <span class="w-2.5 h-2.5 rounded-full ${idx === nextTodoIdx ? 'bg-[#007AFF] ring-4 ring-[#007AFF]/15' : (a.done ? 'bg-emerald-500/75' : 'bg-slate-300 dark:bg-slate-600')} shrink-0 transition-colors"></span>
+            ${!isLast ? '<span class="w-px flex-1 bg-slate-200 dark:bg-white/15 mt-1.5"></span>' : ''}
+          </div>
+          <!-- Right Swipeable / Long-Press Reorderable Card (16pt radius, hairline border, no shadow) -->
+          <div data-drag-id="${a.id}" class="act-card relative flex-1 min-w-0 rounded-2xl overflow-hidden select-none">
+            <!-- Swipe-to-reveal Edit / Delete Actions -->
+            <div class="act-swipe-actions absolute inset-y-0 right-0 flex items-stretch z-0 opacity-0 pointer-events-none transition-opacity duration-150">
+              <button type="button" data-edit-act="${a.id}" class="w-16 bg-[#007AFF] text-white flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold">
+                <i data-lucide="pencil" class="w-4 h-4"></i>
+                <span>Edit</span>
+              </button>
+              <button type="button" data-del-act="${a.id}" class="w-16 bg-rose-600 text-white flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                <span>Delete</span>
+              </button>
+            </div>
+            <!-- Foreground Card Surface -->
+            <div class="act-card-inner relative z-10 bg-white dark:bg-[#1C1C1E] border border-black/[0.08] dark:border-white/10 rounded-2xl transition-transform duration-200 ${a.done ? 'opacity-75' : ''}">
+              ${cardBodyHtml}
+            </div>
           </div>
         </div>`;
       }).join('');
@@ -2459,6 +2860,7 @@
       const catBtn = e.target.closest('[data-cat-filter]');
       if (catBtn) {
         state.categoryFilter = catBtn.dataset.catFilter;
+        const pf = document.getElementById('plan-filter-popover'); if (pf) pf.classList.add('hidden');
         renderCalendarAndDay();
         if (window.lucide) lucide.createIcons();
         return;
@@ -2476,6 +2878,19 @@
           day.activities.splice(next, 0, item);
           saveState();
           renderAll();
+        }
+        return;
+      }
+
+      const openActTransit = e.target.closest('[data-open-act-transit]');
+      if (openActTransit) {
+        const actId = openActTransit.dataset.openActTransit;
+        const day = state.days.find(d => d.date === state.selectedDate);
+        const act = day && day.activities.find(a => a.id === actId);
+        if (act && act.customTransit) {
+          window.__activeActTransitId = act.id;
+          renderActTransitModal(act);
+          openModal('modal-act-transit');
         }
         return;
       }
@@ -2542,7 +2957,24 @@
           document.getElementById('act-category').value = act.category;
           document.getElementById('act-title').value = act.title;
           document.getElementById('act-notes').value = act.notes || '';
+          document.getElementById('act-is-todo').checked = Boolean(act.isTodo);
+          document.getElementById('act-done').checked = Boolean(act.done);
+          if (window.__syncModalTransitStatus) window.__syncModalTransitStatus(act);
           openModal('modal-activity');
+        }
+        return;
+      }
+
+      const undoDoneBtn = e.target.closest('[data-undo-done]');
+      if (undoDoneBtn) {
+        const [dDate, aId] = undoDoneBtn.dataset.undoDone.split('|');
+        const targetDay = state.days.find(d => d.date === dDate);
+        const targetAct = targetDay && targetDay.activities.find(a => a.id === aId);
+        if (targetAct) {
+          targetAct.done = false;
+          saveState();
+          renderAll();
+          showToast('Marked as not done');
         }
         return;
       }
@@ -2551,19 +2983,10 @@
       if (delAct) {
         const day = state.days.find(d => d.date === state.selectedDate);
         const target = day.activities.find(a => a.id === delAct.dataset.delAct);
-        if (target) {
-          state.deletedActivities.unshift({
-            ...JSON.parse(JSON.stringify(target)),
-            date: day.date,
-            dayLabel: `Day ${day.dayNum} · ${day.shortDate}`,
-            deletedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-          });
-          if (state.deletedActivities.length > 25) state.deletedActivities.length = 25;
-        }
-        day.activities = day.activities.filter(a => a.id !== delAct.dataset.delAct);
-        saveState();
-        renderAll();
-        showToast('Moved to Recently Deleted');
+        window.__pendingDeleteActId = delAct.dataset.delAct;
+        const titleEl = document.getElementById('confirm-del-act-title');
+        if (titleEl) titleEl.textContent = target ? `"${target.title}"` : 'this activity';
+        openModal('modal-confirm-delete-act');
         return;
       }
 
@@ -2939,14 +3362,25 @@
         e.target.value = '';
         return;
       }
+      if (e.target.matches('[data-toggle-subtodo]')) {
+        const day = state.days.find(d => d.date === state.selectedDate);
+        const act = day.activities.find(a => a.id === e.target.dataset.toggleSubtodo);
+        const subIdx = e.target.dataset.subIdx;
+        if (act && subIdx !== undefined) {
+          if (!act.todoChecks || typeof act.todoChecks !== 'object') act.todoChecks = {};
+          act.todoChecks[subIdx] = e.target.checked;
+          saveState();
+          renderCalendarAndDay();
+          if (window.lucide) lucide.createIcons();
+        }
+      }
       if (e.target.matches('[data-toggle-act]')) {
         const day = state.days.find(d => d.date === state.selectedDate);
         const act = day.activities.find(a => a.id === e.target.dataset.toggleAct);
         if (act) {
           act.done = e.target.checked;
           saveState();
-          renderCalendarAndDay();
-          if (window.lucide) lucide.createIcons();
+          renderAll();
         }
       }
     });
@@ -3037,10 +3471,85 @@
       renderAll();
     });
 
+    let draftModalTransit = { customTransit: null, hideLinkedTransit: false };
+
+    function updateModalTransitStatus(actLike) {
+      const statusEl = document.getElementById('act-transit-status');
+      if (!statusEl) return;
+      if (draftModalTransit.hideLinkedTransit) {
+        statusEl.textContent = 'Removed';
+        return;
+      }
+      if (draftModalTransit.customTransit) {
+        const ct = draftModalTransit.customTransit;
+        statusEl.textContent = `${ct.generatedAt}: ${ct.etd} → ${ct.eta}`;
+        return;
+      }
+      const day = state.days.find(d => d.date === state.selectedDate);
+      const dayLegs = state.transit.filter(t => t.date === (day ? day.date : ''));
+      const isTransitAct = actLike && !/\bflight\b/i.test(actLike.title || '') && (actLike.category === 'Transportation' || /\b(hsr|train|bus|ferry|uber|mrt)\b/i.test(actLike.title || ''));
+      const leg = isTransitAct ? dayLegs.find(l => doesLegMatchActTime(l, actLike)) : null;
+      if (leg && leg.options && leg.options.length) {
+        const pref = leg.options.find(o => o.type === leg.preferred) || leg.options[0];
+        statusEl.textContent = `Linked: ${pref.etd} → ${pref.eta}`;
+      } else {
+        statusEl.textContent = 'None';
+      }
+    }
+    window.__syncModalTransitStatus = (act) => {
+      draftModalTransit = {
+        customTransit: act && act.customTransit ? JSON.parse(JSON.stringify(act.customTransit)) : null,
+        hideLinkedTransit: Boolean(act && act.hideLinkedTransit)
+      };
+      updateModalTransitStatus(act);
+    };
+
+    document.getElementById('btn-act-gen-slot-transit').addEventListener('click', async () => {
+      const statusEl = document.getElementById('act-transit-status');
+      if (statusEl) statusEl.textContent = 'Locating…';
+      const mockAct = {
+        slot: document.getElementById('act-slot').value,
+        category: document.getElementById('act-category').value,
+        title: document.getElementById('act-title').value.trim(),
+        notes: document.getElementById('act-notes').value.trim()
+      };
+      const origin = await getCurrentOriginSafe(state.selectedDate);
+      draftModalTransit.hideLinkedTransit = false;
+      draftModalTransit.customTransit = generateActivityTransitData(mockAct, state.selectedDate, false, origin);
+      updateModalTransitStatus(mockAct);
+      showToast(origin.isGps ? `Generated from your GPS (${mockAct.slot})` : `Generated for ${mockAct.slot}`);
+    });
+
+    document.getElementById('btn-act-gen-now-transit').addEventListener('click', async () => {
+      const statusEl = document.getElementById('act-transit-status');
+      if (statusEl) statusEl.textContent = 'Locating…';
+      const mockAct = {
+        slot: document.getElementById('act-slot').value,
+        category: document.getElementById('act-category').value,
+        title: document.getElementById('act-title').value.trim(),
+        notes: document.getElementById('act-notes').value.trim()
+      };
+      const origin = await getCurrentOriginSafe(state.selectedDate);
+      draftModalTransit.hideLinkedTransit = false;
+      draftModalTransit.customTransit = generateActivityTransitData(mockAct, state.selectedDate, true, origin);
+      updateModalTransitStatus(mockAct);
+      showToast(origin.isGps ? `Generated from GPS · ${draftModalTransit.customTransit.etd}` : `Generated for ${draftModalTransit.customTransit.etd}`);
+    });
+
+    document.getElementById('btn-act-remove-transit').addEventListener('click', () => {
+      draftModalTransit.hideLinkedTransit = true;
+      draftModalTransit.customTransit = null;
+      updateModalTransitStatus(null);
+      showToast('Transport options removed');
+    });
+
     document.getElementById('btn-add-activity').addEventListener('click', () => {
       document.getElementById('modal-activity-title').textContent = 'Add Activity';
       document.getElementById('form-activity').reset();
       document.getElementById('act-id').value = '';
+      document.getElementById('act-is-todo').checked = false;
+      document.getElementById('act-done').checked = false;
+      window.__syncModalTransitStatus(null);
       openModal('modal-activity');
     });
 
@@ -3054,16 +3563,29 @@
         category: document.getElementById('act-category').value,
         title: document.getElementById('act-title').value.trim(),
         notes: document.getElementById('act-notes').value.trim(),
-        done: false
+        isTodo: document.getElementById('act-is-todo').checked,
+        done: document.getElementById('act-done').checked,
+        hideLinkedTransit: draftModalTransit.hideLinkedTransit
       };
+      if (draftModalTransit.customTransit) payload.customTransit = draftModalTransit.customTransit;
       if (id) {
         const idx = day.activities.findIndex(a => a.id === id);
         if (idx !== -1) {
-          payload.done = day.activities[idx].done;
+          if (day.activities[idx].todoChecks) payload.todoChecks = day.activities[idx].todoChecks;
           day.activities[idx] = payload;
         }
       } else {
-        day.activities.push(payload);
+        const SLOT_ORDER = { Morning: 0, Lunch: 1, Afternoon: 2, Dinner: 3 };
+        const targetOrder = SLOT_ORDER[payload.slot] ?? 3;
+        let insertIdx = day.activities.length;
+        for (let i = 0; i < day.activities.length; i++) {
+          const actOrder = SLOT_ORDER[day.activities[i].slot] ?? 3;
+          if (actOrder > targetOrder) {
+            insertIdx = i;
+            break;
+          }
+        }
+        day.activities.splice(insertIdx, 0, payload);
       }
       saveState();
       closeModal('modal-activity');
@@ -3076,6 +3598,58 @@
       const sel = document.getElementById('tr-date');
       sel.innerHTML = state.days.map(d => `<option value="${d.date}">${d.shortDate} (${d.weekday})</option>`).join('');
       openModal('modal-transit');
+    });
+
+    function renderActTransitModal(act) {
+      const ct = act.customTransit;
+      if (!ct) return;
+      document.getElementById('modal-act-transit-title').textContent = act.title.replace(/\s*\(\d{1,2}:\d{2}[^)]*\)/g, '').trim();
+      const locSub = ct.originLabel ? `From ${ct.originLabel}${ct.distLabel ? ` · ${ct.distLabel}` : ''}` : `Based on ${ct.generatedAt}`;
+      document.getElementById('modal-act-transit-sub').textContent = `${locSub} (${ct.etd})`;
+      const cardsHtml = [ct.best, ct.fastest].map((opt, idx) => `
+        <div class="p-3.5 rounded-xl border ${idx === 0 ? 'border-[#007AFF]/30 bg-[#007AFF]/5' : 'border-black/[0.08] dark:border-white/10 bg-slate-50 dark:bg-white/5'}">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider ${idx === 0 ? 'text-[#007AFF]' : 'text-emerald-600'}">${esc(opt.badge)}</span>
+            <span class="text-xs font-semibold text-[#1D1D1F] dark:text-white tabular-nums">${esc(opt.etd)} → ${esc(opt.eta)} · ${esc(opt.duration)}</span>
+          </div>
+          <div class="text-sm font-bold text-[#1D1D1F] dark:text-white mt-1">${esc(opt.mode)} <span class="font-semibold text-[#52525B] dark:text-slate-300">(${esc(opt.fare)})</span></div>
+          <p class="text-xs text-[#52525B] dark:text-slate-300 mt-1 leading-relaxed">${esc(opt.steps)}</p>
+        </div>
+      `).join('');
+      const mapsLinkHtml = ct.mapsUrl ? `
+        <a href="${esc(ct.mapsUrl)}" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-semibold text-[#007AFF] bg-[#007AFF]/10 hover:bg-[#007AFF]/15 rounded-xl transition-colors">
+          <i data-lucide="navigation" class="w-3.5 h-3.5"></i>
+          <span>Open Live Transit Directions in Google Maps</span>
+        </a>
+      ` : '';
+      document.getElementById('modal-act-transit-body').innerHTML = cardsHtml + mapsLinkHtml;
+      if (window.lucide) lucide.createIcons();
+    }
+
+    document.getElementById('btn-modal-act-transit-now').addEventListener('click', async () => {
+      const day = state.days.find(d => d.date === state.selectedDate);
+      const act = day && day.activities.find(a => a.id === window.__activeActTransitId);
+      if (!act) return;
+      document.getElementById('modal-act-transit-sub').textContent = 'Checking your current location…';
+      const origin = await getCurrentOriginSafe(state.selectedDate);
+      act.hideLinkedTransit = false;
+      act.customTransit = generateActivityTransitData(act, state.selectedDate, true, origin);
+      saveState();
+      renderActTransitModal(act);
+      renderCalendarAndDay();
+      showToast(origin.isGps ? `Updated from GPS · ${act.customTransit.etd}` : `Updated for ${act.customTransit.etd}`);
+    });
+
+    document.getElementById('btn-modal-act-transit-remove').addEventListener('click', () => {
+      const day = state.days.find(d => d.date === state.selectedDate);
+      const act = day && day.activities.find(a => a.id === window.__activeActTransitId);
+      if (!act) return;
+      act.hideLinkedTransit = true;
+      delete act.customTransit;
+      saveState();
+      closeModal('modal-act-transit');
+      renderAll();
+      showToast('Transport options removed');
     });
 
     document.getElementById('form-edit-transit-opt').addEventListener('submit', (e) => {
@@ -3251,53 +3825,281 @@
     document.getElementById('btn-refresh-weather').addEventListener('click', fetchLiveWeather);
 
 
-    // --- DRAG & DROP REORDERING ---
-    let draggedActId = null;
-    const actListEl = document.getElementById('activities-list');
-
-    actListEl.addEventListener('dragstart', (e) => {
-      const card = e.target.closest('[data-drag-id]');
-      if (!card) return;
-      draggedActId = card.dataset.dragId;
-      card.classList.add('opacity-50');
-      e.dataTransfer.effectAllowed = 'move';
-    });
-
-    actListEl.addEventListener('dragover', (e) => {
-      e.preventDefault();
-      const card = e.target.closest('[data-drag-id]');
-      if (card && card.dataset.dragId !== draggedActId) {
-        card.classList.add('ring-2', 'ring-[#007AFF]');
-      }
-    });
-
-    actListEl.addEventListener('dragleave', (e) => {
-      const card = e.target.closest('[data-drag-id]');
-      if (card) card.classList.remove('ring-2', 'ring-[#007AFF]');
-    });
-
-    actListEl.addEventListener('drop', (e) => {
-      e.preventDefault();
-      const targetCard = e.target.closest('[data-drag-id]');
-      document.querySelectorAll('.act-card').forEach(c => c.classList.remove('ring-2', 'ring-[#007AFF]', 'opacity-50'));
-      if (!targetCard || !draggedActId || targetCard.dataset.dragId === draggedActId) return;
-      const day = state.days.find(d => d.date === state.selectedDate);
-      const fromIdx = day.activities.findIndex(a => a.id === draggedActId);
-      const toIdx = day.activities.findIndex(a => a.id === targetCard.dataset.dragId);
-      if (fromIdx !== -1 && toIdx !== -1) {
-        const [moved] = day.activities.splice(fromIdx, 1);
-        day.activities.splice(toIdx, 0, moved);
+    // --- CONFIRM DELETE ACTIVITY ---
+    const confirmDelActBtn = document.getElementById('btn-confirm-del-act');
+    if (confirmDelActBtn) {
+      confirmDelActBtn.addEventListener('click', () => {
+        const actId = window.__pendingDeleteActId;
+        window.__pendingDeleteActId = null;
+        closeModal('modal-confirm-delete-act');
+        if (!actId) return;
+        const day = state.days.find(d => d.date === state.selectedDate);
+        const target = day.activities.find(a => a.id === actId);
+        if (target) {
+          state.deletedActivities.unshift({
+            ...JSON.parse(JSON.stringify(target)),
+            date: day.date,
+            dayLabel: `Day ${day.dayNum} · ${day.shortDate}`,
+            deletedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+          });
+          if (state.deletedActivities.length > 25) state.deletedActivities.length = 25;
+        }
+        day.activities = day.activities.filter(a => a.id !== actId);
         saveState();
         renderAll();
-        showToast('Activity order updated');
-      }
-      draggedActId = null;
+        showToast('Moved to Recently Deleted');
+      });
+    }
+
+    // --- PLAN FILTER POPOVER ---
+    const planFilterBtn = document.getElementById('btn-plan-filter');
+    const planFilterPop = document.getElementById('plan-filter-popover');
+    if (planFilterBtn && planFilterPop) {
+      planFilterBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        planFilterPop.classList.toggle('hidden');
+      });
+      document.addEventListener('click', (e) => {
+        if (!planFilterPop.classList.contains('hidden') && !e.target.closest('#plan-filter-popover') && !e.target.closest('#btn-plan-filter')) {
+          planFilterPop.classList.add('hidden');
+        }
+      });
+    }
+
+    // --- SWIPE FOR EDIT/DELETE + LONG-PRESS 120Hz SPRING REORDER ---
+    const actListEl = document.getElementById('activities-list');
+    let pDrag = null;
+    let holdTimer = null;
+    let swipeState = null;
+
+    function closeAllSwipes(exceptCard) {
+      actListEl.querySelectorAll('.act-card').forEach(c => {
+        if (c === exceptCard) return;
+        const inner = c.querySelector('.act-card-inner');
+        const acts = c.querySelector('.act-swipe-actions');
+        if (inner) inner.style.transform = 'translate3d(0,0,0)';
+        if (acts) { acts.classList.add('opacity-0', 'pointer-events-none'); }
+        c.dataset.swiped = '0';
+      });
+    }
+
+    function startLongPressDrag(card, pointerId, clientY) {
+      const scroller = document.getElementById('app-scroll');
+      const startScrollTop = scroller ? scroller.scrollTop : 0;
+      const cardEls = Array.from(actListEl.querySelectorAll('.act-card'));
+      const items = cardEls.map(el => {
+        const r = el.getBoundingClientRect();
+        return { el, id: el.dataset.dragId, top: r.top, height: r.height, centerY: r.top + r.height / 2 };
+      });
+      const fromIdx = items.findIndex(it => it.el === card);
+      if (fromIdx === -1) return;
+
+      const gap = items.length > 1
+        ? Math.max(8, Math.round(items[1].top - (items[0].top + items[0].height)))
+        : 12;
+      const dragSpan = items[fromIdx].height + gap;
+
+      items.forEach((it, idx) => {
+        if (idx !== fromIdx) {
+          it.el.style.transition = 'transform 290ms cubic-bezier(0.34, 1.45, 0.64, 1)';
+          it.el.style.willChange = 'transform';
+        }
+      });
+
+      card.style.transition = 'box-shadow 180ms ease';
+      card.style.willChange = 'transform';
+      card.style.zIndex = '30';
+      card.style.transform = 'translate3d(0, 0, 0) scale(1.02)';
+      card.classList.add('ring-2', 'ring-[#007AFF]/80', 'shadow-xl');
+      if (navigator.vibrate) try { navigator.vibrate(12); } catch (_) {}
+
+      pDrag = {
+        id: card.dataset.dragId,
+        card,
+        pointerId,
+        startY: clientY,
+        startScrollTop,
+        items,
+        fromIdx,
+        targetIdx: fromIdx,
+        gap,
+        dragSpan,
+        origCenterY: items[fromIdx].centerY
+      };
+    }
+
+    actListEl.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('[data-edit-act], [data-del-act], [data-stop-card-tap], input, button')) return;
+      const card = e.target.closest('.act-card');
+      if (!card || pDrag) return;
+      const inner = card.querySelector('.act-card-inner');
+      const acts = card.querySelector('.act-swipe-actions');
+
+      swipeState = {
+        card,
+        inner,
+        acts,
+        pointerId: e.pointerId,
+        startX: e.clientX,
+        startY: e.clientY,
+        wasOpen: card.dataset.swiped === '1',
+        mode: null
+      };
+
+      clearTimeout(holdTimer);
+      holdTimer = setTimeout(() => {
+        if (!swipeState || swipeState.mode) return;
+        closeAllSwipes();
+        swipeState = null;
+        try { card.setPointerCapture(e.pointerId); } catch (_) {}
+        startLongPressDrag(card, e.pointerId, e.clientY);
+      }, 280);
     });
 
-    actListEl.addEventListener('dragend', () => {
-      draggedActId = null;
-      document.querySelectorAll('.act-card').forEach(c => c.classList.remove('ring-2', 'ring-[#007AFF]', 'opacity-50'));
+    actListEl.addEventListener('contextmenu', (e) => {
+      if (e.target.closest('.act-card')) e.preventDefault();
     });
+
+    window.addEventListener('touchmove', (e) => {
+      if (pDrag || (swipeState && swipeState.mode === 'swipe')) {
+        if (e.cancelable) e.preventDefault();
+      }
+    }, { passive: false });
+
+    window.addEventListener('pointermove', (e) => {
+      if (pDrag && e.pointerId === pDrag.pointerId) {
+        const scroller = document.getElementById('app-scroll');
+        if (scroller) {
+          if (e.clientY < 96) scroller.scrollTop -= 8;
+          else if (e.clientY > window.innerHeight - 104) scroller.scrollTop += 8;
+        }
+        const scrollOffset = (scroller ? scroller.scrollTop : 0) - pDrag.startScrollTop;
+        const dy = (e.clientY - pDrag.startY) + scrollOffset;
+        pDrag.card.style.transform = `translate3d(0, ${dy.toFixed(1)}px, 0) scale(1.02)`;
+
+        const dragCenterY = pDrag.origCenterY + dy;
+        let newIdx = 0;
+        for (let i = 0; i < pDrag.items.length; i++) {
+          if (i === pDrag.fromIdx) continue;
+          if (dragCenterY > pDrag.items[i].centerY) newIdx++;
+        }
+
+        if (newIdx !== pDrag.targetIdx) {
+          pDrag.targetIdx = newIdx;
+          pDrag.items.forEach((it, idx) => {
+            if (idx === pDrag.fromIdx) return;
+            let shift = 0;
+            if (pDrag.fromIdx < newIdx && idx > pDrag.fromIdx && idx <= newIdx) shift = -pDrag.dragSpan;
+            else if (pDrag.fromIdx > newIdx && idx >= newIdx && idx < pDrag.fromIdx) shift = pDrag.dragSpan;
+            it.el.style.transform = shift ? `translate3d(0, ${shift}px, 0)` : 'translate3d(0, 0, 0)';
+          });
+        }
+        return;
+      }
+
+      if (swipeState && e.pointerId === swipeState.pointerId) {
+        const dx = e.clientX - swipeState.startX;
+        const dy = e.clientY - swipeState.startY;
+        if (!swipeState.mode) {
+          if (Math.abs(dx) > 10 || Math.abs(dy) > 10) {
+            clearTimeout(holdTimer);
+            swipeState.mode = Math.abs(dx) > Math.abs(dy) ? 'swipe' : 'scroll';
+            if (swipeState.mode === 'swipe') {
+              closeAllSwipes(swipeState.card);
+              if (swipeState.inner) swipeState.inner.style.transition = 'none';
+              if (swipeState.acts) swipeState.acts.classList.remove('opacity-0', 'pointer-events-none');
+            }
+          }
+        }
+        if (swipeState.mode === 'swipe' && swipeState.inner) {
+          const base = swipeState.wasOpen ? -128 : 0;
+          const nextX = Math.max(-136, Math.min(0, base + dx));
+          swipeState.inner.style.transform = `translate3d(${nextX}px, 0, 0)`;
+        }
+      }
+    }, { passive: true });
+
+    function finishPointerDrag(e) {
+      clearTimeout(holdTimer);
+      if (swipeState && (!e || e.pointerId === swipeState.pointerId)) {
+        const st = swipeState;
+        swipeState = null;
+        if (st.mode === 'swipe' && st.inner) {
+          const dx = (e ? e.clientX : st.startX) - st.startX;
+          const base = st.wasOpen ? -128 : 0;
+          const open = (base + dx) < -56;
+          st.inner.style.transition = 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)';
+          st.inner.style.transform = open ? 'translate3d(-128px, 0, 0)' : 'translate3d(0, 0, 0)';
+          st.card.dataset.swiped = open ? '1' : '0';
+          if (!open && st.acts) {
+            setTimeout(() => {
+              if (st.card.dataset.swiped !== '1') st.acts.classList.add('opacity-0', 'pointer-events-none');
+            }, 220);
+          }
+        } else if (!st.mode) {
+          if (st.wasOpen) {
+            closeAllSwipes();
+          } else {
+            const actId = st.card.dataset.dragId;
+            const day = state.days.find(d => d.date === state.selectedDate);
+            const act = day && day.activities.find(a => a.id === actId);
+            if (act) {
+              document.getElementById('modal-activity-title').textContent = 'Edit Activity';
+              document.getElementById('act-id').value = act.id;
+              document.getElementById('act-slot').value = act.slot;
+              document.getElementById('act-category').value = act.category;
+              document.getElementById('act-title').value = act.title;
+              document.getElementById('act-notes').value = act.notes || '';
+              document.getElementById('act-is-todo').checked = Boolean(act.isTodo);
+              document.getElementById('act-done').checked = Boolean(act.done);
+              if (window.__syncModalTransitStatus) window.__syncModalTransitStatus(act);
+          openModal('modal-activity');
+            }
+          }
+        }
+      }
+
+      if (!pDrag || (e && e.pointerId !== pDrag.pointerId)) return;
+      const drag = pDrag;
+      pDrag = null;
+
+      let restY = 0;
+      if (drag.targetIdx > drag.fromIdx) {
+        for (let i = drag.fromIdx + 1; i <= drag.targetIdx; i++) restY += drag.items[i].height + drag.gap;
+      } else if (drag.targetIdx < drag.fromIdx) {
+        for (let i = drag.targetIdx; i < drag.fromIdx; i++) restY -= drag.items[i].height + drag.gap;
+      }
+
+      drag.card.style.transition = 'transform 220ms cubic-bezier(0.34, 1.35, 0.64, 1), box-shadow 200ms ease';
+      drag.card.style.transform = `translate3d(0, ${restY}px, 0) scale(1)`;
+      drag.card.classList.remove('ring-2', 'ring-[#007AFF]/80', 'shadow-xl');
+
+      const targetItem = drag.items[drag.targetIdx];
+      const changed = drag.targetIdx !== drag.fromIdx && targetItem;
+
+      setTimeout(() => {
+        drag.items.forEach(it => {
+          it.el.style.transform = '';
+          it.el.style.transition = '';
+          it.el.style.willChange = '';
+          it.el.style.zIndex = '';
+        });
+        if (changed) {
+          const day = state.days.find(d => d.date === state.selectedDate);
+          const fromActIdx = day.activities.findIndex(a => a.id === drag.id);
+          const toActIdx = day.activities.findIndex(a => a.id === targetItem.id);
+          if (fromActIdx !== -1 && toActIdx !== -1) {
+            const [moved] = day.activities.splice(fromActIdx, 1);
+            day.activities.splice(toActIdx, 0, moved);
+            saveState();
+            renderAll();
+            showToast('Activity order updated');
+          }
+        }
+      }, 210);
+    }
+    window.addEventListener('pointerup', finishPointerDrag);
+    window.addEventListener('pointercancel', finishPointerDrag);
 
     // --- AUTO-GENERATE BEST TRANSIT OPTIONS ---
     function autoSelectBestTransitAll() {
@@ -3843,6 +4645,8 @@
         btn.classList.toggle('dark:text-white', active);
         btn.classList.toggle('text-slate-500', !active);
       });
+      const addFabBtnSw = document.getElementById('btn-add-activity');
+      if (addFabBtnSw) addFabBtnSw.classList.toggle('hidden', toTab !== 'itinerary');
       if (toTab === 'map') setTimeout(initOrRefreshMap, 60);
     }
 
@@ -4234,12 +5038,14 @@
           dock.style.opacity = (1 - p * 0.06).toFixed(3);
         }
 
+        const addFab = document.getElementById('btn-add-activity');
+        if (dock) {
+          const dockRect = dock.getBoundingClientRect();
+          const bottomPx = Math.max(14, Math.round(window.innerHeight - dockRect.top + 6));
+          if (downHint) downHint.style.bottom = `${bottomPx}px`;
+          if (addFab) addFab.style.bottom = `${bottomPx}px`;
+        }
         if (downHint) {
-          if (dock) {
-            const dockRect = dock.getBoundingClientRect();
-            const bottomPx = Math.max(14, Math.round(window.innerHeight - dockRect.top + 6));
-            downHint.style.bottom = `${bottomPx}px`;
-          }
           const atBottom = maxScroll <= 24 || y >= maxScroll - 24;
           downHint.classList.toggle('opacity-0', atBottom);
           downHint.classList.toggle('pointer-events-none', atBottom);
@@ -4250,8 +5056,30 @@
       }
       window.__updateScrollUI = updateScrollUI;
 
+      const addFabEl = document.getElementById('btn-add-activity');
+      let addFabIdleTimer = null;
+      function pulseAddFab() {
+        if (!addFabEl) return;
+        addFabEl.style.opacity = '1';
+        clearTimeout(addFabIdleTimer);
+        addFabIdleTimer = setTimeout(() => {
+          addFabEl.style.opacity = '0.42';
+        }, 900);
+      }
+      if (addFabEl) {
+        addFabEl.addEventListener('pointerdown', pulseAddFab);
+        addFabEl.addEventListener('mouseenter', () => {
+          clearTimeout(addFabIdleTimer);
+          addFabEl.style.opacity = '1';
+        });
+        addFabEl.addEventListener('mouseleave', () => {
+          addFabIdleTimer = setTimeout(() => { addFabEl.style.opacity = '0.42'; }, 300);
+        });
+      }
+
       const scrollTarget = scroller || window;
       scrollTarget.addEventListener('scroll', () => {
+        pulseAddFab();
         if (!ticking) {
           ticking = true;
           requestAnimationFrame(updateScrollUI);
@@ -4283,6 +5111,57 @@
       if (header) {
         header.addEventListener('click', (e) => {
           if (!e.target.closest('button, a, input, select')) scrollToTop();
+        });
+      }
+
+      // Calendar horizontal scroll arrows (Liquid Glass: subtle when idle, brighter when scrolling, hidden at edges)
+      const calGrid = document.getElementById('calendar-grid');
+      const calLeftBtn = document.getElementById('cal-scroll-left');
+      const calRightBtn = document.getElementById('cal-scroll-right');
+      let calTicking = false;
+      let isCalScrolling = false;
+      let calIdleTimer = null;
+
+      function updateCalArrows() {
+        if (!calGrid || !calLeftBtn || !calRightBtn) return;
+        const maxX = Math.max(0, calGrid.scrollWidth - calGrid.clientWidth);
+        const x = calGrid.scrollLeft;
+        const atLeft = maxX <= 4 || x <= 6;
+        const atRight = maxX <= 4 || x >= maxX - 6;
+        const activeOpacity = isCalScrolling ? '1' : '0.38';
+
+        calLeftBtn.style.opacity = atLeft ? '0' : activeOpacity;
+        calLeftBtn.classList.toggle('pointer-events-none', atLeft);
+        calRightBtn.style.opacity = atRight ? '0' : activeOpacity;
+        calRightBtn.classList.toggle('pointer-events-none', atRight);
+        calTicking = false;
+      }
+      window.__updateCalArrows = updateCalArrows;
+
+      if (calGrid) {
+        calGrid.addEventListener('scroll', () => {
+          isCalScrolling = true;
+          clearTimeout(calIdleTimer);
+          calIdleTimer = setTimeout(() => {
+            isCalScrolling = false;
+            updateCalArrows();
+          }, 800);
+          if (!calTicking) {
+            calTicking = true;
+            requestAnimationFrame(updateCalArrows);
+          }
+        }, { passive: true });
+        window.addEventListener('resize', updateCalArrows, { passive: true });
+        setTimeout(updateCalArrows, 150);
+      }
+      if (calLeftBtn && calGrid) {
+        calLeftBtn.addEventListener('click', () => {
+          calGrid.scrollBy({ left: -240, behavior: 'smooth' });
+        });
+      }
+      if (calRightBtn && calGrid) {
+        calRightBtn.addEventListener('click', () => {
+          calGrid.scrollBy({ left: 240, behavior: 'smooth' });
         });
       }
     })();
