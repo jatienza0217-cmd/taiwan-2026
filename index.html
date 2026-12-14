@@ -1752,11 +1752,46 @@
       });
     }
 
-    async function saveFileBlob(docId, fileObj) {
-      memoryFiles[docId] = fileObj;
+    const CLOUD_FILES_KEY = 'taiwan_2026_cloud_files_v1';
+
+    function getCloudFileCacheMap() {
+      try { return JSON.parse(localStorage.getItem(CLOUD_FILES_KEY) || '{}') || {}; } catch (_) { return {}; }
+    }
+    function markCloudFileSynced(docId, synced = true) {
       try {
-        const buf = await fileObj.arrayBuffer();
-        const payload = { buffer: buf, type: fileObj.type || 'application/octet-stream', name: fileObj.name || 'file' };
+        const m = getCloudFileCacheMap();
+        if (synced) m[docId] = Date.now();
+        else delete m[docId];
+        localStorage.setItem(CLOUD_FILES_KEY, JSON.stringify(m));
+      } catch (_) {}
+    }
+
+    function blobToBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const res = String(reader.result || '');
+          const idx = res.indexOf(',');
+          resolve(idx !== -1 ? res.slice(idx + 1) : res);
+        };
+        reader.onerror = () => reject(reader.error || new Error('Read failed'));
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    function base64ToBlob(b64, type) {
+      const bin = atob(b64);
+      const len = bin.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+      return new Blob([bytes], { type: type || 'application/octet-stream' });
+    }
+
+    async function saveLocalOnlyBlob(docId, blob, type, name) {
+      memoryFiles[docId] = blob;
+      try {
+        const buf = await blob.arrayBuffer();
+        const payload = { buffer: buf, type: type || blob.type || 'application/octet-stream', name: name || blob.name || 'file' };
         const db = await openDB();
         await new Promise((resolve) => {
           const tx = db.transaction(STORE_NAME, 'readwrite');
@@ -1764,10 +1799,101 @@
           tx.oncomplete = () => resolve();
           tx.onerror = () => resolve();
         });
-      } catch (e) { /* keep memoryFiles fallback */ }
+      } catch (e) {}
     }
 
-    async function getFileBlob(docId) {
+    async function uploadFileBlobToCloud(docId, blob, type, name) {
+      if (typeof fbDb === 'undefined' || !fbDb || typeof fbAuth === 'undefined' || !fbAuth || !fbAuth.currentUser) return false;
+      try {
+        const b64 = await blobToBase64(blob);
+        const CHUNK_SIZE = 600000;
+        const docPrefix = `file__${docId}`;
+        if (b64.length <= CHUNK_SIZE) {
+          await fbDb.collection('trips').doc(docPrefix).set({
+            type: type || blob.type || 'application/octet-stream',
+            name: name || blob.name || 'file',
+            chunks: 1,
+            data: b64,
+            updatedAt: Date.now(),
+            updatedBy: fbAuth.currentUser.email || 'traveler'
+          });
+        } else {
+          const total = Math.ceil(b64.length / CHUNK_SIZE);
+          for (let i = 0; i < total; i++) {
+            await fbDb.collection('trips').doc(`${docPrefix}__${i}`).set({
+              data: b64.slice(i * CHUNK_SIZE, (i + 1) * CHUNK_SIZE)
+            });
+          }
+          await fbDb.collection('trips').doc(docPrefix).set({
+            type: type || blob.type || 'application/octet-stream',
+            name: name || blob.name || 'file',
+            chunks: total,
+            updatedAt: Date.now(),
+            updatedBy: fbAuth.currentUser.email || 'traveler'
+          });
+        }
+        markCloudFileSynced(docId, true);
+        return true;
+      } catch (e) {
+        console.warn('Cloud file upload failed:', e);
+        return false;
+      }
+    }
+
+    async function downloadFileBlobFromCloud(docId) {
+      if (typeof fbDb === 'undefined' || !fbDb || typeof fbAuth === 'undefined' || !fbAuth || !fbAuth.currentUser) return null;
+      try {
+        const docPrefix = `file__${docId}`;
+        const snap = await fbDb.collection('trips').doc(docPrefix).get();
+        if (!snap.exists) return null;
+        const meta = snap.data() || {};
+        let b64 = '';
+        if (meta.data && (!meta.chunks || meta.chunks === 1)) {
+          b64 = meta.data;
+        } else if (meta.chunks > 1) {
+          const parts = [];
+          for (let i = 0; i < meta.chunks; i++) {
+            const cSnap = await fbDb.collection('trips').doc(`${docPrefix}__${i}`).get();
+            if (!cSnap.exists) return null;
+            parts.push((cSnap.data() || {}).data || '');
+          }
+          b64 = parts.join('');
+        }
+        if (!b64) return null;
+        const blob = base64ToBlob(b64, meta.type);
+        await saveLocalOnlyBlob(docId, blob, meta.type, meta.name);
+        markCloudFileSynced(docId, true);
+        return blob;
+      } catch (e) {
+        console.warn('Cloud file download failed:', e);
+        return null;
+      }
+    }
+
+    async function deleteFileBlobFromCloud(docId) {
+      markCloudFileSynced(docId, false);
+      if (typeof fbDb === 'undefined' || !fbDb || typeof fbAuth === 'undefined' || !fbAuth || !fbAuth.currentUser) return;
+      try {
+        const docPrefix = `file__${docId}`;
+        const snap = await fbDb.collection('trips').doc(docPrefix).get();
+        if (snap.exists) {
+          const chunks = (snap.data() || {}).chunks || 1;
+          if (chunks > 1) {
+            for (let i = 0; i < chunks; i++) {
+              await fbDb.collection('trips').doc(`${docPrefix}__${i}`).delete().catch(() => {});
+            }
+          }
+          await fbDb.collection('trips').doc(docPrefix).delete().catch(() => {});
+        }
+      } catch (_) {}
+    }
+
+    async function saveFileBlob(docId, fileObj) {
+      await saveLocalOnlyBlob(docId, fileObj, fileObj.type, fileObj.name);
+      uploadFileBlobToCloud(docId, fileObj, fileObj.type, fileObj.name);
+    }
+
+    async function getLocalFileBlob(docId) {
       if (memoryFiles[docId]) return memoryFiles[docId];
       try {
         const db = await openDB();
@@ -1784,6 +1910,12 @@
       } catch (e) { return null; }
     }
 
+    async function getFileBlob(docId) {
+      const local = await getLocalFileBlob(docId);
+      if (local) return local;
+      return await downloadFileBlobFromCloud(docId);
+    }
+
     async function deleteFileBlob(docId) {
       delete memoryFiles[docId];
       try {
@@ -1791,6 +1923,24 @@
         const tx = db.transaction(STORE_NAME, 'readwrite');
         tx.objectStore(STORE_NAME).delete(docId);
       } catch (e) {}
+      deleteFileBlobFromCloud(docId);
+    }
+
+    async function syncLocalFilesToCloud() {
+      if (typeof fbDb === 'undefined' || !fbDb || typeof fbAuth === 'undefined' || !fbAuth || !fbAuth.currentUser) return;
+      const syncedMap = getCloudFileCacheMap();
+      const seen = new Set();
+      for (const doc of (state.docs || [])) {
+        for (const f of getDocFiles(doc)) {
+          if (!f || !f.fileId || seen.has(f.fileId)) continue;
+          seen.add(f.fileId);
+          if (syncedMap[f.fileId]) continue;
+          const localBlob = await getLocalFileBlob(f.fileId);
+          if (localBlob) {
+            await uploadFileBlobToCloud(f.fileId, localBlob, f.fileType, f.fileName);
+          }
+        }
+      }
     }
 
     async function clearAllBlobs() {
@@ -4184,9 +4334,17 @@ Return ONLY valid JSON with keys "best", "fastest", "cheapest". Each must have:
         const doc = state.docs.find(d => d.id === previewBtn.dataset.previewDoc);
         const files = getDocFiles(doc);
         const fMeta = files.find(f => f.fileId === previewBtn.dataset.previewFid) || files[0];
-        const blob = fMeta ? await getFileBlob(fMeta.fileId) : null;
+        let blob = fMeta ? await getLocalFileBlob(fMeta.fileId) : null;
+        if (!blob && fMeta && fbAuth && fbAuth.currentUser) {
+          showToast('Downloading file from Cloud Sync…');
+          blob = await downloadFileBlobFromCloud(fMeta.fileId);
+        }
         if (!blob || !fMeta) {
-          showToast('File not found in browser storage');
+          if (!fbAuth || !fbAuth.currentUser) {
+            showToast('Sign in to Cloud Sync (top-right cloud icon) to open shared files');
+          } else {
+            showToast('File not synced yet — open the app once on the uploading device');
+          }
           return;
         }
         const url = URL.createObjectURL(blob);
@@ -5904,6 +6062,7 @@ Return ONLY valid JSON with keys "best", "fastest", "cheapest". Each must have:
         } catch (e) {}
         renderAll();
         isRemoteUpdate = false;
+        syncLocalFilesToCloud();
       }, (err) => {
         updateSyncLabel('Sync Denied', false);
         showToast('Firestore access denied—check your 3 allowed emails in Rules');
